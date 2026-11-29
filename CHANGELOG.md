@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-11-29
+
 ### Added
 - **IP Address Test Fixture (`tests/addresses.eml`)**:
   - Added a dedicated test fixture showcasing IPv4 and IPv6 highlighting across headers (`X-Originating-IP`, `X-Forwarded-For`, `X-Sender-IPv6`, `Received`, `Received-SPF`) and body content ([#14](https://github.com/mariozaizar/email.sublime-syntax/pull/14)).
@@ -15,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Demo Screenshots**:
   - Refreshed visual demo previews in `demo/sublime.png` and `demo/bat.png` ([#14](https://github.com/mariozaizar/email.sublime-syntax/pull/14)).
 - **AI Agent Guidelines (`AGENTS.md`, `.github/copilot-instructions.md`)**:
-  - Instructed AI coding agents to maintain changelog entries under `[Unreleased]` for all new pull requests and keep them synchronized as the PR evolves ([#14](https://github.com/mariozaizar/email.sublime-syntax/pull/14)).
+  - Updated AI coding agent instructions to perform end-to-end release preparation for all PRs, proposing appropriate SemVer version bumps and staging changelog entries directly ([#14](https://github.com/mariozaizar/email.sublime-syntax/pull/14)).
 
 ## [0.3.3] - 2026-11-29
 
@@ -129,7 +131,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.4...HEAD
+[0.3.4]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.0...v0.3.1
