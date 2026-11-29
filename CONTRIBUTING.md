@@ -57,6 +57,12 @@ The status bar (or popup) will display the exact scope hierarchy at that charact
 
 ---
 
+## Security Vulnerabilities
+
+If you discover a potential security vulnerability, please do not open a public issue. Refer to our [Security Policy](SECURITY.md) for instructions on confidential disclosure.
+
+---
+
 ## Submitting Pull Requests
 
 1. Create a feature branch from `master`.
