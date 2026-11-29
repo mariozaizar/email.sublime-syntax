@@ -1,0 +1,28 @@
+# Auto-detect text files and normalize line endings to LF on checkout
+* text=auto eol=lf
+
+# Explicitly ensure syntax definitions, code, and config use LF line endings
+*.sublime-syntax text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.txt text eol=lf
+*.editorconfig text eol=lf
+*.gitattributes text eol=lf
+
+# Email message fixtures
+*.eml text eol=lf
+*.msg text eol=lf
+*.mbx text eol=lf
+*.mboxz text eol=lf
+
+# Binary image assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.cache binary

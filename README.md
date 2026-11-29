@@ -90,3 +90,4 @@ bat cache --build
 * Email on TextMate: [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage)
 * Email on Atom *(Archived)*: [language-eml](https://github.com/mariozaizar/language-eml)
 * Security Policy: [SECURITY.md](SECURITY.md)
+* Code of Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)

@@ -1,0 +1,78 @@
+# AGENTS.md
+
+This document provides operational context, technical constraints, testing protocols, and contribution rules for AI coding agents (such as GitHub Copilot, Claude Code, Cursor, Windsurf, Aider, Codex, and Antigravity) working in this repository.
+
+---
+
+## 1. Project Overview
+
+`email.sublime-syntax` is a Sublime Text package and syntax highlighting grammar for email message formats (`.eml`, `.msg`, `.mbx`, `.mboxz`). It is also compatible with `bat` via `syntect`.
+
+### Key Components
+
+- **`email.sublime-syntax`**: The primary syntax definition. Implements RFC 5322 headers, MIME multipart boundaries, encoded-words (RFC 2047), timestamps, IPv4/IPv6 addresses, URIs, and embedded syntax routing (XML, HTML).
+- **`HTML (Quoted Printable).sublime-syntax`**: A custom Sublime Text 4 syntax extension using `version: 2` and `extends: Packages/HTML/HTML.sublime-syntax` to safely parse Quoted-Printable HTML without hitting Sublime Text's 25,000 recursion context sanity limit.
+- **`email_plugin.py`**: A Sublime Text Python plugin (`sublime_plugin.ViewEventListener`) that provides hover tooltips:
+  - Previews decoded text (first 50 lines) or displays inline images for Base64 blocks.
+  - Parses and converts email date headers (`Date:`) to both local time and UTC.
+- **`tests/syntax_test_email.eml`**: The official Sublime Text test suite with cursor scope assertions.
+- **`demo/email.eml`**: A multipart test fixture used for visual verification and tooltip testing.
+
+---
+
+## 2. Technical Guidelines & Constraints for Agents
+
+### Scope Naming
+- Always strictly follow the official [Sublime Text Scope Naming Guidelines](https://www.sublimetext.com/docs/scope_naming.html).
+- Do not invent non-standard root scopes. All scopes should attach to standard selectors (e.g., `keyword.other.eml`, `constant.numeric.ip-address.*`, `comment.block.eml`, `markup.underline.link.*`).
+- Color schemes depend on standard hierarchical scope prefixes for proper theme rendering across dark and light modes.
+
+### Regular Expressions & ReDoS Guardrails
+- Avoid unbounded quantifier nesting (`(?:a+)+`) or ambiguous overlapping regex branches that can cause catastrophic backtracking.
+- Keep capture groups explicit, and prefer non-capturing groups `(?:...)` unless captures are mapped to scope keys.
+- Preserve Sublime Text syntax version compatibility:
+  - Main syntax uses standard Sublime Text syntax conventions.
+  - `HTML (Quoted Printable).sublime-syntax` requires Sublime Text 4 (`version: 2`).
+
+### Whitespace & Formatting
+- **YAML / `.sublime-syntax`**: Strictly 2-space indentation, no tabs.
+- **Python (`email_plugin.py`)**: Strictly 4-space indentation, PEP 8 compliant.
+- **Line Endings**: Unix `LF` only (enforced by `.editorconfig` and `.gitattributes`).
+
+---
+
+## 3. Verification & Testing Commands
+
+When modifying syntax or Python code, run the following verification steps:
+
+### 1. Python Plugin Compilation
+Validate syntax and bytecode compilation of the plugin:
+```bash
+python3 -m py_compile email_plugin.py
+```
+
+### 2. Syntax Test Suite
+The automated test suite runs in Sublime Text or via GitHub Actions using `SublimeText/syntax-test-action@v2`:
+- Test file: `tests/syntax_test_email.eml`
+- When adding or changing header or token scoping, update or add corresponding test assertions in `tests/syntax_test_email.eml`.
+- Format:
+  ```eml
+  Header-Name: Value
+  # <- meta.mapping.key.header.eml keyword.other.eml
+  #^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+  ```
+
+### 3. Bat Integration (macOS / Linux)
+To test syntax compilation in `syntect` and preview with `bat`:
+```bash
+./scripts/link_bat.sh
+bat demo/email.eml
+```
+
+---
+
+## 4. Pull Request & Contribution Rules
+
+- **Focused Scope**: Keep changes focused on a single feature, scope fix, or enhancement.
+- **Changelog & Versioning**: External contributor PRs should **not** edit `CHANGELOG.md`, `messages.json`, or create git tags. The repository maintainer manages changelog entries and releases upon merging into `master` (see `CONTRIBUTING.md` and `RELEASE.md`).
+- **Security**: Never file public issues or PRs for security vulnerabilities or ReDoS exploits. Refer to `SECURITY.md` for private disclosure via GitHub Security Advisories.

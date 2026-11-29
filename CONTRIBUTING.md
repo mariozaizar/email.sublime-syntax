@@ -57,6 +57,12 @@ The status bar (or popup) will display the exact scope hierarchy at that charact
 
 ---
 
+## Code of Conduct
+
+This project adheres to the Contributor Covenant Code of Conduct. By participating, you are expected to uphold this code. Please review [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for details.
+
+---
+
 ## Security Vulnerabilities
 
 If you discover a potential security vulnerability, please do not open a public issue. Refer to our [Security Policy](SECURITY.md) for instructions on confidential disclosure.
