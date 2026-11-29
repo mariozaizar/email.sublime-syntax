@@ -34,14 +34,12 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
         if is_image:
             hover_text = '<img src="data:image/jpeg;base64, {}" />'.format(
                 base64_text)
-            # TODO: Add link to export image.
         else:
             try:
                 hover_text = b64decode(str.encode(base64_text)).decode()
                 hover_lines = html.escape(hover_text).split('\n')[:50]
                 hover_text = '\n'.join(self.format_hover_line(line)
                                        for line in hover_lines)
-                # TODO: Add link to decode whole block in new `view`.
             except Exception as e:
                 hover_text = 'Could not decode Base 64 to text'
         return '''

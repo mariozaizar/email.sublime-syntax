@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-11-29
+
+### Fixed
+- **Header Scopes Alignment**:
+  - Aligned special headers (`From`, `To`, `Cc`, `Bcc`, `Date`, and `Subject`) from `entity.name.label.eml` to `keyword.other.eml` ([#12](https://github.com/mariozaizar/email.sublime-syntax/pull/12)).
+  - Harmonized security headers (`ARC-Seal`, `Authentication-Results`, `DKIM-Signature`, `DomainKey-Signature`, `Received-SPF`, etc.) from `support.function.eml` to `keyword.other.eml` ([#12](https://github.com/mariozaizar/email.sublime-syntax/pull/12)).
+  - Removed nested `(x-)` capture group and `variable.annotation.eml` scope on `X-` header prefixes (`X-Mailer`, `X-DKIM-Signature`), ensuring entire header names render in a single, unbroken uniform color across themes ([#12](https://github.com/mariozaizar/email.sublime-syntax/pull/12)).
+
+### Added
+- **Syntax Test Suite Expansion**: Added comprehensive test coverage in `tests/syntax_test_email.eml` verifying all special, security, and generic header variants ([#12](https://github.com/mariozaizar/email.sublime-syntax/pull/12)).
+- **Backlog Tracking**: Added root `TODO.md` checklist consolidating planned plugin features, syntax parser enhancements, and RFC questions ([#12](https://github.com/mariozaizar/email.sublime-syntax/pull/12)).
+
+### Removed
+- **Inline TODO Comments**: Cleaned up inline `# TODO:` comments from `email_plugin.py` now tracked centrally in `TODO.md` ([#12](https://github.com/mariozaizar/email.sublime-syntax/pull/12)).
+
 ## [0.3.1] - 2026-11-29
 
 ### Changed
@@ -85,7 +100,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.1.0...v0.2.0
