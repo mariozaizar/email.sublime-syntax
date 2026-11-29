@@ -1,39 +1,83 @@
 # SYNTAX TEST "email.sublime-syntax"
 From: Mario Zaizar <mariozaizar@example.com>
-# <- meta.mapping.key.header.eml entity.name.label.eml
-#^^^ meta.mapping.key.header.eml entity.name.label.eml
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^ meta.mapping.key.header.eml keyword.other.eml
 #   ^ punctuation.separator.mapping.key-value.eml
 #                  ^ punctuation.definition.string.begin.eml
 #                   ^^^^^^^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
 #                                          ^ punctuation.definition.string.end.eml
 To: "John Doe" <john.doe@example.com>
-# <- meta.mapping.key.header.eml entity.name.label.eml
-#^ meta.mapping.key.header.eml entity.name.label.eml
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^ meta.mapping.key.header.eml keyword.other.eml
 # ^ punctuation.separator.mapping.key-value.eml
 #   ^^^^^^^^^^ string.quoted.double.eml
 #              ^ punctuation.definition.string.begin.eml
 #               ^^^^^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
 #                                   ^ punctuation.definition.string.end.eml
+Cc: Alice <alice@example.com>
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^ meta.mapping.key.header.eml keyword.other.eml
+# ^ punctuation.separator.mapping.key-value.eml
+Bcc: Bob <bob@example.com>
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^ meta.mapping.key.header.eml keyword.other.eml
+#  ^ punctuation.separator.mapping.key-value.eml
 Subject: Testing MIME 1.0
-# <- meta.mapping.key.header.eml entity.name.label.eml
-#^^^^^^ meta.mapping.key.header.eml entity.name.label.eml
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^ meta.mapping.key.header.eml keyword.other.eml
 #      ^ punctuation.separator.mapping.key-value.eml
 #        ^^^^^^^^^^^^^^^^ meta.mapping.value.header.eml entity.name.class.eml
 Date: Wed, 21 Oct 2020 07:28:00 -0400
-# <- meta.mapping.key.header.eml entity.name.label.eml
-#^^^ meta.mapping.key.header.eml entity.name.label.eml
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^ meta.mapping.key.header.eml keyword.other.eml
 #   ^ punctuation.separator.mapping.key-value.eml
 #     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
 #        ^ punctuation.separator.sequence.eml
 #                               ^ keyword.operator.arithmetic.eml
+Message-ID: <test-123@example.com>
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#         ^ punctuation.separator.mapping.key-value.eml
+ARC-Seal: i=1; a=rsa-sha256; cv=none; d=example.com;
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#       ^ punctuation.separator.mapping.key-value.eml
+Authentication-Results: mx.example.com; spf=pass
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#                     ^ punctuation.separator.mapping.key-value.eml
+ARC-Authentication-Results: i=1; mx.example.com; spf=pass
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#                         ^ punctuation.separator.mapping.key-value.eml
+Received-SPF: pass (example.com: domain of user designates IP)
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#           ^ punctuation.separator.mapping.key-value.eml
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.com;
-# <- meta.mapping.key.header.eml support.function.eml
-#^^^^^^^^^^^^^ meta.mapping.key.header.eml support.function.eml
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
 #             ^ punctuation.separator.mapping.key-value.eml
+DomainKey-Signature: a=rsa-sha1; c=nofws; d=example.com;
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#                  ^ punctuation.separator.mapping.key-value.eml
+X-DKIM-Signature: v=1; a=rsa-sha256; d=example.com;
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#               ^ punctuation.separator.mapping.key-value.eml
+Message-Signature: a=rsa-sha256; d=example.com;
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#                ^ punctuation.separator.mapping.key-value.eml
 Content-Type: multipart/mixed; boundary=frontier
 # <- meta.mapping.key.header.eml keyword.other.eml
 #^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
 #           ^ punctuation.separator.mapping.key-value.eml
+X-Mailer: MyMailer
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#       ^ punctuation.separator.mapping.key-value.eml
 
 This is the body of the message.
 --frontier

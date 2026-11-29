@@ -52,12 +52,12 @@ contexts:
     # Special headers
     - match: ^((?i:From|To|Cc|Bcc|Date))(:)
       captures:
-        1: meta.mapping.key.header.eml entity.name.label.eml
+        1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
       push: header-value
     - match: ^(Subject)(:)[ \t]*
       captures:
-        1: meta.mapping.key.header.eml entity.name.label.eml
+        1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
       push:
         - meta_content_scope: meta.mapping.value.header.eml entity.name.class.eml
@@ -69,13 +69,12 @@ contexts:
         ^(?x:(
           ARC-Seal|
           (?:ARC-)?(?:Authentication-Results)|
-          ([xX]-)?(?:\w+-)*(?:DomainKey|DKIM|Message)-Signature|
+          (?:[xX]-)?(?:\w+-)*(?:DomainKey|DKIM|Message)-Signature|
           Received-SPF
         ))(:)
       captures:
-        1: meta.mapping.key.header.eml support.function.eml
-        2: variable.annotation.eml
-        3: punctuation.separator.mapping.key-value.eml
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
       push: header-value
 
     # Generic headers
@@ -83,11 +82,10 @@ contexts:
 
   generic-header-kvp:
     # https://en.wikipedia.org/wiki/Email#Message_header
-    - match: ^((?i:(x-)?[a-z0-9-]+))\b(:)
+    - match: ^((?i:(?:x-)?[a-z0-9-]+))\b(:)
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
-        2: variable.annotation.eml
-        3: punctuation.separator.mapping.key-value.eml
+        2: punctuation.separator.mapping.key-value.eml
       push: header-value
 
   header-comment:
