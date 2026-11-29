@@ -1,8 +1,8 @@
 ---
 name: Bug report
-about: Create a report to help us improve
+about: Report an incorrect scope, parsing error, or tooltip issue
 title: ''
-labels: ''
+labels: 'bug'
 assignees: ''
 
 ---
@@ -10,29 +10,22 @@ assignees: ''
 **Describe the bug**
 A clear and concise description of what the bug is.
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**Sample Email / Minimal Reproduction**
+```email
+Paste a minimal .eml or header snippet that reproduces the issue here
+```
 
 **Expected behavior**
-A clear and concise description of what you expected to happen.
+A clear and concise description of what you expected to happen (e.g. expected scope or coloring).
 
 **Screenshots**
 If applicable, add screenshots to help explain your problem.
 
-**Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
-
-**Smartphone (please complete the following information):**
- - Device: [e.g. iPhone6]
- - OS: [e.g. iOS8.1]
- - Browser [e.g. stock browser, safari]
- - Version [e.g. 22]
+**Environment (please complete the following information):**
+ - OS: [e.g. macOS 14, Ubuntu 22.04, Windows 11]
+ - Editor: [e.g. Sublime Text 3, Sublime Text 4, bat]
+ - Editor Build/Version: [e.g. Sublime Text Build 4169, bat 0.24.0]
+ - Color Scheme / Theme: [e.g. Mariana, Monokai, Dracula]
 
 **Additional context**
-Add any other context about the problem here.
+Add any other context about the problem here (e.g. inspecting scopes via Cmd+Option+P / Ctrl+Alt+Shift+P).

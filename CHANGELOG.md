@@ -1,0 +1,64 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.2.0] - 2026-11-28
+
+### Added
+- **Native Comment Toggling**: Added `Preferences/Comments.tmPreferences` enabling standard line and block comment shortcuts (<kbd>Cmd</kbd>+<kbd>/</kbd> / <kbd>Ctrl</kbd>+<kbd>/</kbd>) using email quoting (`> `) and RFC 5322 parentheses (`(` `)`).
+- **Automated Syntax Testing**: Added official Sublime Text syntax test suite (`tests/syntax_test_email.eml`) and automated CI test workflow (`.github/workflows/syntax-tests.yml`).
+- **Upgrade Messaging**: Added `messages.json` and `messages/0.2.0.txt` to display in-editor release notes and upcoming compatibility notices via Package Control.
+- **Automated Release Workflow**: Added GitHub Actions workflow (`.github/workflows/release.yml`) supporting both automated SemVer tagging via `workflow_dispatch` and tag-triggered releases.
+- **Release Documentation**: Added `RELEASE.md` detailing the release lifecycle, Package Control distribution, and `bat` integration.
+- **Repository Hygiene**: Added `.gitignore` covering Sublime Text workspace files, Python bytecode (`__pycache__/`, `*.pyc`), macOS metadata (`.DS_Store`), and `bat` cache.
+- **Dependabot Configuration**: Added `.github/dependabot.yml` to automatically track and update GitHub Actions dependencies on a monthly schedule.
+- **Changelog**: Added `CHANGELOG.md` adhering to the Keep a Changelog standard.
+
+### Changed
+- **Package Structure & Conventions**:
+  - Renamed `support.py` to `email_plugin.py` to resolve import ambiguity and avoid shadowing Python's standard library `email` module.
+  - Moved symbol preference files from `support/` to `Preferences/` and normalized filenames (`Symbol List - Headers.tmPreferences`, `Symbol List - Body.tmPreferences`) matching core Sublime Text conventions.
+  - Relocated developer linking scripts into a dedicated `scripts/` directory (`scripts/link_sublime.sh`, `scripts/link_bat.sh`) with dynamic repository root resolution.
+- **Helper Scripts**:
+  - Updated `scripts/link_sublime.sh` to auto-detect the operating system (macOS, Linux, Windows) and support both Sublime Text 4 and Sublime Text 3 `Packages` directories.
+  - Ensured idempotent symlinking across both helper scripts.
+- **Plugin Improvements**:
+  - Added viewport boundaries (`max_width=800`, `max_height=600`) to hover popups in `email_plugin.py` to prevent display overflow on large text or images.
+- **Documentation & Templates**:
+  - Expanded `README.md` with a detailed features overview, multi-platform installation instructions, supported extensions, and updated links.
+  - Expanded `CONTRIBUTING.md` with local dev workflows, live scope inspection shortcuts, release process links, and testing guidelines.
+  - Refactored `.github/ISSUE_TEMPLATE/bug_report.md` with editor-relevant fields and removed the redundant `pull-request.md` from issue templates.
+  - Fixed typos in `PULL_REQUEST_TEMPLATE.md` and helper scripts.
+
+### Deprecated
+- **Sublime Text 3 & bat Compatibility Notice**: Future releases will migrate to native Sublime Text 4 syntax features (`version: 2` and `extends: Packages/HTML/HTML.sublime-syntax`) to fix the 25,000 context sanity limit recursion bug. This will deprecate Sublime Text 3 and break `bat` (`syntect`) compatibility in subsequent releases.
+
+## [0.1.0]
+
+### Added
+- **Email Syntax Definition (`email.sublime-syntax`)**:
+  - RFC 5322 header parsing including standard headers (`From`, `To`, `Cc`, `Bcc`, `Date`, `Subject`), generic headers, and security headers (`DKIM-Signature`, `Authentication-Results`, `Received-SPF`, `ARC-Seal`).
+  - Support for RFC 2047 encoded-words in headers and body.
+  - RFC 5322 timestamp parsing with timezone support and date line wrapping.
+  - IP address (IPv4 and IPv6), URI, and email address highlighting.
+  - MIME multipart boundary parsing and content-type routing.
+  - Quoted-Printable encoding support with soft line breaks (`=\n`) and byte escapes (`=[0-9a-fA-F]{2}`).
+  - Embedded HTML (`text/html`) and XML (`text/xml`) body highlighting with Quoted-Printable handling.
+  - Base64 encoded body block scoping.
+- **Sublime Text Plugin**:
+  - Hover tooltip for Base64 blocks: previews the first 50 decoded lines of text or displays inline image previews for embedded images.
+  - Hover tooltip for timestamps: parses dates and displays conversions for local time and UTC.
+- **Preferences & Editor Integration**:
+  - `tmPreferences` metadata for symbol indexing (headers and body region).
+- **Repository Setup**:
+  - CI workflows for CodeQL and OSSAR security analysis.
+  - Issue templates, pull request template, and CODEOWNERS.
+
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/mariozaizar/email.sublime-syntax/releases/tag/v0.1.0
