@@ -74,5 +74,5 @@ bat demo/email.eml
 ## 4. Pull Request & Contribution Rules
 
 - **Focused Scope**: Keep changes focused on a single feature, scope fix, or enhancement.
-- **Changelog & Versioning**: External contributor PRs should **not** edit `CHANGELOG.md`, `messages.json`, or create git tags. The repository maintainer manages changelog entries and releases upon merging into `master` (see `CONTRIBUTING.md` and `RELEASE.md`).
+- **Changelog Maintenance**: AI agents **must** update `CHANGELOG.md` under `## [Unreleased]` when opening or updating a pull request, documenting all added, changed, or fixed features with a link to the corresponding PR (e.g., `([#14](https://github.com/mariozaizar/email.sublime-syntax/pull/14))`). Agents must ensure these entries remain accurate and up to date as the PR evolves across commits and reviews. (Do not bump versions or declare a release date in feature PRs; version releases are staged separately when cutting releases).
 - **Security**: Never file public issues or PRs for security vulnerabilities or ReDoS exploits. Refer to `SECURITY.md` for private disclosure via GitHub Security Advisories.

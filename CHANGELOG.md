@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **IP Address Test Fixture (`tests/addresses.eml`)**:
+  - Added a dedicated test fixture showcasing IPv4 and IPv6 highlighting across headers (`X-Originating-IP`, `X-Forwarded-For`, `X-Sender-IPv6`, `Received`, `Received-SPF`) and body content ([#14](https://github.com/mariozaizar/email.sublime-syntax/pull/14)).
+
+### Changed
+- **Demo Screenshots**:
+  - Refreshed visual demo previews in `demo/sublime.png` and `demo/bat.png` ([#14](https://github.com/mariozaizar/email.sublime-syntax/pull/14)).
+- **AI Agent Guidelines (`AGENTS.md`, `.github/copilot-instructions.md`)**:
+  - Instructed AI coding agents to maintain changelog entries under `[Unreleased]` for all new pull requests and keep them synchronized as the PR evolves ([#14](https://github.com/mariozaizar/email.sublime-syntax/pull/14)).
+
 ## [0.3.3] - 2026-11-29
 
 ### Added
