@@ -25,7 +25,7 @@ jobs:
             continue_on_error: true
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate Python plugin
         run: python3 -m py_compile email_plugin.py
