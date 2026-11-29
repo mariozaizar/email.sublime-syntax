@@ -9,6 +9,6 @@ This document tracks planned features, technical debt, and backlog enhancements 
 
 ## Syntax & Parser Improvements (`email.sublime-syntax`)
 
-- [ ] **Timestamp Backtracking / Lookahead**: Modernize the timestamp regex (RFC 5322 section 3.3). Previously constrained by the Sublime Text 3 regex engine when numbers 0–31 appeared at the end of a line; leverage Sublime Text 4 lookaheads/backtracking to prevent false positive matches.
-- [ ] **Multipart Scanning State Transitions**: Refactor header scanning state transitions to avoid assuming `multipart/*` by default and cleanly handle non-multipart message headers.
-- [ ] **RFC 2047 Trailing Newline Clarification**: Clarify and validate whether trailing newlines within encoded-word blocks (`=?utf-8?...?=`) should be flagged as `invalid.illegal.eml`.
+- [x] **Timestamp Backtracking / Lookahead**: Modernized the timestamp regex (RFC 5322 section 3.3) by requiring the month name to follow the day (`\b(?=(?:0?[1-9]|[12]\d|3[01])\s{{month3}}\b)`). Prevents false positive date-time scoping on arbitrary numbers 1–31 appearing at line endings.
+- [ ] **Multipart Scanning State Transitions**: Refactor header scanning state transitions to avoid assuming `multipart/*` by default and cleanly handle non-multipart message headers (currently handled via fallback scanning heuristics for embedded HTML, XML, and plaintext).
+- [x] **RFC 2047 Trailing Newline Clarification**: Validated per RFC 2047 Section 5 ("An encoded-word MUST NOT extend across more than one line"). Enforced single-line scoping on Quoted-Printable and Base64 encoded-words by popping at line endings (`$`) to prevent multi-line scope leakage.

@@ -34,6 +34,16 @@ Date: Wed, 21 Oct 2020 07:28:00 -0400
 #     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
 #        ^ punctuation.separator.sequence.eml
 #                               ^ keyword.operator.arithmetic.eml
+Date: 21 Oct 2020 07:28:00 -0400
+# <- meta.mapping.key.header.eml keyword.other.eml
+#     ^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
+Order-ID: 25
+#         ^^ - constant.numeric.date-time.eml
+X-Encoded: =?utf-8?q?hello_world?=
+#          ^^ punctuation.definition.string.begin.eml
+#            ^^^^^ entity.name.enum.eml
+#                  ^ constant.language.eml
+#                               ^^ punctuation.definition.string.end.eml
 Message-ID: <test-123@example.com>
 # <- meta.mapping.key.header.eml keyword.other.eml
 #^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
