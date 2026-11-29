@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-11-29
+
+### Added
+- **Security Policy (`SECURITY.md`)**:
+  - Defined supported versions matrix (`0.3.x` on Sublime Text 4) and established confidential vulnerability disclosure procedures via GitHub Private Vulnerability Reporting or direct maintainer contact ([#13](https://github.com/mariozaizar/email.sublime-syntax/pull/13)).
+- **Code of Conduct (`CODE_OF_CONDUCT.md`)**:
+  - Adopted the Contributor Covenant v1.4 code of conduct, aligning with the `language-eml` package family ([#13](https://github.com/mariozaizar/email.sublime-syntax/pull/13)).
+- **AI Agent Guidelines (`AGENTS.md`)**:
+  - Implemented an open-standard operational guide for AI coding assistants and autonomous agents detailing scope conventions, regex ReDoS guardrails, testing workflows, and PR boundaries ([#13](https://github.com/mariozaizar/email.sublime-syntax/pull/13)).
+- **GitHub Copilot Instructions (`.github/copilot-instructions.md`)**:
+  - Added native repository custom instructions for GitHub Copilot Workspace and IDE extensions ([#13](https://github.com/mariozaizar/email.sublime-syntax/pull/13)).
+- **Formatting & Cross-Platform Normalization**:
+  - Added `.editorconfig` enforcing standard indentation (2 spaces for YAML/syntax definitions, 4 spaces for Python), UTF-8 encoding, and LF line endings ([#13](https://github.com/mariozaizar/email.sublime-syntax/pull/13)).
+  - Added `.gitattributes` to automatically normalize line endings (`* text=auto eol=lf`) and mark binary image assets ([#13](https://github.com/mariozaizar/email.sublime-syntax/pull/13)).
+
+### Changed
+- **Documentation**:
+  - Updated `CONTRIBUTING.md` and `README.md` to reference the newly established Code of Conduct and Security Policy ([#13](https://github.com/mariozaizar/email.sublime-syntax/pull/13)).
+
 ## [0.3.2] - 2026-11-29
 
 ### Fixed
@@ -100,7 +119,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.2.0...v0.3.0
