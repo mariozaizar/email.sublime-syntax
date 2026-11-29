@@ -97,5 +97,10 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
             </body>
         '''.format(hover_text)
 
-        self.view.show_popup(html_text, sublime.HIDE_ON_MOUSE_MOVE_AWAY,
-                             location=point,)
+        self.view.show_popup(
+            html_text,
+            flags=sublime.HIDE_ON_MOUSE_MOVE_AWAY,
+            location=point,
+            max_width=800,
+            max_height=600,
+        )

@@ -1,0 +1,33 @@
+Email Package v0.2.0
+====================
+
+Thank you for updating Email for Sublime Text!
+
+What's New in v0.2.0:
+---------------------
+- Native Comment Toggling: Use standard Cmd+/ (macOS) or Ctrl+/ (Windows/Linux)
+  shortcuts for email quoting ('> ') and RFC 5322 header comments ('(...)').
+- Viewport Bounds: Added display boundaries to Base64 and timestamp popups to
+  prevent overflow on large previews or small editor windows.
+- Package Modernization: Normalized preference files, relocated dev scripts, and
+  renamed the internal plugin module to avoid Python standard library collisions.
+- Symbol List Indexing: Added symbol list navigation for email headers and message
+  body regions.
+
+================================================================================
+IMPORTANT NOTICE: UPCOMING COMPATIBILITY BREAKING CHANGES (ST3 & BAT)
+================================================================================
+Sublime Text 4's modern HTML grammar causes a "25000 context sanity limit hit"
+recursion limit error when parsing Quoted-Printable HTML bodies under legacy
+syntax embedding rules.
+
+To permanently resolve this in the next release, the syntax will migrate to
+native Sublime Text 4 syntax features ('version: 2' and 'extends: Packages/HTML/HTML.sublime-syntax').
+
+PLEASE NOTE:
+- Sublime Text 3: Will NO LONGER BE SUPPORTED in the next release.
+- bat (syntect): syntect does not currently support ST4 version: 2 syntax
+  extensions, and will also break on the next update.
+
+If you must remain on Sublime Text 3 or rely on this package with 'bat', please
+pin your package version to v0.2.0.

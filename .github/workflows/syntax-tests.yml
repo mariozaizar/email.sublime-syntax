@@ -1,0 +1,33 @@
+name: Tests
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Python plugin
+        run: python3 -m py_compile email_plugin.py
+
+      - name: Test bat integration
+        run: |
+          sudo apt-get update && sudo apt-get install -y bat
+          BAT_BIN=$(which bat || which batcat)
+          mkdir -p ~/.config/bat/syntaxes
+          ln -s "$PWD/email.sublime-syntax" ~/.config/bat/syntaxes/
+          $BAT_BIN cache --build
+          $BAT_BIN demo/email.eml
+
+      - name: Run Sublime Text syntax tests
+        uses: SublimeText/syntax-test-action@v2
+        with:
+          build: 3211
+          default_packages: st3

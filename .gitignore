@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+Package Control.cache/
+Package Control.last-run
+Package Control.ca-certs/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# bat cache
+.cache/
+
+# Editor backups / swap
+*~
+*.swp
+*.swo
