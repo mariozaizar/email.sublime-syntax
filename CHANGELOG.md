@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-29
+
+### Changed
+- **CI Dependency Updates**:
+  - Bumped `actions/checkout` from `v2`/`v4` to `v7` across all GitHub Actions workflows ([#9](https://github.com/mariozaizar/email.sublime-syntax/pull/9)).
+  - Bumped `github/codeql-action` from `v1`/`v3` to `v4` in CodeQL and OSSAR workflows ([#8](https://github.com/mariozaizar/email.sublime-syntax/pull/8)).
+- **Workflow & Release Automation**:
+  - Scoped OSSAR analysis workflow to `master` and added explicit `security-events: write` permissions, resolving 403 API authorization failures on pull requests.
+  - Enhanced the release workflow (`.github/workflows/release.yml`) to automatically tag and publish GitHub Releases upon merging new version releases into `master`.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added
@@ -75,7 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mariozaizar/email.sublime-syntax/releases/tag/v0.1.0

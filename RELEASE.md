@@ -56,28 +56,37 @@ Before cutting a new release:
 
 ## Cutting a Release
 
-### Method 1: Automated via GitHub Actions (Recommended)
+### Method 1: Automatic on Merge to `master` (Default & Recommended)
 
-The repository provides a GitHub Actions workflow (`.github/workflows/release.yml`) to automate release creation.
+The repository's release workflow (`.github/workflows/release.yml`) monitors merges into `master`:
+
+1. When a PR is merged into `master` containing a new version block in `CHANGELOG.md` (e.g., `## [0.3.1] - 2026-11-29`), GitHub Actions automatically:
+   - Detects the newest released version.
+   - Confirms that the corresponding tag does not yet exist on GitHub.
+   - Extracts the version's release notes from `CHANGELOG.md`.
+   - Creates and pushes the annotated Git tag (e.g., `v0.3.1`).
+   - Publishes the **GitHub Release** with the extracted release notes.
+2. If the tag already exists (or no new version was declared), the workflow skips automatically without error.
+
+---
+
+### Method 2: Manual Trigger via GitHub Actions
+
+If you need to cut or re-publish a release manually:
 
 1. Navigate to the **Actions** tab on GitHub:
    - Select the **Release** workflow in the left sidebar.
    - Click **Run workflow**.
-   - Enter the target version without leading `v` (e.g., `0.2.0`).
+   - Enter the target version (e.g., `0.3.1`).
    - Click **Run workflow**.
 2. Alternatively, trigger it via the GitHub CLI:
    ```bash
-   gh workflow run release.yml -f version=0.2.0
+   gh workflow run release.yml -f version=0.3.1
    ```
-3. What the automation does:
-   - Verifies the version format (`X.Y.Z`).
-   - Extracts the corresponding release notes from `CHANGELOG.md`.
-   - Creates and pushes an annotated Git tag (`v0.2.0`).
-   - Creates a published **GitHub Release** with the extracted notes.
 
 ---
 
-### Method 2: Manual Release via Git CLI
+### Method 3: Manual Git CLI Tag Push
 
 If preferred, you can tag the release locally and push:
 
