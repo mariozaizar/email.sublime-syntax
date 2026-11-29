@@ -65,6 +65,13 @@ The status bar (or popup) will display the exact scope hierarchy at that charact
 4. Include sample `.eml` snippets in the PR description if introducing syntax rules for new email headers or constructs.
 5. Fill out the checklist in the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md).
 
+### Pull Request Lifecycle & Review Strategy
+
+To keep contribution simple and welcoming for external contributors:
+- **Focus purely on code & tests**: You do not need to edit `CHANGELOG.md`, `messages.json`, or manage version tags in your PR.
+- **Clean Merge**: Maintainers review and merge PRs directly into `master` as-is, ensuring contributors retain full commit authorship and GitHub contribution credit.
+- **Release Tracking**: Maintainers curate `CHANGELOG.md`, credits, and release versions on `master` following merge.
+
 ---
 
 ## Release Process

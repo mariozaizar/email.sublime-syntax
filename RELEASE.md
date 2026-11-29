@@ -6,6 +6,21 @@ This package follows [Semantic Versioning (SemVer)](https://semver.org/). Releas
 
 ---
 
+## Managing External Pull Requests
+
+When receiving contributions from external contributors, follow **Strategy 1 (Clean Feature Merge & Post-Merge Release)**:
+
+1. **Review & Merge Cleanly**:
+   - Review code for correctness, performance, and security.
+   - Do **not** require contributors to update `CHANGELOG.md` or version files.
+   - Merge the pull request directly into `master` as-is, ensuring the contributor receives full git commit authorship and the official purple **Merged** badge on GitHub.
+2. **Post-Merge Release Curation**:
+   - On `master` (or in a release preparation PR), update `CHANGELOG.md` under `[Unreleased]` with clear user-facing descriptions and explicit credit (e.g. `(contributed by @username in #PR)`).
+   - If introducing breaking changes or major features, prepare `messages/<version>.txt` and map it in `messages.json`.
+   - When ready, trigger the automated GitHub Actions release workflow.
+
+---
+
 ## Pre-Release Checklist
 
 Before cutting a new release:

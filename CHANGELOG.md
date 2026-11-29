@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Sublime Text 4 Syntax Extension (`HTML (Quoted Printable).sublime-syntax`)**:
+  - Implemented custom Quoted-Printable HTML grammar using Sublime Text 4's `extends: Packages/HTML/HTML.sublime-syntax` and `version: 2`.
+  - Permanently resolves the `Apparent recursion within a with_prototype action: 25000 context sanity limit hit` crash when parsing Quoted-Printable HTML emails in modern Sublime Text 4 builds (contributed by [@michaelblyons](https://github.com/michaelblyons) in [#6](https://github.com/mariozaizar/email.sublime-syntax/pull/6)).
+- **External PR Contribution Strategy**: Documented the pull request review and release workflow for external contributors in `CONTRIBUTING.md` and `RELEASE.md`.
+
+### Changed
+- **HTML Routing**: Updated `email.sublime-syntax` to embed `scope:text.html.basic.quoted-printable` instead of using `with_prototype` on `scope:text.html.basic`.
+- **CI Syntax Testing**: Updated automated syntax testing workflow (`.github/workflows/syntax-tests.yml`) to run as a multi-version matrix across both Sublime Text 4 and Sublime Text 3 environments.
+- **Documentation**: Refreshed demo screenshots in `demo/` and updated demo references to Sublime Text (Build 4215) and bat (v0.27.0) in `README.md`.
+
+### Breaking Changes
+- **Sublime Text 3 Compatibility**: The syntax now requires Sublime Text 4 to support `extends:` and `version: 2`. Users on Sublime Text 3 should remain on the [`v0.2.0`](https://github.com/mariozaizar/email.sublime-syntax/releases/tag/v0.2.0) release.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
