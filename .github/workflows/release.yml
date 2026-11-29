@@ -4,10 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (e.g. 0.2.0 or v0.2.0)'
+        description: 'Version to release (e.g. 0.3.0 or v0.3.0)'
         required: true
         type: string
   push:
+    branches:
+      - master
     tags:
       - 'v*'
 
@@ -27,26 +29,61 @@ jobs:
       - name: Determine version and tag
         id: vars
         run: |
+          SKIP="false"
+
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             RAW_INPUT="${{ github.event.inputs.version }}"
-            # Strip leading 'v' if provided
             CLEAN_VERSION="${RAW_INPUT#v}"
             TAG="v${CLEAN_VERSION}"
-          else
+          elif [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG="${GITHUB_REF_NAME}"
             CLEAN_VERSION="${TAG#v}"
+          else
+            # Triggered by push to master: inspect CHANGELOG.md for newest release
+            CLEAN_VERSION=$(python3 - << 'EOF'
+          import re, sys
+          try:
+              with open("CHANGELOG.md", "r", encoding="utf-8") as f:
+                  content = f.read()
+              match = re.search(r"^## \[([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)\]", content, re.MULTILINE)
+              if match:
+                  print(match.group(1))
+              else:
+                  print("")
+          except Exception:
+              print("")
+          EOF
+            )
+
+            if [ -z "$CLEAN_VERSION" ]; then
+              echo "No valid release version found in CHANGELOG.md. Skipping."
+              SKIP="true"
+            else
+              TAG="v${CLEAN_VERSION}"
+              # Check if tag already exists on master
+              if git rev-parse "$TAG" >/dev/null 2>&1; then
+                echo "Tag $TAG already exists. Skipping automated release."
+                SKIP="true"
+              else
+                echo "New untagged release version found: $CLEAN_VERSION ($TAG)"
+              fi
+            fi
           fi
 
-          # Validate Semantic Versioning (X.Y.Z or X.Y.Z-rc1)
-          if ! [[ "$CLEAN_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Invalid version format: $CLEAN_VERSION. Expected SemVer format (e.g., 0.2.0)."
-            exit 1
+          if [ "$SKIP" != "true" ]; then
+            # Validate Semantic Versioning (X.Y.Z or X.Y.Z-rc1)
+            if ! [[ "$CLEAN_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::Invalid version format: $CLEAN_VERSION. Expected SemVer format (e.g., 0.3.0)."
+              exit 1
+            fi
           fi
 
+          echo "skip=${SKIP}" >> "$GITHUB_OUTPUT"
           echo "version=${CLEAN_VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Extract release notes from CHANGELOG.md
+        if: steps.vars.outputs.skip != 'true'
         id: notes
         run: |
           python3 - << 'EOF'
@@ -71,8 +108,8 @@ jobs:
               f.write(notes + "\n")
           EOF
 
-      - name: Create Git tag (workflow_dispatch only)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Create Git tag (if not pushing a tag)
+        if: steps.vars.outputs.skip != 'true' && !startsWith(github.ref, 'refs/tags/')
         run: |
           TAG="${{ steps.vars.outputs.tag }}"
           if git rev-parse "$TAG" >/dev/null 2>&1; then
@@ -85,6 +122,7 @@ jobs:
           fi
 
       - name: Publish GitHub Release
+        if: steps.vars.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.vars.outputs.tag }}
