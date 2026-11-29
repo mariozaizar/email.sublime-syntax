@@ -26,5 +26,7 @@ For complete operational details, test commands, and architectural constraints, 
    - Verify Python changes with `python3 -m py_compile email_plugin.py`.
    - Update cursor scope assertions in `tests/syntax_test_email.eml` when changing syntax rules.
 
-5. **PR Guidelines**:
-   - Do not edit `CHANGELOG.md` or bump versions in PRs; maintainers manage release tracking on `master`.
+5. **PR & Versioning Guidelines**:
+   - Perform end-to-end release preparation for every PR: determine the appropriate SemVer bump (Major, Minor, or Patch), stage the new version block in `CHANGELOG.md` with the current date (`YYYY-MM-DD`), and update comparison links.
+   - Keep changelog entries and PR descriptions synchronized as the PR evolves.
+   - The maintainer reviews and merges; merging to `master` automatically tags and publishes the release via GitHub Actions.
