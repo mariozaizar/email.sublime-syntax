@@ -1,0 +1,45 @@
+# EditorConfig is awesome: https://EditorConfig.org
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# YAML and Sublime Text syntax definitions
+[*.{yaml,yml,sublime-syntax}]
+indent_style = space
+indent_size = 2
+
+# Python plugin files
+[*.py]
+indent_style = space
+indent_size = 4
+
+# Shell scripts
+[*.sh]
+indent_style = space
+indent_size = 2
+
+# Markdown documentation
+[*.md]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false
+
+# JSON configuration and Package Control metadata
+[*.json]
+indent_style = space
+indent_size = 2
+
+# Sublime Text settings and keymaps
+[*.{sublime-settings,sublime-keymap,sublime-commands,sublime-menu}]
+indent_style = space
+indent_size = 2
+
+# Email test fixtures and demo messages (preserve exact raw boundaries/newlines)
+[*.{eml,msg,mbx,mboxz}]
+insert_final_newline = false
+trim_trailing_whitespace = false
