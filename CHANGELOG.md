@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-11-29
+
+### Fixed
+- **Timestamp False Positive Highlighting**:
+  - Refactored RFC 5322 timestamp lookahead to require a month name directly following day-of-month (`\b(?=(?:0?[1-9]|[12]\d|3[01])\s{{month3}}\b)`), eliminating false positive date scoping and invalid date hover popups on plain numbers 1–31 appearing at line endings ([#15](https://github.com/mariozaizar/email.sublime-syntax/pull/15)).
+- **RFC 2047 Encoded-Words Boundary Enforcement**:
+  - Enforced single-line scoping on Quoted-Printable and Base64 encoded-words per RFC 2047 Section 5 by popping at line endings (`$`), preventing unclosed encoded-word syntax states from leaking across subsequent lines ([#15](https://github.com/mariozaizar/email.sublime-syntax/pull/15)).
+
+### Added
+- **Syntax Test Assertions**:
+  - Added test coverage in `tests/syntax_test_email.eml` verifying date without weekday, non-date trailing integers, and encoded-word boundaries ([#15](https://github.com/mariozaizar/email.sublime-syntax/pull/15)).
+
+### Changed
+- **Social Preview Banner (`demo/social.png`)**:
+  - Replaced legacy banner with a refreshed, modern dark-mode social card (1280x640 px) featuring subtle grid textures, atmospheric ambient glow, and updated syntax preview ([#15](https://github.com/mariozaizar/email.sublime-syntax/pull/15)).
+- **Backlog Tracking**:
+  - Updated `TODO.md` resolving timestamp lookahead constraints and RFC 2047 trailing newline specifications ([#15](https://github.com/mariozaizar/email.sublime-syntax/pull/15)).
+
 ## [0.3.4] - 2026-11-29
 
 ### Added
@@ -131,7 +149,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.4...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.5...HEAD
+[0.3.5]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.1...v0.3.2
