@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-11-29
+
+### Changed
+- **Social Preview Banner (`demo/social.png`)**:
+  - Replaced legacy banner with a refreshed, modern dark-mode social card (1280x640 px) featuring subtle grid textures, atmospheric ambient glow, and updated syntax preview.
+
 ## [0.3.4] - 2026-11-29
 
 ### Added
@@ -131,7 +137,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.4...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.5...HEAD
+[0.3.5]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.1...v0.3.2
