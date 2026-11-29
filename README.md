@@ -76,10 +76,10 @@ bat cache --build
 
 ## Demos
 
-:mouse: Using [Sublime Text](https://www.sublimetext.com/) *(Build 3211)*:
+:mouse: Using [Sublime Text](https://www.sublimetext.com/) *(Build 4215)*:
 ![sublime](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/demo/sublime.png)
 
-:mouse: Using [bat](https://github.com/sharkdp/bat):
+:mouse: Using [bat](https://github.com/sharkdp/bat) *(v0.27.0)*:
 ![bat](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/demo/bat.png)
 
 ---

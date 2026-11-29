@@ -1,0 +1,19 @@
+Email Package v0.3.0
+====================
+
+Thank you for updating Email for Sublime Text!
+
+What's New in v0.3.0:
+---------------------
+- Sublime Text 4 Syntax Upgrade: Migrated to Sublime Text 4's native 'version: 2'
+  and 'extends:' syntax architecture.
+- Recursion Bug Fix: Permanently resolved the "Apparent recursion within a
+  with_prototype action: 25000 context sanity limit hit" error when viewing
+  Quoted-Printable HTML emails in Sublime Text 4 (special thanks to @michaelblyons).
+- Custom HTML Grammar: Embedded Quoted-Printable HTML bodies are now parsed through
+  a dedicated 'HTML (Quoted Printable)' syntax extension.
+
+IMPORTANT COMPATIBILITY NOTICE:
+-------------------------------
+As announced in v0.2.0, this release requires Sublime Text 4 (Build 4000+).
+Users on Sublime Text 3 should remain on release v0.2.0.
