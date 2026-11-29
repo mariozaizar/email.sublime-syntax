@@ -278,7 +278,6 @@ contexts:
   body-content-quoted-printable:
     - meta_content_scope: meta.region.body.email
     - include: pop-before-boundary
-    - include: encoded-words
     - include: quoted-printable
     - include: plaintext-blockquote
     - include: common
@@ -286,7 +285,6 @@ contexts:
   body-content-default:
     - meta_content_scope: meta.region.body.email
     - include: pop-before-boundary
-    - include: encoded-words
     - include: plaintext-blockquote
     - include: common
 
@@ -373,6 +371,7 @@ contexts:
     - include: email-addresses
     - include: uris
     - include: timestamps
+    - include: encoded-words
 
   timestamps:
     # https://tools.ietf.org/html/rfc5322#section-3.3
