@@ -8,7 +8,7 @@
         "command": "email_decode_base64"
     },
     {
-        "caption": "Email: Export Base64 Attachment to File",
-        "command": "email_export_base64"
+        "caption": "Email: Export Attachment to File",
+        "command": "email_export_attachment"
     }
 ]

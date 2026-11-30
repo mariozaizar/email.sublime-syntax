@@ -6,9 +6,12 @@ from email_plugin import (
     decode_encoded_words,
     detect_image_mime,
     extract_attachment_filename,
+    find_attachment_and_filename,
     find_base64_and_filename,
     get_mime_part_headers,
     is_attachment_mime_part,
+    EmailExportAttachmentCommand,
+    EmailExportBase64Command,
     EmailViewListener,
 )
 
@@ -287,6 +290,99 @@ class TestEmailPlugin(unittest.TestCase):
             raw = decode_base64_to_bytes(b64_line)
             detected = detect_image_mime(raw)
             self.assertEqual(detected, expected_mime, f"Failed for {filename}")
+
+    def test_export_commands_inheritance_and_aliasing(self):
+        self.assertTrue(issubclass(EmailExportBase64Command, EmailExportAttachmentCommand))
+        self.assertIs(find_base64_and_filename, find_attachment_and_filename)
+
+    def test_find_attachment_text_attachments_fixture(self):
+        fixture_path = os.path.join(
+            os.path.dirname(__file__), "fixtures", "text_attachments.eml"
+        )
+        with open(fixture_path, "r", encoding="utf-8") as f:
+            eml_text = f.read()
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(keepends=True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def match_selector(self, pt, scope):
+                return False
+
+        view = MockView(eml_text)
+
+        # 1. Preamble should not be detected as attachment
+        pt_pre = eml_text.index("This fixture tests MIME payload routing")
+        raw, fn = find_attachment_and_filename(view, MockRegion(pt_pre, pt_pre))
+        self.assertIsNone(raw)
+        self.assertIsNone(fn)
+
+        # 2. Forwarded email (message/rfc822) from header
+        pt_rfc_h = eml_text.index("Content-Type: message/rfc822")
+        raw, fn = find_attachment_and_filename(view, MockRegion(pt_rfc_h, pt_rfc_h))
+        self.assertIsNotNone(raw)
+        self.assertEqual(fn, "forwarded_email.eml")
+        self.assertTrue(raw.startswith(b"From: original-sender@example.com"))
+        self.assertTrue(raw.rstrip().endswith(b"This is the body of the forwarded email message."))
+
+        # 3. Forwarded email (message/rfc822) from body
+        pt_rfc_b = eml_text.index("This is the body of the forwarded email message.")
+        raw, fn = find_attachment_and_filename(view, MockRegion(pt_rfc_b, pt_rfc_b))
+        self.assertIsNotNone(raw)
+        self.assertEqual(fn, "forwarded_email.eml")
+
+        # 4. Calendar invite (text/calendar) from body
+        pt_cal = eml_text.index("BEGIN:VCALENDAR")
+        raw, fn = find_attachment_and_filename(view, MockRegion(pt_cal, pt_cal))
+        self.assertIsNotNone(raw)
+        self.assertEqual(fn, "invite.ics")
+        self.assertTrue(raw.startswith(b"BEGIN:VCALENDAR"))
+        self.assertTrue(raw.rstrip().endswith(b"END:VCALENDAR"))
+
+        # 5. Diff / patch (text/x-diff) from body (including --- and + lines)
+        pt_diff = eml_text.index("diff --git a/email.sublime-syntax")
+        raw, fn = find_attachment_and_filename(view, MockRegion(pt_diff, pt_diff))
+        self.assertIsNotNone(raw)
+        self.assertEqual(fn, "fix.patch")
+        self.assertTrue(raw.startswith(b"diff --git a/email.sublime-syntax"))
+        self.assertTrue(raw.endswith(b"+new_line"))
+
+        # 6. Diff cursor placed directly on diff chunk line '+new_line'
+        pt_diff_line = eml_text.index("+new_line")
+        raw, fn = find_attachment_and_filename(view, MockRegion(pt_diff_line, pt_diff_line))
+        self.assertIsNotNone(raw)
+        self.assertEqual(fn, "fix.patch")
+
+        # 7. Direct selection of arbitrary text in diff part
+        sel_text_rgn = MockRegion(pt_diff, pt_diff + 20)
+        raw_sel, fn_sel = find_attachment_and_filename(view, sel_text_rgn)
+        self.assertEqual(raw_sel, eml_text[pt_diff:pt_diff + 20].encode('utf-8'))
+        self.assertEqual(fn_sel, "fix.patch")
 
 
 if __name__ == '__main__':
