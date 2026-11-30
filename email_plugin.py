@@ -5,7 +5,10 @@ except ImportError:
     sublime = None
 
     class _DummyPlugin:
-        ViewEventListener = object
+        class ViewEventListener:
+            def __init__(self, view=None):
+                self.view = view
+
         TextCommand = object
 
     sublime_plugin = _DummyPlugin()
@@ -110,6 +113,33 @@ def decode_base64(text: str) -> str:
             return raw_bytes.decode('latin1')
         except UnicodeDecodeError:
             return raw_bytes.decode('utf-8', errors='replace')
+
+
+def detect_image_mime(raw_bytes: bytes, headers_text: str = '') -> str:
+    """Detect image MIME type from binary magic bytes or Content-Type headers."""
+    if raw_bytes.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'image/png'
+    if raw_bytes.startswith(b'\xff\xd8\xff'):
+        return 'image/jpeg'
+    if raw_bytes.startswith(b'GIF87a') or raw_bytes.startswith(b'GIF89a'):
+        return 'image/gif'
+    if raw_bytes.startswith(b'RIFF') and len(raw_bytes) >= 12 and raw_bytes[8:12] == b'WEBP':
+        return 'image/webp'
+    if raw_bytes.startswith(b'BM'):
+        return 'image/bmp'
+    if raw_bytes.startswith(b'\x00\x00\x01\x00') or raw_bytes.startswith(b'\x00\x00\x02\x00'):
+        return 'image/x-icon'
+
+    if headers_text:
+        ct_match = re.search(
+            r'^Content-Type:[ \t]*(image/[a-zA-Z0-9_+.-]+)',
+            headers_text,
+            re.MULTILINE | re.IGNORECASE
+        )
+        if ct_match:
+            return ct_match.group(1).lower()
+
+    return 'image/jpeg'
 
 
 def extract_attachment_filename(headers_text: str) -> str:
@@ -405,9 +435,20 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
             return False
 
     def _pt2rgn_by_scope(self, point, scope):
-        return next(
-            r for r in self.view.find_by_selector(scope)
-            if r.contains(point))
+        """Return the region covering the scope at point without scanning the whole buffer."""
+        if hasattr(self.view, 'extract_scope'):
+            rgn = self.view.extract_scope(point)
+            if self.view.match_selector(rgn.a, scope):
+                return rgn
+
+        # Fallback if extract_scope is unavailable or selector doesn't match
+        try:
+            return next(
+                r for r in self.view.find_by_selector(scope)
+                if r.contains(point)
+            )
+        except StopIteration:
+            return self.view.line(point)
 
     def hover_base64(self, point):
         is_image = self.view.match_selector(point, 'meta.block.base64.image')
@@ -416,8 +457,11 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
         base64_text = self.view.substr(expression_region)
 
         if is_image:
-            hover_text = '<img src="data:image/jpeg;base64, {}" />'.format(
-                base64_text)
+            raw_bytes = decode_base64_to_bytes(base64_text)
+            headers = get_mime_part_headers(self.view, point)
+            mime_type = detect_image_mime(raw_bytes, headers)
+            clean_b64 = re.sub(r'\s+', '', base64_text)
+            hover_text = f'<img src="data:{mime_type};base64, {clean_b64}" />'
         else:
             try:
                 hover_text = b64decode(str.encode(base64_text)).decode()

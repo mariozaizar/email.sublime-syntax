@@ -42,10 +42,8 @@ This document tracks planned features, technical debt, and backlog enhancements 
 
 ## Plugin Features & Performance (`email_plugin.py`)
 
-- [ ] **Hover UI Thread Optimization**: Replace full-buffer `self.view.find_by_selector()` scans on hover with localized scope extraction (`extract_scope`) to eliminate UI lag on large `.eml` files.
-- [ ] **Dynamic Image MIME Detection**: Replace hardcoded `image/jpeg` with dynamic format detection (`image/png`, `image/gif`, `image/webp`, `image/jpeg`) based on `Content-Type` headers or magic bytes.
-- [ ] **Base64 Image Export**: Add an action link in the hover preview popup to export the decoded image/payload directly to disk.
-- [ ] **Decode Base64 in New View**: Add an action link in the hover preview popup to decode the entire Base64 block and open it in a new Sublime Text buffer/tab (`view`).
+- [x] **Hover UI Thread Optimization**: Replace full-buffer `self.view.find_by_selector()` scans on hover with localized scope extraction (`extract_scope`) to eliminate UI lag on large `.eml` files.
+- [x] **Dynamic Image MIME Detection**: Replace hardcoded `image/jpeg` with dynamic format detection (`image/png`, `image/gif`, `image/webp`, `image/jpeg`) based on `Content-Type` headers or magic bytes.
 
 ## Testing, Tooling & Distribution
 
