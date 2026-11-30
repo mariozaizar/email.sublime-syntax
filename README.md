@@ -76,6 +76,8 @@ bat cache --build
 
 ## Links
 
+* Roadmap to 1.0.0: [ROADMAP.md](ROADMAP.md)
+* Task Backlog: [TODO.md](TODO.md)
 * Email on Sublime Text and bat: [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax)
 * Email on Atom & Pulsar: [language-eml](https://github.com/mariozaizar/language-eml)
 * Email on TextMate: [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage)
