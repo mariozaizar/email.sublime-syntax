@@ -11,6 +11,8 @@ except ImportError:
     sublime_plugin = _DummyPlugin()
 
 import html
+import mimetypes
+import os
 import re
 from base64 import b64decode
 from datetime import timezone
@@ -53,6 +55,338 @@ class EmailDecodeEncodedWordsCommand(sublime_plugin.TextCommand):
             decoded = decode_encoded_words(text)
             if decoded != text:
                 self.view.replace(edit, rgn, decoded)
+
+    def is_enabled(self):
+        return True
+
+
+def decode_base64_to_bytes(text: str) -> bytes:
+    """Decode a Base64 encoded string or multi-line block to raw bytes.
+
+    Returns the decoded bytes, or empty bytes if decoding fails.
+    """
+    if not text:
+        return b''
+
+    stripped = text.strip()
+    if not stripped:
+        return b''
+
+    # Remove internal whitespace (spaces, tabs, newlines)
+    clean_b64 = re.sub(r'\s+', '', stripped)
+
+    # Must be at least 4 characters and contain valid Base64 characters
+    if len(clean_b64) < 4 or not re.fullmatch(r'[A-Za-z0-9+/]+={0,2}', clean_b64):
+        return b''
+
+    # Pad with '=' if necessary
+    padding = (4 - len(clean_b64) % 4) % 4
+    clean_b64 += '=' * padding
+
+    try:
+        return b64decode(clean_b64.encode('ascii'), validate=True)
+    except Exception:
+        return b''
+
+
+def decode_base64(text: str) -> str:
+    """Decode a Base64 encoded string or multi-line block to Unicode text.
+
+    Returns the decoded string if valid Base64 text, or original text if
+    decoding fails.
+    """
+    raw_bytes = decode_base64_to_bytes(text)
+    if not raw_bytes:
+        return text
+
+    # Avoid corrupting binary payloads (e.g. image attachments with NUL bytes)
+    if b'\x00' in raw_bytes:
+        return text
+
+    try:
+        return raw_bytes.decode('utf-8')
+    except UnicodeDecodeError:
+        try:
+            return raw_bytes.decode('latin1')
+        except UnicodeDecodeError:
+            return raw_bytes.decode('utf-8', errors='replace')
+
+
+def extract_attachment_filename(headers_text: str) -> str:
+    """Extract attachment filename and extension from Content-Disposition and Content-Type."""
+    if not headers_text:
+        return 'attachment.bin'
+
+    # 1. Guess default extension from Content-Type header
+    guessed_ext = '.bin'
+    ct_match = re.search(
+        r'^Content-Type:[ \t]*([a-zA-Z0-9_+.-]+/[a-zA-Z0-9_+.-]+)',
+        headers_text,
+        re.MULTILINE | re.IGNORECASE
+    )
+    if ct_match:
+        mime_type = ct_match.group(1).lower()
+        ext = mimetypes.guess_extension(mime_type)
+        if ext:
+            guessed_ext = ext
+
+    # 2. Extract name/filename parameter from Content-Disposition or Content-Type
+    fn_matches = re.findall(
+        r'(?:filename|name)\*?=(?:[A-Za-z0-9_-]+\'\'\"?([^\";]+)\"?|\"([^\"]+)\"|([^\s;]+))',
+        headers_text,
+        re.IGNORECASE
+    )
+    if fn_matches:
+        for m in reversed(fn_matches):
+            raw = m[0] or m[1] or m[2]
+            raw = raw.strip(' \t\r\n\"')
+            if raw:
+                filename = decode_encoded_words(raw)
+                base, ext = os.path.splitext(filename)
+                if not ext and guessed_ext != '.bin':
+                    filename = base + guessed_ext
+                return filename
+
+    return f'attachment{guessed_ext}'
+
+
+def get_mime_part_headers(view, pt) -> str:
+    """Return the MIME header block text for the part enclosing the given point."""
+    cursor_line = view.line(pt)
+    start_line = cursor_line
+    while start_line.a > 0:
+        prev_line = view.line(start_line.a - 1)
+        prev_txt = view.substr(prev_line).strip()
+        if re.match(r'^--[\w=?:-]+', prev_txt):
+            start_line = prev_line
+            break
+        start_line = prev_line
+
+    end_line = start_line
+    max_pt = view.size()
+    while end_line.b < max_pt:
+        next_line = view.line(end_line.b + 1)
+        next_txt = view.substr(next_line).strip()
+        if not next_txt:
+            return view.substr(_make_region(start_line.a, next_line.b))
+        if re.match(r'^--[\w=?:-]+', next_txt):
+            break
+        end_line = next_line
+
+    return view.substr(_make_region(start_line.a, end_line.b))
+
+
+def is_attachment_mime_part(headers_text: str) -> bool:
+    """Return True if the headers specify an attachment disposition."""
+    return bool(re.search(
+        r'^Content-Disposition:[ \t]*attachment\b',
+        headers_text,
+        re.MULTILINE | re.IGNORECASE
+    ))
+
+
+def _make_region(a, b):
+    if sublime and hasattr(sublime, 'Region'):
+        return sublime.Region(a, b)
+
+    class _Region:
+        def __init__(self, a, b):
+            self.a = a
+            self.b = b
+
+        def empty(self):
+            return self.a == self.b
+
+    return _Region(a, b)
+
+
+def extract_base64_region(view, sel):
+    """Return the selected region or expand to enclosing contiguous Base64 lines."""
+    if not sel.empty():
+        return sel
+
+    pt = sel.b
+    line = view.line(pt)
+
+    def is_b64_line(rgn):
+        txt = view.substr(rgn).strip()
+        return bool(txt and re.fullmatch(r'[A-Za-z0-9+/]+={0,2}', txt))
+
+    if (view.match_selector(pt, 'meta.block.base64') or is_b64_line(line)):
+        start_line = line
+        while start_line.a > 0:
+            prev_line = view.line(start_line.a - 1)
+            if (view.match_selector(prev_line.a, 'meta.block.base64') or
+                    is_b64_line(prev_line)):
+                start_line = prev_line
+            else:
+                break
+
+        end_line = line
+        max_pt = view.size()
+        while end_line.b < max_pt:
+            next_line = view.line(end_line.b + 1)
+            if (view.match_selector(next_line.a, 'meta.block.base64') or
+                    is_b64_line(next_line)):
+                end_line = next_line
+            else:
+                break
+
+        return _make_region(start_line.a, end_line.b)
+
+    return line
+
+
+def find_base64_and_filename(view, sel):
+    """Find the Base64 raw bytes and suggested filename for the selection or cursor point.
+
+    Supports:
+    1. Direct non-empty selection of Base64 text.
+    2. Cursor placed directly on or inside a Base64 line/block.
+    3. Cursor placed on attachment headers (Content-Type, Content-Disposition, etc.)
+       or within the enclosing MIME part.
+    """
+    # 1. Direct non-empty selection
+    if not sel.empty():
+        sel_text = view.substr(sel)
+        raw_bytes = decode_base64_to_bytes(sel_text)
+        if raw_bytes:
+            start_pt = max(0, sel.a - 2000)
+            text_before = view.substr(_make_region(start_pt, sel.a))
+            filename = extract_attachment_filename(text_before)
+            return raw_bytes, filename
+
+    # 2. Check if cursor is on/within a Base64 region
+    pt = sel.b
+    rgn = extract_base64_region(view, sel)
+    text = view.substr(rgn)
+    raw_bytes = decode_base64_to_bytes(text)
+    if raw_bytes:
+        start_pt = max(0, rgn.a - 2000)
+        text_before = view.substr(_make_region(start_pt, rgn.a))
+        filename = extract_attachment_filename(text_before)
+        return raw_bytes, filename
+
+    # 3. Cursor may be on attachment headers or boundary within the MIME part.
+    # Scan backward for boundary (or start of file)
+    cursor_line = view.line(pt)
+    start_line = cursor_line
+    while start_line.a > 0:
+        prev_line = view.line(start_line.a - 1)
+        prev_txt = view.substr(prev_line).strip()
+        if re.match(r'^--[\w=?:-]+', prev_txt):
+            start_line = prev_line
+            break
+        start_line = prev_line
+
+    # Scan forward for boundary (or end of file)
+    end_line = cursor_line
+    max_pt = view.size()
+    while end_line.b < max_pt:
+        next_line = view.line(end_line.b + 1)
+        next_txt = view.substr(next_line).strip()
+        if re.match(r'^--[\w=?:-]+', next_txt):
+            end_line = next_line
+            break
+        end_line = next_line
+
+    part_text = view.substr(_make_region(start_line.a, end_line.b))
+    if part_text:
+        parts = re.split(r'\r?\n[ \t]*\r?\n', part_text, maxsplit=1)
+        if len(parts) == 2:
+            header_part, body_part = parts[0], parts[1]
+            filename = extract_attachment_filename(header_part)
+            b64_lines = []
+            for line in body_part.splitlines():
+                stripped = line.strip()
+                if stripped.startswith('--'):
+                    break
+                if stripped and re.fullmatch(r'[A-Za-z0-9+/]+={0,2}', stripped):
+                    b64_lines.append(stripped)
+                elif b64_lines:
+                    break
+            if b64_lines:
+                raw_bytes = decode_base64_to_bytes('\n'.join(b64_lines))
+                if raw_bytes:
+                    return raw_bytes, filename
+
+    return None, None
+
+
+class EmailDecodeBase64Command(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in self.view.sel():
+            rgn = extract_base64_region(self.view, sel)
+            text = self.view.substr(rgn)
+            decoded = decode_base64(text)
+            if decoded != text:
+                self.view.replace(edit, rgn, decoded)
+
+    def is_enabled(self):
+        return True
+
+
+class EmailExportBase64Command(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in self.view.sel():
+            raw_bytes, suggested_filename = find_base64_and_filename(
+                self.view, sel
+            )
+            if not raw_bytes:
+                if sublime:
+                    sublime.error_message(
+                        "No valid Base64 payload found at cursor or selection."
+                    )
+                return
+
+            file_path = (
+                self.view.file_name()
+                if hasattr(self.view, 'file_name') else None
+            )
+            if file_path:
+                default_dir = os.path.dirname(file_path)
+            else:
+                default_dir = os.path.expanduser('~/Downloads')
+                if not os.path.isdir(default_dir):
+                    default_dir = os.path.expanduser('~')
+
+            default_dest = os.path.join(
+                default_dir, suggested_filename or 'attachment.bin'
+            )
+            window = (
+                self.view.window()
+                if hasattr(self.view, 'window') else None
+            )
+            if not window and sublime and hasattr(sublime, 'active_window'):
+                window = sublime.active_window()
+
+            if not window:
+                return
+
+            def on_done(dest_path):
+                dest_path = os.path.expanduser(dest_path.strip())
+                if not dest_path:
+                    return
+                try:
+                    os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+                    with open(dest_path, 'wb') as f:
+                        f.write(raw_bytes)
+                    if sublime:
+                        sublime.status_message(
+                            f"Saved Base64 attachment to {dest_path}"
+                        )
+                except Exception as e:
+                    if sublime:
+                        sublime.error_message(
+                            f"Failed to export attachment: {e}"
+                        )
+
+            window.show_input_panel(
+                "Export attachment to:", default_dest, on_done, None, None
+            )
+            break
 
     def is_enabled(self):
         return True

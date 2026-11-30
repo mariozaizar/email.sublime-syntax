@@ -37,9 +37,8 @@ This document tracks planned features, technical debt, and backlog enhancements 
   - [ ] Configurable date display preferences (local time vs. UTC order).
 - [ ] **Command Palette Actions (`Default.sublime-commands`)**:
   - [x] Add `Email: Decode Encoded Words (RFC 2047)`.
-  - [ ] Add `Email: Decode Base64 in New Tab`.
-  - [ ] Add `Email: Export Base64 Attachment to File`.
-  - [ ] Add `Email: Copy Decoded Subject`.
+  - [x] Add `Email: Decode Base64`.
+  - [x] Add `Email: Export Base64 Attachment to File`.
 
 ## Plugin Features & Performance (`email_plugin.py`)
 

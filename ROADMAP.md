@@ -60,9 +60,9 @@ Align package behavior with top-tier Sublime Text packages:
     - Configure date formatting preferences (local time vs. UTC order).
 - **Command Palette Actions (`Default.sublime-commands`)**:
   - Provide palette commands for email inspection:
-    - `Email: Decode Base64 in New Tab`
+    - `Email: Decode Encoded Words (RFC 2047)`
+    - `Email: Decode Base64`
     - `Email: Export Base64 Attachment to File`
-    - `Email: Copy Decoded Subject`
 
 ---
 
