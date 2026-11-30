@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-29
+
+### Added
+- **Roadmap to 1.0.0 (`ROADMAP.md`)**:
+  - Authored a comprehensive roadmap document articulating strategic milestones and architectural goals for releasing `v1.0.0` ([#18](https://github.com/mariozaizar/email.sublime-syntax/pull/18)).
+  - Documented five core milestones: Grammar Hardening & ST4 Engine Modernization, Editor Ergonomics, Plugin Performance, Testing & Tooling, and Package Control Submission ([#18](https://github.com/mariozaizar/email.sublime-syntax/pull/18)).
+
+### Changed
+- **Task Backlog Expansion (`TODO.md`)**:
+  - Expanded backlog with concrete, actionable task checklists grouped across syntax improvements, editor ergonomics (folding, symbol indexing, settings, commands), plugin optimizations, and ecosystem verification ([#18](https://github.com/mariozaizar/email.sublime-syntax/pull/18)).
+- **Documentation Links (`README.md`)**:
+  - Added direct links to `ROADMAP.md` and `TODO.md` in the Links section ([#18](https://github.com/mariozaizar/email.sublime-syntax/pull/18)).
+
 ## [0.4.0] - 2026-11-29
 
 ### Added
@@ -175,7 +188,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.5...v0.4.0
 [0.3.5]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.3...v0.3.4
