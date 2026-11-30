@@ -35,6 +35,7 @@ variables:
          {{base64_char}}{3}=)?
     )
   boundary_name: (?:[\w=?:-]*[a-zA-Z0-9][\w=?:-]*)
+  charset: (?i:[a-z0-9_.-]+(?:\*[a-z0-9_.-]+)?)
   day3: (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)
   month3: (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
 
@@ -422,7 +423,7 @@ contexts:
 
     # Quoted Printable
     # =?iso-8859-1?q?this=20is=20some=20text?=
-    - match: (=\?)(?:(utf-8|windows-1251|iso-[a-z0-9-]+\b)(\?))?([qQ])(\?)
+    - match: (=\?)({{charset}})(\?)([qQ])(\?)
       captures:
         1: punctuation.definition.string.begin.eml
         2: entity.name.enum.eml
@@ -443,7 +444,7 @@ contexts:
 
     # Base 64
     # =?iso-8859-1?b?PGh0bWw+CiAg?=
-    - match: (=\?)(utf-8|windows-1251|iso-[a-z0-9-]+\b)(\?)([bB])(\?)
+    - match: (=\?)({{charset}})(\?)([bB])(\?)
       captures:
         1: punctuation.definition.string.begin.eml
         2: entity.name.enum.eml

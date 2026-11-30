@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-29
+
+### Added
+- **International Charsets Test Fixture (`tests/fixtures/encoded_words_charsets.eml`)**:
+  - Added sample fixture demonstrating encoded-words across Asian charsets (Chinese GB2312, Japanese Shift_JIS), Cyrillic (KOI8-R), Western European (Windows-1252), ASCII (US-ASCII), and RFC 2231 language-tagged charsets ([#21](https://github.com/mariozaizar/email.sublime-syntax/pull/21)).
+- **Plugin Unit Tests for International Charsets (`tests/test_plugin.py`)**:
+  - Added test cases verifying in-place decoding of GB2312, Shift_JIS, KOI8-R, Windows-1252, and US-ASCII encoded words ([#21](https://github.com/mariozaizar/email.sublime-syntax/pull/21)).
+
+### Fixed
+- **RFC 2047 Charset Recognition (`email.sublime-syntax`)**:
+  - Expanded the encoded-words charset regex pattern using `{{charset}}` to support all IANA/RFC registered token charsets (`[a-z0-9_.-]+(?:\*[a-z0-9_.-]+)?`), case-insensitively ([#21](https://github.com/mariozaizar/email.sublime-syntax/pull/21)).
+  - Resolves missed highlighting on East Asian charsets (`gb2312`, `gbk`, `gb18030`, `euc-jp`, `shift_jis`, `iso-2022-jp`, `big5`), Cyrillic (`koi8-r`, `koi8-u`), Western European (`windows-1250` through `windows-1258`), `us-ascii`, and uppercase variants (e.g. `UTF-8`) ([#21](https://github.com/mariozaizar/email.sublime-syntax/pull/21)).
+- **Syntax Test Assertions (`tests/syntax_test_email.eml`)**:
+  - Added test assertions for uppercase `UTF-8`, `Shift_JIS`, `gb2312`, and RFC 2231 language-tagged charsets (`utf-8*en`) ([#21](https://github.com/mariozaizar/email.sublime-syntax/pull/21)).
+
+### Changed
+- **Task Backlog Tracking (`TODO.md`)**:
+  - Marked the RFC 2047 Charset Expansion task as completed in the core grammar modernization checklist ([#21](https://github.com/mariozaizar/email.sublime-syntax/pull/21)).
+
 ## [0.6.0] - 2026-11-29
 
 ### Added
@@ -226,7 +245,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.0...v0.4.1

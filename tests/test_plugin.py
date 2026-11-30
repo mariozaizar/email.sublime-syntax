@@ -24,6 +24,13 @@ class TestEmailPlugin(unittest.TestCase):
         expected = "Subject: Report Summary 2026"
         self.assertEqual(decode_encoded_words(text), expected)
 
+    def test_decode_international_charsets(self):
+        self.assertEqual(decode_encoded_words("Subject: =?GB2312?B?suLK1LGouOY=?="), "Subject: 测试报告")
+        self.assertEqual(decode_encoded_words("Subject: =?Shift_JIS?B?k/qWe4zq?="), "Subject: 日本語")
+        self.assertEqual(decode_encoded_words("Subject: =?KOI8-R?B?9OXz9A==?="), "Subject: ТЕСТ")
+        self.assertEqual(decode_encoded_words("Subject: =?windows-1252?Q?caf=E9?="), "Subject: café")
+        self.assertEqual(decode_encoded_words("Subject: =?US-ASCII?Q?Keith_Moore?="), "Subject: Keith Moore")
+
     def test_non_encoded_text_passthrough(self):
         text = "Subject: Regular Plain Text Subject"
         self.assertEqual(decode_encoded_words(text), text)
