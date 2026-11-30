@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-11-30
+
+### Changed
+- **Relocated Repository Social Banner**:
+  - Moved `.github/assets/social-preview.png` to standard `.github/social.png` and updated references in `README.md`.
+
 ## [0.8.0] - 2026-11-29
 
 ### Added
@@ -318,7 +324,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.6.1...v0.7.0
