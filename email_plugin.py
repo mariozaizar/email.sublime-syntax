@@ -16,6 +16,7 @@ except ImportError:
 import html
 import mimetypes
 import os
+import quopri
 import re
 from base64 import b64decode
 from datetime import timezone
@@ -142,6 +143,16 @@ def detect_image_mime(raw_bytes: bytes, headers_text: str = '') -> str:
     return 'image/jpeg'
 
 
+MIME_EXTENSION_FALLBACKS = {
+    'message/rfc822': '.eml',
+    'text/calendar': '.ics',
+    'text/x-diff': '.diff',
+    'text/x-patch': '.patch',
+    'text/plain': '.txt',
+    'text/html': '.html',
+}
+
+
 def extract_attachment_filename(headers_text: str) -> str:
     """Extract attachment filename and extension from Content-Disposition and Content-Type."""
     if not headers_text:
@@ -156,7 +167,7 @@ def extract_attachment_filename(headers_text: str) -> str:
     )
     if ct_match:
         mime_type = ct_match.group(1).lower()
-        ext = mimetypes.guess_extension(mime_type)
+        ext = mimetypes.guess_extension(mime_type) or MIME_EXTENSION_FALLBACKS.get(mime_type)
         if ext:
             guessed_ext = ext
 
@@ -267,24 +278,53 @@ def extract_base64_region(view, sel):
     return line
 
 
-def find_base64_and_filename(view, sel):
-    """Find the Base64 raw bytes and suggested filename for the selection or cursor point.
+def get_message_boundaries(view) -> list:
+    """Find all multipart boundary strings declared in the document."""
+    full_text = view.substr(_make_region(0, view.size()))
+    boundaries = []
+    for m in re.finditer(r'boundary=(?:"([^"]+)"|([^\s;]+))', full_text, re.IGNORECASE):
+        b = m.group(1) or m.group(2)
+        if b:
+            b_clean = b.strip('"\'')
+            if b_clean and b_clean not in boundaries:
+                boundaries.append(b_clean)
+    return boundaries
+
+
+def is_boundary_line(line_txt: str, boundaries: list) -> bool:
+    """Return True if line_txt matches an active multipart boundary delimiter."""
+    stripped = line_txt.strip()
+    if not stripped.startswith('--'):
+        return False
+    if boundaries:
+        for b in boundaries:
+            if stripped == f'--{b}' or stripped == f'--{b}--':
+                return True
+        return False
+    return bool(re.match(r'^--[A-Za-z0-9=_?:-]{4,}(--)?[ \t]*$', stripped))
+
+
+def find_attachment_and_filename(view, sel):
+    """Find attachment raw bytes and suggested filename for the selection or cursor point.
 
     Supports:
-    1. Direct non-empty selection of Base64 text.
+    1. Direct non-empty selection of Base64 or text payload.
     2. Cursor placed directly on or inside a Base64 line/block.
-    3. Cursor placed on attachment headers (Content-Type, Content-Disposition, etc.)
-       or within the enclosing MIME part.
+    3. Cursor placed on attachment headers, boundary, or body within a MIME part
+       (supporting Base64 binary/text, Quoted-Printable, and raw text attachments
+       such as message/rfc822, text/calendar, text/x-diff, etc.).
     """
     # 1. Direct non-empty selection
     if not sel.empty():
         sel_text = view.substr(sel)
         raw_bytes = decode_base64_to_bytes(sel_text)
+        start_pt = max(0, sel.a - 2000)
+        text_before = view.substr(_make_region(start_pt, sel.a))
+        filename = extract_attachment_filename(text_before)
         if raw_bytes:
-            start_pt = max(0, sel.a - 2000)
-            text_before = view.substr(_make_region(start_pt, sel.a))
-            filename = extract_attachment_filename(text_before)
             return raw_bytes, filename
+        if sel_text.strip():
+            return sel_text.encode('utf-8'), filename
 
     # 2. Check if cursor is on/within a Base64 region
     pt = sel.b
@@ -297,50 +337,91 @@ def find_base64_and_filename(view, sel):
         filename = extract_attachment_filename(text_before)
         return raw_bytes, filename
 
-    # 3. Cursor may be on attachment headers or boundary within the MIME part.
-    # Scan backward for boundary (or start of file)
+    # 3. Cursor on attachment headers, boundary, or body within a MIME part.
+    boundaries = get_message_boundaries(view)
     cursor_line = view.line(pt)
-    start_line = cursor_line
-    while start_line.a > 0:
-        prev_line = view.line(start_line.a - 1)
-        prev_txt = view.substr(prev_line).strip()
-        if re.match(r'^--[\w=?:-]+', prev_txt):
-            start_line = prev_line
-            break
-        start_line = prev_line
+    cursor_txt = view.substr(cursor_line).strip()
 
-    # Scan forward for boundary (or end of file)
+    start_line = cursor_line
+    if is_boundary_line(cursor_txt, boundaries) and not cursor_txt.endswith('--'):
+        start_line = cursor_line
+    else:
+        while start_line.a > 0:
+            prev_line = view.line(start_line.a - 1)
+            prev_txt = view.substr(prev_line)
+            if is_boundary_line(prev_txt, boundaries):
+                start_line = prev_line
+                break
+            start_line = prev_line
+
     end_line = cursor_line
-    max_pt = view.size()
-    while end_line.b < max_pt:
-        next_line = view.line(end_line.b + 1)
-        next_txt = view.substr(next_line).strip()
-        if re.match(r'^--[\w=?:-]+', next_txt):
+    if is_boundary_line(cursor_txt, boundaries) and cursor_txt.endswith('--'):
+        end_line = cursor_line
+    else:
+        max_pt = view.size()
+        while end_line.b < max_pt:
+            next_line = view.line(end_line.b + 1)
+            next_txt = view.substr(next_line)
+            if is_boundary_line(next_txt, boundaries):
+                end_line = next_line
+                break
             end_line = next_line
-            break
-        end_line = next_line
 
     part_text = view.substr(_make_region(start_line.a, end_line.b))
     if part_text:
         parts = re.split(r'\r?\n[ \t]*\r?\n', part_text, maxsplit=1)
         if len(parts) == 2:
             header_part, body_part = parts[0], parts[1]
+
+            if re.search(r'^Content-Type:[ \t]*multipart/', header_part, re.I | re.M):
+                return None, None
+
             filename = extract_attachment_filename(header_part)
+
+            body_lines = body_part.splitlines()
+            if body_lines and is_boundary_line(body_lines[-1], boundaries):
+                body_lines = body_lines[:-1]
+
+            # Try Base64 payload first
             b64_lines = []
-            for line in body_part.splitlines():
+            for line in body_lines:
                 stripped = line.strip()
-                if stripped.startswith('--'):
-                    break
                 if stripped and re.fullmatch(r'[A-Za-z0-9+/]+={0,2}', stripped):
                     b64_lines.append(stripped)
                 elif b64_lines:
                     break
-            if b64_lines:
-                raw_bytes = decode_base64_to_bytes('\n'.join(b64_lines))
-                if raw_bytes:
-                    return raw_bytes, filename
+
+            is_b64_cte = bool(re.search(
+                r'^Content-Transfer-Encoding:[ \t]*base64\b',
+                header_part,
+                re.I | re.M
+            ))
+            if is_b64_cte or (b64_lines and len(b64_lines) == len([l for l in body_lines if l.strip()])):
+                if b64_lines:
+                    raw_bytes = decode_base64_to_bytes('\n'.join(b64_lines))
+                    if raw_bytes:
+                        return raw_bytes, filename
+
+            # Try Quoted-Printable payload
+            is_qp_cte = bool(re.search(
+                r'^Content-Transfer-Encoding:[ \t]*quoted-printable\b',
+                header_part,
+                re.I | re.M
+            ))
+            clean_body_str = '\n'.join(body_lines)
+            if is_qp_cte:
+                raw_bytes = quopri.decodestring(clean_body_str.encode('utf-8', errors='replace'))
+                return raw_bytes, filename
+
+            # Plain text / unencoded payload (7bit, 8bit, binary, or unspecified)
+            if clean_body_str.strip():
+                return clean_body_str.encode('utf-8'), filename
 
     return None, None
+
+
+# Backwards compatibility alias
+find_base64_and_filename = find_attachment_and_filename
 
 
 class EmailDecodeBase64Command(sublime_plugin.TextCommand):
@@ -357,17 +438,17 @@ class EmailDecodeBase64Command(sublime_plugin.TextCommand):
         return True
 
 
-class EmailExportBase64Command(sublime_plugin.TextCommand):
+class EmailExportAttachmentCommand(sublime_plugin.TextCommand):
 
     def run(self, edit):
         for sel in self.view.sel():
-            raw_bytes, suggested_filename = find_base64_and_filename(
+            raw_bytes, suggested_filename = find_attachment_and_filename(
                 self.view, sel
             )
             if not raw_bytes:
                 if sublime:
                     sublime.error_message(
-                        "No valid Base64 payload found at cursor or selection."
+                        "No valid attachment payload found at cursor or selection."
                     )
                 return
 
@@ -405,7 +486,7 @@ class EmailExportBase64Command(sublime_plugin.TextCommand):
                         f.write(raw_bytes)
                     if sublime:
                         sublime.status_message(
-                            f"Saved Base64 attachment to {dest_path}"
+                            f"Saved attachment to {dest_path}"
                         )
                 except Exception as e:
                     if sublime:
@@ -420,6 +501,11 @@ class EmailExportBase64Command(sublime_plugin.TextCommand):
 
     def is_enabled(self):
         return True
+
+
+class EmailExportBase64Command(EmailExportAttachmentCommand):
+    """Backwards-compatible alias for EmailExportAttachmentCommand."""
+    pass
 
 
 class EmailViewListener(sublime_plugin.ViewEventListener):

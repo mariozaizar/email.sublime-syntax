@@ -194,12 +194,30 @@ contexts:
         2: punctuation.separator.mapping.key-value.eml
         3: entity.name.enum.eml
       set: [expect-body-instructions-image, header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(message/rfc822)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-rfc822, header-value]
     - match: ^((?i:Content-Type))(:)[ \t]*(message/[\w-]+)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
         3: entity.name.enum.eml
       set: [expect-body-instructions-headers, header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(text/calendar)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-calendar, header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(text/x-(?:diff|patch))\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-diff, header-value]
     - match: ^((?i:Content-Type))(:)[ \t]*(text/(?:watch-)?html)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
@@ -275,6 +293,42 @@ contexts:
     - meta_content_scope: meta.block.header.eml
     - match: ^[ \t]*$\n?
       set: body-content-headers
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - include: headers
+
+  expect-body-instructions-rfc822:
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
+      set: body-content-rfc822
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - include: headers
+
+  expect-body-instructions-calendar:
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
+      set: body-content-calendar
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - include: headers
+
+  expect-body-instructions-diff:
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
+      set: body-content-diff
     - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
@@ -381,6 +435,44 @@ contexts:
     - match: ''
       embed: scope:text.xml
       escape: ^(?=--[a-zA-Z0-9-=_?:]+(--)?$)
+
+  body-content-rfc822:
+    - meta_content_scope: meta.region.body.email
+    - include: pop-before-boundary
+    - match: ''
+      embed: scope:text.eml
+      escape: ^(?=--[a-zA-Z0-9-=_?:]+(--)?$)
+
+  body-content-diff:
+    - meta_content_scope: meta.region.body.email
+    - include: pop-before-boundary
+    - match: ''
+      embed: scope:source.diff
+      escape: ^(?=--[a-zA-Z0-9-=_?:]+(--)?$)
+
+  body-content-calendar:
+    - meta_content_scope: meta.region.body.email
+    - include: pop-before-boundary
+    - match: ^BEGIN:(VCALENDAR|VEVENT|VTODO|VJOURNAL|VFREEBUSY|VALARM|VTIMEZONE)\b
+      scope: keyword.control.component.begin.ics
+      captures:
+        1: entity.name.section.ics
+    - match: ^END:(VCALENDAR|VEVENT|VTODO|VJOURNAL|VFREEBUSY|VALARM|VTIMEZONE)\b
+      scope: keyword.control.component.end.ics
+      captures:
+        1: entity.name.section.ics
+    - match: ^([a-zA-Z0-9-]+)(?:(;)([^:]*))?(:)
+      captures:
+        1: keyword.other.property.ics
+        2: punctuation.separator.parameters.ics
+        3: meta.attribute.parameter.ics
+        4: punctuation.separator.key-value.ics
+      push:
+        - meta_content_scope: string.unquoted.ics
+        - include: common
+        - match: $
+          pop: true
+    - include: common
 
   body-content-quoted-printable:
     - meta_content_scope: meta.region.body.email

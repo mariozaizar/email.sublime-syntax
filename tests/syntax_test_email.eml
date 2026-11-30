@@ -147,6 +147,42 @@ This is the body of the message.
 Content-Type: text/plain
 
 This is a plain text part.
+--frontier
+# <- punctuation.separator.sequence.eml
+# ^^^^^^^^ variable.language.eml
+Content-Type: message/rfc822
+#             ^^^^^^^^^^^^^^ entity.name.enum.eml
+
+From: forwarded-author@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^ meta.mapping.key.header.eml keyword.other.eml
+#   ^ punctuation.separator.mapping.key-value.eml
+#     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
+--frontier
+# <- punctuation.separator.sequence.eml
+Content-Type: text/calendar; method=REQUEST
+#             ^^^^^^^^^^^^^ entity.name.enum.eml
+
+BEGIN:VCALENDAR
+# <- keyword.control.component.begin.ics
+#^^^^ keyword.control.component.begin.ics
+#     ^^^^^^^^^ entity.name.section.ics
+SUMMARY:Team Sync
+# <- keyword.other.property.ics
+#^^^^^^ keyword.other.property.ics
+#      ^ punctuation.separator.key-value.ics
+#       ^^^^^^^^^ string.unquoted.ics
+END:VCALENDAR
+# <- keyword.control.component.end.ics
+#^^ keyword.control.component.end.ics
+#   ^^^^^^^^^ entity.name.section.ics
+--frontier
+# <- punctuation.separator.sequence.eml
+Content-Type: text/x-diff; name="patch.diff"
+#             ^^^^^^^^^^^ entity.name.enum.eml
+
+diff --git a/file b/file
+# <- source.diff
 --frontier--
 # <- punctuation.terminator.eml
 # ^^^^^^^^ variable.language.eml

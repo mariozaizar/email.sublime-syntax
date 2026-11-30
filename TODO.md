@@ -6,10 +6,10 @@ This document tracks planned features, technical debt, and backlog enhancements 
 
 ### Core Grammar & Modernization
 - [ ] **Nested Multipart MIME Boundaries**: Audit and harden multipart boundary stack transitions for nested MIME structures (e.g. `multipart/mixed` enclosing `multipart/alternative`).
-- [ ] **Additional MIME Payload Routing**:
-  - [ ] Embed `scope:text.eml` for `message/rfc822` (attached or forwarded emails).
-  - [ ] Embed `text/calendar` (`.ics` meeting invitations).
-  - [ ] Add routing for common text attachments (`application/json`, `text/markdown`, `text/csv`).
+- [x] **Additional MIME Payload Routing**:
+  - [x] Embed `scope:text.eml` for `message/rfc822` (attached or forwarded emails).
+  - [x] Route `text/calendar` (`.ics` meeting invitations per RFC 5545).
+  - [x] Embed `scope:source.diff` for unified diffs and patches (`text/x-diff`, `text/x-patch`).
 - [ ] **Structured `Received:` Header Scoping**: Provide granular scoping for MTA hops (`from`, `by`, `with`, `id`, `for`, `tls`), relay IPs (`[IPv4]`, `[IPv6]`), and trailing timestamps.
 
 ### Completed
@@ -35,10 +35,10 @@ This document tracks planned features, technical debt, and backlog enhancements 
   - [ ] Configurable hover popups (enable/disable).
   - [ ] Configurable max lines for Base64 text preview.
   - [ ] Configurable date display preferences (local time vs. UTC order).
-- [ ] **Command Palette Actions (`Default.sublime-commands`)**:
+- [x] **Command Palette Actions (`Default.sublime-commands`)**:
   - [x] Add `Email: Decode Encoded Words (RFC 2047)`.
   - [x] Add `Email: Decode Base64`.
-  - [x] Add `Email: Export Base64 Attachment to File`.
+  - [x] Add `Email: Export Attachment to File` (supporting Base64 binary & text attachments).
 
 ## Plugin Features & Performance (`email_plugin.py`)
 

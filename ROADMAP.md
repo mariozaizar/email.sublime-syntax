@@ -32,7 +32,7 @@ Modernize the core syntax definition and address known edge cases in email forma
 - **Additional MIME Payload Routing**:
   - Route `message/rfc822` (forwarded/attached emails) into `scope:text.eml`.
   - Route `text/calendar` (`.ics` calendar invites).
-  - Provide fallback routing for common text attachments (`application/json`, `text/markdown`, `text/csv`).
+  - Route `text/x-diff` and `text/x-patch` into `scope:source.diff`.
 - **Structured `Received:` Header Scoping**:
   - Add granular scoping for MTA hops (`from`, `by`, `with`, `id`, `for`, `tls`), relay IPs (`[IPv4]`, `[IPv6]`), and trailing timestamps.
 
@@ -62,7 +62,7 @@ Align package behavior with top-tier Sublime Text packages:
   - Provide palette commands for email inspection:
     - `Email: Decode Encoded Words (RFC 2047)`
     - `Email: Decode Base64`
-    - `Email: Export Base64 Attachment to File`
+    - `Email: Export Attachment to File` (supporting Base64 binary & text attachments)
 
 ---
 
