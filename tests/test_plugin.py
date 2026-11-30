@@ -4,10 +4,12 @@ from email_plugin import (
     decode_base64,
     decode_base64_to_bytes,
     decode_encoded_words,
+    detect_image_mime,
     extract_attachment_filename,
     find_base64_and_filename,
     get_mime_part_headers,
     is_attachment_mime_part,
+    EmailViewListener,
 )
 
 
@@ -244,6 +246,47 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertEqual(fn, "sample_icon_64x64.png")
         self.assertEqual(len(raw_bytes), 238)
         self.assertTrue(raw_bytes.startswith(b'\x89PNG\r\n\x1a\n'))
+
+    def test_detect_image_mime(self):
+        # Magic bytes detection
+        self.assertEqual(detect_image_mime(b'\x89PNG\r\n\x1a\n\x00\x00'), 'image/png')
+        self.assertEqual(detect_image_mime(b'\xff\xd8\xff\xe0\x00\x10JFIF'), 'image/jpeg')
+        self.assertEqual(detect_image_mime(b'GIF87a\x01\x00'), 'image/gif')
+        self.assertEqual(detect_image_mime(b'GIF89a\x01\x00'), 'image/gif')
+        self.assertEqual(detect_image_mime(b'RIFF\x20\x00\x00\x00WEBPVP8 '), 'image/webp')
+        self.assertEqual(detect_image_mime(b'BM\x36\x00\x00\x00'), 'image/bmp')
+        self.assertEqual(detect_image_mime(b'\x00\x00\x01\x00\x01\x00'), 'image/x-icon')
+
+        # Header fallback when magic bytes unknown
+        svg_headers = 'Content-Type: image/svg+xml; name="logo.svg"\n'
+        self.assertEqual(detect_image_mime(b'<svg></svg>', svg_headers), 'image/svg+xml')
+
+        # Default fallback
+        self.assertEqual(detect_image_mime(b'unknown-binary-data'), 'image/jpeg')
+
+    def test_image_formats_fixture_mimes(self):
+        fixture_path = os.path.join(
+            os.path.dirname(__file__), "fixtures", "image_formats.eml"
+        )
+        with open(fixture_path, "r", encoding="utf-8") as f:
+            eml_text = f.read()
+
+        parts_expected = [
+            ("sample.png", "image/png"),
+            ("sample.jpg", "image/jpeg"),
+            ("sample.gif", "image/gif"),
+            ("sample.webp", "image/webp"),
+            ("sample.bmp", "image/bmp"),
+        ]
+
+        for filename, expected_mime in parts_expected:
+            pt = eml_text.index(f'filename="{filename}"')
+            sub = eml_text[pt:]
+            # Find base64 line after blank line
+            b64_line = [l for l in sub.splitlines() if l.strip() and not l.startswith("Content-") and not l.startswith("--") and not l.startswith("filename")][0].strip()
+            raw = decode_base64_to_bytes(b64_line)
+            detected = detect_image_mime(raw)
+            self.assertEqual(detected, expected_mime, f"Failed for {filename}")
 
 
 if __name__ == '__main__':

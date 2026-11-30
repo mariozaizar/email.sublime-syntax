@@ -75,9 +75,6 @@ Ensure responsiveness on multi-megabyte emails and enhance hover preview capabil
 - **Dynamic Image MIME Detection**:
   - Remove hardcoded `data:image/jpeg;base64` in `hover_base64`.
   - Detect actual image format (`image/png`, `image/gif`, `image/webp`, `image/jpeg`) from the enclosing `Content-Type` header or binary magic bytes.
-- **Base64 Payload Actions in Hover Popup**:
-  - Add interactive link to decode Base64 payload and open in a new tab (`view`).
-  - Add interactive link to export decoded binary/image to disk via file dialog.
 
 ---
 
