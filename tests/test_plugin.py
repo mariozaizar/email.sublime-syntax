@@ -1,5 +1,14 @@
+import os
 import unittest
-from email_plugin import decode_encoded_words
+from email_plugin import (
+    decode_base64,
+    decode_base64_to_bytes,
+    decode_encoded_words,
+    extract_attachment_filename,
+    find_base64_and_filename,
+    get_mime_part_headers,
+    is_attachment_mime_part,
+)
 
 
 class TestEmailPlugin(unittest.TestCase):
@@ -38,6 +47,203 @@ class TestEmailPlugin(unittest.TestCase):
     def test_malformed_encoded_words(self):
         text = "Subject: =?invalid-syntax?="
         self.assertEqual(decode_encoded_words(text), text)
+
+    def test_decode_base64_single_line(self):
+        text = "VGhpcyBpcyBhIHRlc3Q="
+        expected = "This is a test"
+        self.assertEqual(decode_base64(text), expected)
+
+    def test_decode_base64_multiline(self):
+        text = (
+            "PGh0bWw+CiAgPGhlYWQ+CiAgPC9oZWFkPgogIDxib2R5PgogICAgPHA+VGhpcyBpcy"
+            "B0aGUg\nYm9keSBvZiB0aGUgbWVzc2FnZS48L3A+CiAgPC9ib2R5Pgo8L2h0bWw+Cg=="
+        )
+        expected = (
+            "<html>\n  <head>\n  </head>\n  <body>\n    <p>This is the body"
+            " of the message.</p>\n  </body>\n</html>\n"
+        )
+        self.assertEqual(decode_base64(text), expected)
+
+    def test_decode_base64_unpadded(self):
+        text = "VGhpcyBpcyBhIHRlc3Q"
+        expected = "This is a test"
+        self.assertEqual(decode_base64(text), expected)
+
+    def test_decode_base64_non_base64_passthrough(self):
+        text = "This is plain text with spaces and punctuation!"
+        self.assertEqual(decode_base64(text), text)
+
+    def test_decode_base64_binary_safeguard(self):
+        # A 1x1 transparent PNG Base64 starts with bytes containing NUL characters
+        png_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+        self.assertEqual(decode_base64(png_b64), png_b64)
+
+    def test_decode_base64_to_bytes_binary(self):
+        png_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+        raw = decode_base64_to_bytes(png_b64)
+        self.assertTrue(raw.startswith(b'\x89PNG\r\n\x1a\n'))
+        self.assertEqual(len(raw), 68)
+
+    def test_extract_attachment_filename(self):
+        headers1 = (
+            'Content-Type: application/pdf\n'
+            'Content-Disposition: attachment; filename="document.pdf"\n'
+        )
+        self.assertEqual(extract_attachment_filename(headers1), "document.pdf")
+
+        headers2 = 'Content-Type: image/png; name="logo.png"\n'
+        self.assertEqual(extract_attachment_filename(headers2), "logo.png")
+
+        headers3 = (
+            'Content-Disposition: attachment; '
+            'filename="=?utf-8?q?presupuesto=2Epdf?="\n'
+        )
+        self.assertEqual(extract_attachment_filename(headers3), "presupuesto.pdf")
+
+        # Filename from Content-Type without extension -> guesses from MIME type
+        headers4 = 'Content-Type: application/pdf; name="invoice"\n'
+        self.assertEqual(extract_attachment_filename(headers4), "invoice.pdf")
+
+        # No name parameter -> derives default name with extension from Content-Type
+        headers5 = 'Content-Type: image/png\nContent-Disposition: attachment\n'
+        self.assertEqual(extract_attachment_filename(headers5), "attachment.png")
+
+        self.assertEqual(extract_attachment_filename("No filename here\n"), "attachment.bin")
+
+    def test_attachment_mime_part_detection(self):
+        body_headers = (
+            '--part-boundary\n'
+            'Content-Type: text/html; charset=utf-8\n'
+            'Content-Transfer-Encoding: base64\n'
+        )
+        self.assertFalse(is_attachment_mime_part(body_headers))
+
+        attach_headers = (
+            '--part-boundary\n'
+            'Content-Type: image/png; name="sample_logo.png"\n'
+            'Content-Disposition: attachment; filename="sample_logo.png"\n'
+            'Content-Transfer-Encoding: base64\n'
+        )
+        self.assertTrue(is_attachment_mime_part(attach_headers))
+
+    def test_find_base64_and_filename_from_headers(self):
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(keepends=True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def match_selector(self, pt, scope):
+                return False
+
+        sample_eml = (
+            "--part-boundary\n"
+            "Content-Type: image/png; name=\"sample_logo.png\"\n"
+            "Content-Disposition: attachment; filename=\"sample_logo.png\"\n"
+            "Content-Transfer-Encoding: base64\n"
+            "\n"
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=\n"
+            "--part-boundary--\n"
+        )
+        view = MockView(sample_eml)
+
+        # 1. Test cursor placed on header line "Content-Disposition..."
+        cursor_pt = sample_eml.index("Content-Disposition")
+        sel = MockRegion(cursor_pt, cursor_pt)
+        raw_bytes, fn = find_base64_and_filename(view, sel)
+        self.assertIsNotNone(raw_bytes)
+        self.assertEqual(fn, "sample_logo.png")
+        self.assertTrue(raw_bytes.startswith(b'\x89PNG\r\n\x1a\n'))
+
+        # 2. Test cursor placed directly on the base64 payload
+        b64_pt = sample_eml.index("iVBORw0KGgo")
+        sel_b64 = MockRegion(b64_pt, b64_pt)
+        raw_bytes, fn = find_base64_and_filename(view, sel_b64)
+        self.assertIsNotNone(raw_bytes)
+        self.assertEqual(fn, "sample_logo.png")
+        self.assertTrue(raw_bytes.startswith(b'\x89PNG\r\n\x1a\n'))
+
+    def test_find_base64_multiline_attachment_fixture(self):
+        fixture_path = os.path.join(
+            os.path.dirname(__file__), "fixtures", "base64_attachment.eml"
+        )
+        with open(fixture_path, "r", encoding="utf-8") as f:
+            eml_text = f.read()
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(keepends=True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def match_selector(self, pt, scope):
+                return False
+
+        view = MockView(eml_text)
+
+        # 1. From cursor at header "Content-Disposition: attachment"
+        pt_header = eml_text.index("Content-Disposition: attachment")
+        sel_header = MockRegion(pt_header, pt_header)
+        raw_bytes, fn = find_base64_and_filename(view, sel_header)
+        self.assertIsNotNone(raw_bytes)
+        self.assertEqual(fn, "sample_icon_64x64.png")
+        self.assertEqual(len(raw_bytes), 238)
+        self.assertTrue(raw_bytes.startswith(b'\x89PNG\r\n\x1a\n'))
+
+        # 2. From cursor inside the 3rd line of the multi-line base64 payload
+        pt_body = eml_text.index("kvTfLXIN/gn9LY3HgA")
+        sel_body = MockRegion(pt_body, pt_body)
+        raw_bytes, fn = find_base64_and_filename(view, sel_body)
+        self.assertIsNotNone(raw_bytes)
+        self.assertEqual(fn, "sample_icon_64x64.png")
+        self.assertEqual(len(raw_bytes), 238)
+        self.assertTrue(raw_bytes.startswith(b'\x89PNG\r\n\x1a\n'))
 
 
 if __name__ == '__main__':

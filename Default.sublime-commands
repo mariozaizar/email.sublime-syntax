@@ -2,5 +2,13 @@
     {
         "caption": "Email: Decode Encoded Words (RFC 2047)",
         "command": "email_decode_encoded_words"
+    },
+    {
+        "caption": "Email: Decode Base64",
+        "command": "email_decode_base64"
+    },
+    {
+        "caption": "Email: Export Base64 Attachment to File",
+        "command": "email_export_base64"
     }
 ]

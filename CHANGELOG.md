@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-29
+
+### Added
+- **Base64 In-Place Decoder Command (`email_plugin.py`)**:
+  - Implemented `EmailDecodeBase64Command` (`email_decode_base64`) to decode single-line or multi-line Base64 payload blocks directly in-place across active selections or the block under cursor ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+  - Automatically detects contiguous `meta.block.base64` lines around cursor when selection is empty ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+  - Includes safe decoding fallbacks (UTF-8, Latin-1, replacement chars) and binary guardrails to prevent buffer corruption from null bytes ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+  - Added Command Palette action in `Default.sublime-commands` (`Email: Decode Base64`) and context menu entry in `Context.sublime-menu` ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+- **Base64 Attachment Export Command (`email_plugin.py`)**:
+  - Implemented `EmailExportBase64Command` (`email_export_base64`) to export binary Base64 payloads (images, PDFs, documents) or text directly to disk ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+  - Automatically parses and decodes suggested filenames from `Content-Disposition` or `Content-Type` parameters, and derives appropriate file extensions from the `Content-Type` MIME type via `mimetypes` ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+  - Limits file export availability to MIME parts with `Content-Disposition: attachment` via dynamic `is_enabled` and `is_visible` guards ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+  - Added Command Palette action in `Default.sublime-commands` (`Email: Export Base64 Attachment to File`) and context menu entry in `Context.sublime-menu` ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+- **Base64 Test Fixtures (`tests/fixtures/base64_decode.eml`)**:
+  - Added sample fixture demonstrating single-line, multi-line, and binary attachment Base64 blocks for manual in-editor verification ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+- **Automated Base64 Plugin Unit Tests (`tests/test_plugin.py`)**:
+  - Added test cases covering single-line, multi-line, unpadded strings, non-base64 passthrough, binary null-byte protection, raw byte decoding, and filename extraction ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+
+### Changed
+- **Task Backlog & Roadmap Modernization (`ROADMAP.md`, `TODO.md`)**:
+  - Updated Base64 decoding goal to in-place decoding (`Email: Decode Base64`) matching the behavior of `Email: Decode Encoded Words` ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+  - Dropped redundant `Email: Copy Decoded Subject` goal ([#22](https://github.com/mariozaizar/email.sublime-syntax/pull/22)).
+
 ## [0.6.1] - 2026-11-29
 
 ### Added
@@ -245,7 +268,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.1...v0.5.0
