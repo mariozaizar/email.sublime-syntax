@@ -27,6 +27,7 @@ For complete operational details, test commands, and architectural constraints, 
    - Update cursor scope assertions in `tests/syntax_test_email.eml` when changing syntax rules.
 
 5. **PR & Versioning Guidelines**:
+   - Never push commits directly to the default branch (`master`/`main`) or attempt to merge PRs into the default branch; all work must be submitted through a branch PR, and merging is strictly reserved for human maintainers.
    - Perform end-to-end release preparation for every PR: determine the appropriate SemVer bump (Major, Minor, or Patch), stage the new version block in `CHANGELOG.md` with the current date (`YYYY-MM-DD`), and update comparison links.
    - Keep changelog entries and PR descriptions synchronized as the PR evolves.
-   - The maintainer reviews and merges; merging to `master` automatically tags and publishes the release via GitHub Actions.
+   - Merging to `master` automatically tags and publishes the release via GitHub Actions.

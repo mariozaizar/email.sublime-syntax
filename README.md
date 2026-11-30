@@ -1,4 +1,4 @@
-![social](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/demo/social.png)
+![social](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/.github/assets/social-preview.png)
 
 [![GitHub issues](https://img.shields.io/github/issues/mariozaizar/email.sublime-syntax.svg)](https://github.com/mariozaizar/email.sublime-syntax/issues)
 [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/LICENSE.md)
@@ -71,16 +71,6 @@ mkdir -p "$(bat --config-dir)/syntaxes"
 ln -s "$PWD/email.sublime-syntax" "$(bat --config-dir)/syntaxes/"
 bat cache --build
 ```
-
----
-
-## Demos
-
-:mouse: Using [Sublime Text](https://www.sublimetext.com/) *(Build 4215)*:
-![sublime](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/demo/sublime.png)
-
-:mouse: Using [bat](https://github.com/sharkdp/bat) *(v0.27.0)*:
-![bat](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/demo/bat.png)
 
 ---
 

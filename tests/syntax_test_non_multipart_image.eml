@@ -1,0 +1,17 @@
+# SYNTAX TEST "email.sublime-syntax"
+From: sender@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+To: recipient@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+Subject: Non-multipart Image Attachment
+# <- meta.mapping.key.header.eml keyword.other.eml
+Content-Type: image/png; name="pixel.png"
+# <- meta.mapping.key.header.eml keyword.other.eml
+#             ^^^^^^^^^ entity.name.enum.eml
+Content-Transfer-Encoding: base64
+# <- meta.mapping.key.header.eml keyword.other.eml
+#                          ^^^^^^ constant.language.eml
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==
+# <- meta.block.base64.image.eml string.unquoted.eml
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ meta.block.base64.image.eml string.unquoted.eml

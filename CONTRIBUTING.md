@@ -31,9 +31,9 @@ Sublime Text provides an official syntax test runner:
 - Sublime Text validates every scope assertion and displays the result panel (`Success: X assertions passed`).
 
 ### 2. Visual Verification
-Open the sample email in [demo/email.eml](demo/email.eml) in Sublime Text or with `bat`:
+Open the sample email in [tests/fixtures/email.eml](tests/fixtures/email.eml) in Sublime Text or with `bat`:
 ```bash
-bat demo/email.eml
+bat tests/fixtures/email.eml
 ```
 
 ### 2. Inspecting Scopes in Sublime Text
@@ -44,7 +44,7 @@ Place the cursor over any token in an email file and press:
 The status bar (or popup) will display the exact scope hierarchy at that character position.
 
 ### 3. Testing Plugin Tooltips
-- **Base64 Tooltip**: Hover your cursor over the Base64 image or text block in `demo/email.eml` to verify the decode popup appears.
+- **Base64 Tooltip**: Hover your cursor over the Base64 image or text block in `tests/fixtures/email.eml` to verify the decode popup appears.
 - **Timestamp Tooltip**: Hover your cursor over the `Date:` header timestamp to verify the local and UTC time conversion popup.
 
 ---

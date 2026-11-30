@@ -1,0 +1,20 @@
+# SYNTAX TEST "email.sublime-syntax"
+From: sender@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+To: recipient@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+Subject: Non-multipart HTML
+# <- meta.mapping.key.header.eml keyword.other.eml
+Content-Type: text/html; charset=utf-8
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#           ^ punctuation.separator.mapping.key-value.eml
+#             ^^^^^^^^^ entity.name.enum.eml
+
+<div class="content">
+# <- meta.region.body.email text.html.basic punctuation.definition.tag.begin.html
+#^^^ meta.region.body.email text.html.basic entity.name.tag.block.any.html
+  <h1>Hello World</h1>
+# ^ punctuation.definition.tag.begin.html
+#  ^^ entity.name.tag.block.any.html
+</div>

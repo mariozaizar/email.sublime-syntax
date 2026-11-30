@@ -37,7 +37,7 @@ jobs:
           mkdir -p ~/.config/bat/syntaxes
           ln -s "$PWD/email.sublime-syntax" ~/.config/bat/syntaxes/
           $BAT_BIN cache --build
-          $BAT_BIN demo/email.eml
+          $BAT_BIN tests/fixtures/email.eml
 
       - name: Run Sublime Text syntax tests
         uses: SublimeText/syntax-test-action@v2
