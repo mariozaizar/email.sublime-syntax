@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Relocated Repository Social Banner**:
-  - Moved `.github/assets/social-preview.png` to standard `.github/social.png` and updated references in `README.md`.
+  - Moved `.github/assets/social-preview.png` to standard `.github/social.png` and updated references in `README.md` ([#25](https://github.com/mariozaizar/email.sublime-syntax/pull/25)).
 
 ## [0.8.0] - 2026-11-29
 
