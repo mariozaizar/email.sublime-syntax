@@ -7,6 +7,7 @@ file_extensions:
   - mbx
   - mboxz
 scope: text.eml
+version: 2
 
 variables:
   zero_to_255: (?:(?:25[0-5])|(?:2[0-4][0-9])|(?:1[0-9][0-9])|(?:[1-9][0-9])|[0-9])
@@ -487,18 +488,21 @@ contexts:
   maybe-timestamp-day:
     - meta_content_scope: constant.numeric.date-time.eml
     - match: \b(?:0?[1-9]|[12]\d|3[01])(?=\s{{month3}}\b)
+      scope: constant.numeric.date-time.eml
       set: in-timestamp-month
     - include: ignore-qp-newline-pop-nonws
 
   in-timestamp-month:
     - meta_content_scope: constant.numeric.date-time.eml
     - match: \b{{month3}}\b
+      scope: constant.numeric.date-time.eml
       set: in-timestamp-year
     - include: ignore-qp-newline-pop-nonws
 
   in-timestamp-year:
     - meta_content_scope: constant.numeric.date-time.eml
     - match: \b(?:19\d{2}|20\d{2})\b
+      scope: constant.numeric.date-time.eml
       set: in-timestamp-time-of-day
     - include: ignore-qp-newline-pop-nonws
 
@@ -518,6 +522,7 @@ contexts:
             )?
           )?
         )
+      scope: constant.numeric.date-time.eml
       captures:
         1: punctuation.separator.sequence.eml
         2: punctuation.separator.sequence.eml

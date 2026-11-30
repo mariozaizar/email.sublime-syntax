@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-29
+
+### Changed
+- **Sublime Text 4 `version: 2` Migration (`email.sublime-syntax`)**:
+  - Upgraded `email.sublime-syntax` to `version: 2` to leverage Sublime Text 4's modern DFA execution engine and refined scope inheritance ([#19](https://github.com/mariozaizar/email.sublime-syntax/pull/19)).
+- **Task Backlog Tracking (`TODO.md`)**:
+  - Marked the ST4 `version: 2` migration task as completed in the core grammar modernization checklist ([#19](https://github.com/mariozaizar/email.sublime-syntax/pull/19)).
+
+### Fixed
+- **Timestamp State Transition Scoping**:
+  - Added explicit `scope: constant.numeric.date-time.eml` to intermediate timestamp match rules (`day`, `month`, `year`, `time-of-day`) to conform with Sublime Text 4 `version: 2` strict transition scope boundary rules ([#19](https://github.com/mariozaizar/email.sublime-syntax/pull/19)).
+
+### Removed
+- **Sublime Text 3 Compatibility & CI Matrix**:
+  - Removed legacy Sublime Text 3 (Build 3211) from the automated test matrix (`.github/workflows/syntax-tests.yml`), establishing Sublime Text 4 (Build 4077+) as the minimum supported editor baseline ([#19](https://github.com/mariozaizar/email.sublime-syntax/pull/19)).
+
 ## [0.4.1] - 2026-11-29
 
 ### Added
@@ -188,7 +204,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.5...v0.4.0
 [0.3.5]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.4...v0.3.5
