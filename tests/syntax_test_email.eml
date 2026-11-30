@@ -27,6 +27,31 @@ Subject: Testing MIME 1.0
 #^^^^^^ meta.mapping.key.header.eml keyword.other.eml
 #      ^ punctuation.separator.mapping.key-value.eml
 #        ^^^^^^^^^^^^^^^^ meta.mapping.value.header.eml entity.name.class.eml
+Subject: Hello =?utf-8?q?world?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#      ^ punctuation.separator.mapping.key-value.eml
+#        ^^^^^ meta.mapping.value.header.eml entity.name.class.eml
+#              ^^ punctuation.definition.string.begin.eml
+#                ^^^^^ entity.name.enum.eml
+#                      ^ constant.language.eml
+#                             ^^ punctuation.definition.string.end.eml
+Subject: =?utf-8?b?dGVzdA==?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#      ^ punctuation.separator.mapping.key-value.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^ entity.name.enum.eml
+#                ^ constant.language.eml
+#                  ^^^^^^^^ meta.block.base64.eml string.unquoted.eml
+#                          ^^ punctuation.definition.string.end.eml
+Subject: Folded Header
+ =?utf-8?q?continuation?=
+# <- meta.mapping.value.header.eml entity.name.class.eml
+#^^ punctuation.definition.string.begin.eml
+#  ^^^^^ entity.name.enum.eml
+#        ^ constant.language.eml
+#                      ^^ punctuation.definition.string.end.eml
 Date: Wed, 21 Oct 2020 07:28:00 -0400
 # <- meta.mapping.key.header.eml keyword.other.eml
 #^^^ meta.mapping.key.header.eml keyword.other.eml

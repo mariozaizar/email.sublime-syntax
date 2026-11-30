@@ -61,6 +61,9 @@ contexts:
         - meta_content_scope: meta.mapping.value.header.eml entity.name.class.eml
         - match: ^(?=\S|$)
           pop: true
+        - include: header-comment
+        - include: encoded-words
+        - include: common
 
     # Security Headers
     - match: |-
