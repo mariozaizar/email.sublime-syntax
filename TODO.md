@@ -5,7 +5,6 @@ This document tracks planned features, technical debt, and backlog enhancements 
 ## Syntax & Parser Improvements (`email.sublime-syntax`)
 
 ### Core Grammar & Modernization
-- [ ] **`Subject:` Encoded-Word Scoping**: Integrate `encoded-words` within the `Subject:` header context so internationalized subjects (`=?UTF-8?B?...?=`) are properly scoped instead of masked by `entity.name.class.eml`.
 - [ ] **RFC 2047 Charset Expansion**: Expand encoded-word charset regex to support Asian charsets (`gb2312`, `gbk`, `euc-jp`, `shift_jis`, `iso-2022-jp`), Cyrillic (`koi8-r`), and standard `us-ascii`.
 - [ ] **Nested Multipart MIME Boundaries**: Audit and harden multipart boundary stack transitions for nested MIME structures (e.g. `multipart/mixed` enclosing `multipart/alternative`).
 - [ ] **Additional MIME Payload Routing**:
@@ -15,6 +14,7 @@ This document tracks planned features, technical debt, and backlog enhancements 
 - [ ] **Structured `Received:` Header Scoping**: Provide granular scoping for MTA hops (`from`, `by`, `with`, `id`, `for`, `tls`), relay IPs (`[IPv4]`, `[IPv6]`), and trailing timestamps.
 
 ### Completed
+- [x] **`Subject:` Encoded-Word Scoping**: Integrated `encoded-words` and `common` contexts within `Subject:` so internationalized headers (`=?UTF-8?B?...?=`, `=?utf-8?q?...?=`) are properly highlighted instead of masked by `entity.name.class.eml`.
 - [x] **Sublime Text 4 `version: 2` Migration**: Upgraded `email.sublime-syntax` to `version: 2` with strict lookaheads and modern DFA execution, establishing Sublime Text 4 (Build 4077+) as the minimum supported editor baseline.
 - [x] **Timestamp Backtracking / Lookahead**: Modernized the timestamp regex (RFC 5322 section 3.3) by requiring the month name to follow the day (`\b(?=(?:0?[1-9]|[12]\d|3[01])\s{{month3}}\b)`). Prevents false positive date-time scoping on arbitrary numbers 1–31 appearing at line endings.
 - [x] **Multipart Scanning State Transitions**: Refactored header scanning state transitions to inspect `Content-Type` and `Content-Transfer-Encoding` at the top level, eliminating the default `multipart/*` assumption. Cleanly routes non-multipart HTML, XML, Base64 image, and Quoted-Printable message bodies without fragile fallback regex heuristics in `body-content-default`.
@@ -36,6 +36,7 @@ This document tracks planned features, technical debt, and backlog enhancements 
   - [ ] Configurable max lines for Base64 text preview.
   - [ ] Configurable date display preferences (local time vs. UTC order).
 - [ ] **Command Palette Actions (`Default.sublime-commands`)**:
+  - [x] Add `Email: Decode Encoded Words (RFC 2047)`.
   - [ ] Add `Email: Decode Base64 in New Tab`.
   - [ ] Add `Email: Export Base64 Attachment to File`.
   - [ ] Add `Email: Copy Decoded Subject`.
@@ -50,6 +51,6 @@ This document tracks planned features, technical debt, and backlog enhancements 
 ## Testing, Tooling & Distribution
 
 - [ ] **Extended Syntax Tests**: Add test fixtures and assertions for nested multiparts, folded continuation headers, international encoded-words, and `Received:` header parsing.
-- [ ] **Automated Plugin Unit Tests**: Add test suite for `email_plugin.py` verifying datetime parsing, timezone formatting, and Base64 decoding in CI.
+- [x] **Automated Plugin Unit Tests**: Added unit test suite (`tests/test_plugin.py`) verifying RFC 2047 encoded-word decoding in CI.
 - [ ] **Complete `bat` / `syntect` Tooling**: Update `scripts/link_bat.sh` to link companion syntax files (`HTML (Quoted Printable).sublime-syntax`).
 - [ ] **Package Control Registration**: Submit `email.sublime-syntax` to the Package Control default channel repository.

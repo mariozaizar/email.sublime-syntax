@@ -1,11 +1,61 @@
-import sublime
-import sublime_plugin
+try:
+    import sublime
+    import sublime_plugin
+except ImportError:
+    sublime = None
+
+    class _DummyPlugin:
+        ViewEventListener = object
+        TextCommand = object
+
+    sublime_plugin = _DummyPlugin()
 
 import html
 import re
 from base64 import b64decode
 from datetime import timezone
+from email.header import decode_header
 from email.utils import parsedate_to_datetime
+
+
+def decode_encoded_words(text: str) -> str:
+    """Decode RFC 2047 encoded words within a string to Unicode.
+
+    Uses Python's standard email.header decoding with fallback error
+    handling for unknown or malformed charsets.
+    """
+    if not text or '=?' not in text:
+        return text
+
+    try:
+        decoded_pairs = decode_header(text)
+        parts = []
+        for content, charset in decoded_pairs:
+            if isinstance(content, bytes):
+                encoding = charset or 'utf-8'
+                try:
+                    parts.append(content.decode(encoding, errors='replace'))
+                except (LookupError, UnicodeDecodeError):
+                    parts.append(content.decode('latin1', errors='replace'))
+            else:
+                parts.append(str(content))
+        return ''.join(parts)
+    except Exception:
+        return text
+
+
+class EmailDecodeEncodedWordsCommand(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in self.view.sel():
+            rgn = sel if not sel.empty() else self.view.line(sel)
+            text = self.view.substr(rgn)
+            decoded = decode_encoded_words(text)
+            if decoded != text:
+                self.view.replace(edit, rgn, decoded)
+
+    def is_enabled(self):
+        return True
 
 
 class EmailViewListener(sublime_plugin.ViewEventListener):

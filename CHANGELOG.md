@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
+### Added
+- **RFC 2047 Encoded-Words Decoder Command (`email_plugin.py`)**:
+  - Implemented `EmailDecodeEncodedWordsCommand` (`email_decode_encoded_words`) to decode RFC 2047 Quoted-Printable and Base64 encoded-words across charsets (UTF-8, ISO-8859-*, Windows-125*, etc.) in selections or under cursor ([#20](https://github.com/mariozaizar/email.sublime-syntax/pull/20)).
+  - Added Command Palette action in `Default.sublime-commands` (`Email: Decode Encoded Words (RFC 2047)`) and context menu entry in `Context.sublime-menu` ([#20](https://github.com/mariozaizar/email.sublime-syntax/pull/20)).
+- **Automated Plugin Unit Testing (`tests/test_plugin.py`)**:
+  - Added unit test suite for plugin decoding logic verifying Quoted-Printable, Base64, adjacent words, and folded continuation lines in CI ([#20](https://github.com/mariozaizar/email.sublime-syntax/pull/20)).
+- **Subject Encoded-Words Test Fixtures**:
+  - Added `tests/fixtures/encoded_words_subject.eml` demonstrating internationalized Quoted-Printable and Base64 encoded-words in the `Subject:` header ([#20](https://github.com/mariozaizar/email.sublime-syntax/pull/20)).
+  - Added `tests/fixtures/encoded_words_subject_folded.eml` demonstrating multi-line folded `Subject:` headers with encoded words and comments ([#20](https://github.com/mariozaizar/email.sublime-syntax/pull/20)).
+
+### Fixed
+- **`Subject:` Encoded-Word Scoping (`email.sublime-syntax`)**:
+  - Integrated `encoded-words`, `header-comment`, and `common` within the `Subject:` header context so internationalized encoded-words (`=?UTF-8?B?...?=`, `=?utf-8?q?...?=`) and comments are properly scoped instead of masked by `entity.name.class.eml` ([#20](https://github.com/mariozaizar/email.sublime-syntax/pull/20)).
+- **Syntax Test Suite (`tests/syntax_test_email.eml`)**:
+  - Added test assertions for internationalized Quoted-Printable, Base64, and folded multi-line encoded-words appearing within `Subject:` headers ([#20](https://github.com/mariozaizar/email.sublime-syntax/pull/20)).
+
+### Changed
+- **Task Backlog Tracking (`TODO.md`)**:
+  - Marked the `Subject:` encoded-word scoping and encoded-words decoder tasks as completed in the task checklists ([#20](https://github.com/mariozaizar/email.sublime-syntax/pull/20)).
+
 ## [0.5.0] - 2026-11-29
 
 ### Changed
@@ -204,7 +226,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.5...v0.4.0
