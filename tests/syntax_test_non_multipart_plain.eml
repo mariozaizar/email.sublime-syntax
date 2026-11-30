@@ -1,0 +1,17 @@
+# SYNTAX TEST "email.sublime-syntax"
+From: sender@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+To: recipient@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+Subject: Plain text with embedded HTML tags
+# <- meta.mapping.key.header.eml keyword.other.eml
+Content-Type: text/plain; charset=utf-8
+# <- meta.mapping.key.header.eml keyword.other.eml
+
+Here is some example code:
+<html>
+# <- - text.html
+#^^^^^ - text.html
+  <body>Hello</body>
+# ^^^^^^ - text.html
+</html>

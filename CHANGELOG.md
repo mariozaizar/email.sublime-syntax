@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-29
+
+### Added
+- **Non-Multipart Syntax Test Fixtures**:
+  - Added `tests/syntax_test_non_multipart_html.eml` verifying HTML syntax embedding for non-multipart emails starting without root `<html>` tags ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+  - Added `tests/syntax_test_non_multipart_image.eml` verifying `meta.block.base64.image.eml` scoping for standalone Base64 images to support plugin hover previews ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+  - Added `tests/syntax_test_non_multipart_qp.eml` verifying Quoted-Printable byte escape and continuation scoping in standalone plain text messages ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+  - Added `tests/syntax_test_non_multipart_plain.eml` asserting that plain text emails containing HTML code snippets do not trigger false-positive HTML scoping ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+
+### Fixed
+- **Multipart Scanning State Transitions & Non-Multipart Header Support**:
+  - Refactored header scanning state machine to inspect top-level `Content-Type` and `Content-Transfer-Encoding` rather than assuming all messages are `multipart/*` by default ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+  - Supported arbitrary header declaration orders (e.g. `Content-Type` before or after `Content-Transfer-Encoding`) and multi-line folded headers ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+  - Removed fragile fallback lookahead embeddings (`^(?=(?:<html|<!DOCTYPE html)\b)` and `^(?=<\?xml\b)`) from `body-content-default`, preventing false-positive HTML embedding inside plain text emails with code blocks ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+  - Scoped `quoted-printable` and `base64` transfer encodings with `constant.language.eml` ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+  - Unified header scoping under `meta.block.header.eml` across top-level and part-level header blocks ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+
+### Changed
+- **Backlog Tracking**:
+  - Updated `TODO.md` marking the multipart scanning state transitions refactoring as completed ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+- **AI Agent Guidelines (`AGENTS.md`, `.github/copilot-instructions.md`)**:
+  - Enforced strict rules prohibiting AI agents from pushing directly to the default branch or self-merging Pull Requests ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+- **Repository Structure & Test Fixtures Consolidation**:
+  - Consolidated all demo and verification `.eml` files (`email.eml`, `addresses.eml`, `non_multipart_html.eml`, `non_multipart_image.eml`, `non_multipart_plain.eml`) into `tests/fixtures/` ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+  - Cleaned up demo images, migrated repository social banner to `.github/assets/social-preview.png`, and removed the legacy `demo/` folder ([#17](https://github.com/mariozaizar/email.sublime-syntax/pull/17)).
+
 ## [0.3.5] - 2026-11-29
 
 ### Fixed
@@ -149,7 +175,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.5...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.5...v0.4.0
 [0.3.5]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.3.2...v0.3.3

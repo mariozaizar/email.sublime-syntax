@@ -1,0 +1,8 @@
+From: "Camera Uploads" <photos@example.com>
+To: "Mario Zaizar" <mariozaizar@example.com>
+Date: Sun, 29 Nov 2026 15:30:00 -0800
+Subject: Single Photo Attachment (Non-Multipart Image)
+Content-Type: image/png; name="red-dot.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==

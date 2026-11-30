@@ -16,7 +16,7 @@ This document provides operational context, technical constraints, testing proto
   - Previews decoded text (first 50 lines) or displays inline images for Base64 blocks.
   - Parses and converts email date headers (`Date:`) to both local time and UTC.
 - **`tests/syntax_test_email.eml`**: The official Sublime Text test suite with cursor scope assertions.
-- **`demo/email.eml`**: A multipart test fixture used for visual verification and tooltip testing.
+- **`tests/fixtures/email.eml`**: A multipart test fixture used for visual verification and tooltip testing.
 
 ---
 
@@ -66,13 +66,15 @@ The automated test suite runs in Sublime Text or via GitHub Actions using `Subli
 To test syntax compilation in `syntect` and preview with `bat`:
 ```bash
 ./scripts/link_bat.sh
-bat demo/email.eml
+bat tests/fixtures/email.eml
 ```
 
 ---
 
 ## 4. Pull Request & Contribution Rules
 
+- **Branch Protection & Direct Pushes**: AI agents must **never** push commits directly to the default branch (`master` or `main`). All work must be developed on a dedicated feature or topic branch and submitted via a Pull Request.
+- **No Self-Merging**: AI agents must **never** merge Pull Requests into the default branch (`master` or `main`). PR reviews, approvals, and merging are strictly reserved for human maintainers, as merging to the default branch automatically triggers `.github/workflows/release.yml` to tag and publish the release.
 - **Focused Scope**: Keep changes focused on a single feature, scope fix, or enhancement.
 - **Changelog & Full Release Preparation**:
   - AI agents **must** do all the work required to prepare a complete release in their PRs.

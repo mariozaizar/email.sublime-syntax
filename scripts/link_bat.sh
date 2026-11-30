@@ -22,4 +22,4 @@ ln -sfnv "$REPO_ROOT/email.sublime-syntax" "$INSTALL_PATH"
 bat cache --build
 bat --list-languages | grep "Email"
 
-bat "$REPO_ROOT/demo/email.eml"
+bat "$REPO_ROOT/tests/fixtures/email.eml"

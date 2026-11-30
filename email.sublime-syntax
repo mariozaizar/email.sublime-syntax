@@ -43,10 +43,7 @@ contexts:
       set: header-block
 
   header-block:
-    - meta_content_scope: meta.block.header.eml
-    - match: ^(?=\r?\n)
-      set: body-block
-    - include: headers
+    - include: expect-body-instructions
 
   headers:
     # Special headers
@@ -75,6 +72,14 @@ contexts:
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
+      push: header-value
+
+    # Transfer Encoding Header
+    - match: ^((?i:Content-Transfer-Encoding))(:)[ \t]*([a-zA-Z0-9-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: constant.language.eml
       push: header-value
 
     # Generic headers
@@ -151,104 +156,194 @@ contexts:
       scope: entity.name.enum.eml
 
   body-block:
+    - include: body-block-multipart
+
+  body-block-multipart:
     - meta_content_scope: meta.block.body.eml
-    - match: ^--({{boundary_name}})--(?:\n|$)
+    - match: ^--({{boundary_name}})--(?:\r?\n|$)
       scope: punctuation.terminator.eml
       captures:
         1: variable.language.eml
     # Body with boundaries
-    - match: ^--({{boundary_name}})(?:\n|$)
+    - match: ^--({{boundary_name}})(?:\r?\n|$)
       scope: punctuation.separator.sequence.eml
       captures:
         1: variable.language.eml
       push: expect-body-instructions
-    # Single-block body
-    - match: ''
-      push: expect-body-instructions
+    - include: plaintext-blockquote
+    - include: common
 
   expect-body-instructions:
-    - match: ^\n$
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
       set: body-content-default
-    - match: ^((?i:Content-Type))(:)\s*(image/\w+)\b
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(image/\w+)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
         3: entity.name.enum.eml
       set: [expect-body-instructions-image, header-value]
-    - match: ^((?i:Content-Type))(:)\s*(message/[\w-]+)\b
+    - match: ^((?i:Content-Type))(:)[ \t]*(message/[\w-]+)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
         3: entity.name.enum.eml
       set: [expect-body-instructions-headers, header-value]
-    - match: ^((?i:Content-Type))(:)\s*(text/(?:watch-)?html)\b
+    - match: ^((?i:Content-Type))(:)[ \t]*(text/(?:watch-)?html)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
         3: entity.name.enum.eml
       set: [expect-body-instructions-html-noencoding, header-value]
-    - match: ^((?i:Content-Transfer-Encoding))(:)\s*quoted-printable\b
+    - match: ^((?i:Content-Type))(:)[ \t]*((?:text|application)/(?:[\w.+-]+\+)?xml)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-xml, header-value]
+    - match: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(quoted-printable)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: constant.language.eml
       set: [expect-body-instructions-quoted-printable, header-value]
     - include: become-expect-base64
-    - include: generic-header-kvp
+    - include: headers
 
   become-expect-base64:
-    - match: ^((?i:Content-Transfer-Encoding))(:)\s*base64\b
+    - match: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(base64)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
+        3: constant.language.eml
       set: [expect-body-instructions-base64, header-value]
 
+  expect-body-instructions-multipart:
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
+      set: body-block-multipart
+    - include: headers
+
   expect-body-instructions-base64:
-    - match: ^\n$
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
       set: body-content-base64
-    - match: ^((?i:Content-Type))(:)\s*(image/\w+)\b
+    - match: ^((?i:Content-Type))(:)[ \t]*(image/\w+)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
         3: entity.name.enum.eml
       set: [expect-body-instructions-image, header-value]
-    - include: generic-header-kvp
-
-  expect-body-instructions-image:
-    - match: ^\n$
-      set: body-content-image
-    - include: generic-header-kvp
-
-  expect-body-instructions-headers:
-    - match: ^\n$
-      set: body-content-headers
-    - include: generic-header-kvp
-
-  expect-body-instructions-html-noencoding:
-    - match: ^\n$
-      set: body-content-html
-    - include: become-expect-base64
-    - match: ^((?i:Content-Transfer-Encoding))(:)\s*quoted-printable\b
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - include: headers
+
+  expect-body-instructions-image:
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
+      set: body-content-image
+    - match: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(base64)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: constant.language.eml
+      set: [expect-body-instructions-image, header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - include: headers
+
+  expect-body-instructions-headers:
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
+      set: body-content-headers
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - include: headers
+
+  expect-body-instructions-xml:
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
+      set: body-content-xml
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - include: headers
+
+  expect-body-instructions-html-noencoding:
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
+      set: body-content-html
+    - include: become-expect-base64
+    - match: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(quoted-printable)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: constant.language.eml
       set: [expect-body-instructions-html-quoted-printable, header-value]
-    - include: generic-header-kvp
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - include: headers
 
   expect-body-instructions-quoted-printable:
-    - match: ^\n$
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
       set: body-content-quoted-printable
-    - match: ^((?i:Content-Type))(:)\s*(text/(?:watch-)?html)\b
+    - match: ^((?i:Content-Type))(:)[ \t]*(text/(?:watch-)?html)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
         3: entity.name.enum.eml
       set: [expect-body-instructions-html-quoted-printable, header-value]
-    - include: generic-header-kvp
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*((?:text|application)/(?:[\w.+-]+\+)?xml)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-xml, header-value]
+    - include: headers
 
   expect-body-instructions-html-quoted-printable:
-    - match: ^\n$
+    - meta_content_scope: meta.block.header.eml
+    - match: ^[ \t]*$\n?
       set: body-content-html-quoted-printable
-    - include: generic-header-kvp
+    - match: ^((?i:Content-Type))(:)[ \t]*(multipart/[\w-]+)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: entity.name.enum.eml
+      set: [expect-body-instructions-multipart, header-value]
+    - include: headers
 
   body-content-headers:
     - meta_content_scope: meta.region.body.email
@@ -275,6 +370,13 @@ contexts:
       embed: scope:text.html.basic.quoted-printable
       escape: ^(?=--[a-zA-Z0-9-=_?:]+(--)?$)
 
+  body-content-xml:
+    - meta_content_scope: meta.region.body.email
+    - include: pop-before-boundary
+    - match: ''
+      embed: scope:text.xml
+      escape: ^(?=--[a-zA-Z0-9-=_?:]+(--)?$)
+
   body-content-quoted-printable:
     - meta_content_scope: meta.region.body.email
     - include: pop-before-boundary
@@ -287,15 +389,6 @@ contexts:
     - include: pop-before-boundary
     - include: plaintext-blockquote
     - include: common
-
-    # Hacks to avoid toggling state while scanning message headers.
-    #   It's easier to assume `multipart/*`.
-    - match: ^(?=<\?xml\b)
-      embed: scope:text.xml
-      escape: ^(?=--[a-zA-Z0-9-=_?:]+(--)?$)
-    - match: ^(?=(?:<html|<!DOCTYPE html)\b)
-      embed: scope:text.html.basic.quoted-printable
-      escape: ^(?=--[a-zA-Z0-9-=_?:]+(--)?$)
     - include: base64-line
 
   body-content-base64:
