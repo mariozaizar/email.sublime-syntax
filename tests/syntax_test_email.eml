@@ -45,6 +45,32 @@ Subject: =?utf-8?b?dGVzdA==?=
 #                ^ constant.language.eml
 #                  ^^^^^^^^ meta.block.base64.eml string.unquoted.eml
 #                          ^^ punctuation.definition.string.end.eml
+Subject: =?UTF-8?Q?Hello?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^ entity.name.enum.eml
+#                ^ constant.language.eml
+#                       ^^ punctuation.definition.string.end.eml
+Subject: =?Shift_JIS?B?k/qWe4zq?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^^^^^ entity.name.enum.eml
+#                    ^ constant.language.eml
+#                      ^^^^^^^^ meta.block.base64.eml string.unquoted.eml
+#                              ^^ punctuation.definition.string.end.eml
+Subject: =?gb2312?B?suLK1LGouOY=?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^^ entity.name.enum.eml
+#                 ^ constant.language.eml
+#                   ^^^^^^^^^^^^ meta.block.base64.eml string.unquoted.eml
+#                               ^^ punctuation.definition.string.end.eml
+Subject: =?utf-8*en?q?Language_Tag?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^^^^ entity.name.enum.eml
+#                   ^ constant.language.eml
+#                                 ^^ punctuation.definition.string.end.eml
 Subject: Folded Header
  =?utf-8?q?continuation?=
 # <- meta.mapping.value.header.eml entity.name.class.eml
