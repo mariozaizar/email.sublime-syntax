@@ -76,6 +76,13 @@ contexts:
         - include: encoded-words
         - include: common
 
+    # Received Hop Header (RFC 5321 §4.4 / RFC 5322 §3.6.7)
+    - match: ^((?i:Received))(:)
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+      push: received-header-value
+
     # Security Headers
     - match: |-
         ^(?x:(
@@ -140,6 +147,107 @@ contexts:
       scope: punctuation.separator.sequence.eml
     - include: string-double-quote
     - include: mime-type
+
+  received-header-value:
+    - meta_content_scope: meta.mapping.value.header.eml meta.received.eml
+    - match: ^(?=\S|$)
+      pop: true
+    - include: received-header-comment
+    - include: common
+    - match: (?:^|(?<=[ \t:]))((?i:from|by))(?=[ \t]|$)
+      captures:
+        1: keyword.other.clause.received.eml
+      push: received-hop-host
+    - match: (?:^|(?<=[ \t:]))((?i:with))(?=[ \t]|$)
+      captures:
+        1: keyword.other.clause.received.eml
+      push: received-with-protocol
+    - match: (?:^|(?<=[ \t:]))((?i:id))(?=[ \t]|$)
+      captures:
+        1: keyword.other.clause.received.eml
+      push: received-hop-id
+    - match: (?:^|(?<=[ \t:]))((?i:via|for|tls))(?=[ \t]|$)
+      captures:
+        1: keyword.other.clause.received.eml
+    - include: received-tls-tokens
+    - match: ;
+      scope: punctuation.separator.sequence.eml
+    - include: string-double-quote
+
+  received-hop-host:
+    - match: ^(?=\S|$)
+      pop: true
+    - match: (?=\[|{{ipv4}}|{{ipv6}})
+      pop: true
+    - match: (?=(?i:from|by|via|with|id|for|tls)(?=[ \t]|$))
+      pop: true
+    - match: '[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.?(?=[ \t;(]|$)'
+      scope: entity.name.domain.eml
+      pop: true
+    - match: (?=\S)
+      pop: true
+
+  received-with-protocol:
+    - match: ^(?=\S|$)
+      pop: true
+    - match: (?i:(?:UTF8)?(?:E?SMTP|LMTP)S?A?|HTTPS?|IMAP|LOCAL|UUCP)\b
+      scope: constant.language.protocol.eml
+      pop: true
+    - match: (?=\S)
+      pop: true
+
+  received-hop-id:
+    - match: ^(?=\S|$)
+      pop: true
+    - match: (?=<|(?i:from|by|via|with|id|for|tls)(?=[ \t]|$))
+      pop: true
+    - match: '[a-zA-Z0-9._+/=-]+(?=[ \t;()]|$)'
+      scope: constant.other.id.eml
+      pop: true
+    - match: (?=\S)
+      pop: true
+
+  received-header-comment:
+    - match: \(
+      scope: punctuation.definition.comment.begin.eml
+      push:
+        - meta_scope: comment.block.eml
+        - match: ^(?=\S|$)
+          pop: true
+        - match: \\[()]
+          scope: constant.character.escape.eml
+        - match: \)
+          scope: punctuation.definition.comment.end.eml
+          pop: true
+        - include: received-header-comment
+        - include: ip-addresses
+        - include: received-tls-tokens
+        - match: \b([a-zA-Z0-9-]+)\b(=)(?!\s|=)
+          captures:
+            1: variable.other.readwrite.eml
+            2: keyword.operator.assignment.eml
+          push:
+            - match: ^(?=\S|$)
+              pop: true
+            - match: (?=[\s;,)])
+              pop: true
+            - include: received-tls-tokens
+            - include: string-double-quote
+            - include: ip-addresses
+            - match: (\d+)(/)(\d+)(?=[\s;,)])
+              captures:
+                1: constant.numeric.integer.eml
+                2: punctuation.separator.sequence.eml
+                3: constant.numeric.integer.eml
+            - match: \d+(?=[\s;,)])
+              scope: constant.numeric.integer.eml
+            - match: '[^\s;,)]+'
+              scope: string.unquoted.eml
+        - include: email-addresses
+
+  received-tls-tokens:
+    - match: \b(?i:TLS(?:v\d+(?:\.\d+)*|\d+(?:_\d+)*)|TLS_[A-Z0-9_]+|SSLv\d+(?:\.\d+)*)\b
+      scope: constant.language.tls.eml
 
   header-sub-values:
     - match: (?:\b|\B-)\d+(\.)\d+(?=[\s;"])
@@ -649,6 +757,13 @@ contexts:
         2: punctuation.definition.constant.end.eml
     - match: '{{ipv4}}'
       scope: constant.numeric.ip-address.v4.eml
+    - match: (\[)((?i:IPv6))(:){{ipv6}}(\])
+      scope: constant.numeric.ip-address.v6.eml
+      captures:
+        1: punctuation.definition.constant.begin.eml
+        2: constant.language.eml
+        3: punctuation.separator.sequence.eml
+        4: punctuation.definition.constant.end.eml
     - match: (\[){{ipv6}}(\])
       scope: constant.numeric.ip-address.v6.eml
       captures:

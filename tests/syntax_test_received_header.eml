@@ -1,0 +1,74 @@
+# SYNTAX TEST "email.sublime-syntax"
+Received: from mail.example.com (mail.example.com [209.85.220.41]) by mx.google.com (Postfix) with ESMTPS id 4R8x9Z3m2Nz1234 for <user@example.com>; Tue, 01 Dec 2026 12:34:56 -0800 (PST)
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#       ^ punctuation.separator.mapping.key-value.eml
+#         ^^^^ meta.mapping.value.header.eml meta.received.eml keyword.other.clause.received.eml
+#              ^^^^^^^^^^^^^^^^ entity.name.domain.eml
+#                               ^ comment.block.eml punctuation.definition.comment.begin.eml
+#                                                 ^ comment.block.eml constant.numeric.ip-address.v4.eml punctuation.definition.constant.begin.eml
+#                                                  ^^^^^^^^^^^^^ comment.block.eml constant.numeric.ip-address.v4.eml
+#                                                               ^ comment.block.eml constant.numeric.ip-address.v4.eml punctuation.definition.constant.end.eml
+#                                                                ^ comment.block.eml punctuation.definition.comment.end.eml
+#                                                                  ^^ keyword.other.clause.received.eml
+#                                                                     ^^^^^^^^^^^^^ entity.name.domain.eml
+#                                                                                   ^^^^^^^^^ comment.block.eml
+#                                                                                             ^^^^ keyword.other.clause.received.eml
+#                                                                                                  ^^^^^^ constant.language.protocol.eml
+#                                                                                                         ^^ keyword.other.clause.received.eml
+#                                                                                                            ^^^^^^^^^^^^^^^ constant.other.id.eml
+#                                                                                                                            ^^^ keyword.other.clause.received.eml
+#                                                                                                                                 ^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
+#                                                                                                                                                  ^ punctuation.separator.sequence.eml
+#                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
+#                                                                                                                                                                                    ^^^^^ comment.block.eml
+Received: from [IPv6:2001:db8::1] (helo=outbound.sender.org) by mail.internal.net with ESMTPSA (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256) id 10.20.30.40 via TCP tls TLSv1.3; Tue, 01 Dec 2026 12:30:10 +0000 (UTC)
+#         ^^^^ keyword.other.clause.received.eml
+#              ^ constant.numeric.ip-address.v6.eml punctuation.definition.constant.begin.eml
+#               ^^^^ constant.numeric.ip-address.v6.eml constant.language.eml
+#                   ^ constant.numeric.ip-address.v6.eml punctuation.separator.sequence.eml
+#                    ^^^^^^^^^^^ constant.numeric.ip-address.v6.eml
+#                               ^ constant.numeric.ip-address.v6.eml punctuation.definition.constant.end.eml
+#                                  ^^^^ comment.block.eml variable.other.readwrite.eml
+#                                      ^ comment.block.eml keyword.operator.assignment.eml
+#                                       ^^^^^^^^^^^^^^^^^^^ comment.block.eml string.unquoted.eml
+#                                                            ^^ keyword.other.clause.received.eml
+#                                                               ^^^^^^^^^^^^^^^^^ entity.name.domain.eml
+#                                                                                 ^^^^ keyword.other.clause.received.eml
+#                                                                                      ^^^^^^^ constant.language.protocol.eml
+#                                                                                               ^^^^^^^ comment.block.eml variable.other.readwrite.eml
+#                                                                                                      ^ comment.block.eml keyword.operator.assignment.eml
+#                                                                                                       ^^^^^^ comment.block.eml constant.language.tls.eml
+#                                                                                                              ^^^^^^ comment.block.eml variable.other.readwrite.eml
+#                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^ comment.block.eml constant.language.tls.eml
+#                                                                                                                                            ^^^^ comment.block.eml variable.other.readwrite.eml
+#                                                                                                                                                 ^^^ comment.block.eml constant.numeric.integer.eml
+#                                                                                                                                                    ^ comment.block.eml punctuation.separator.sequence.eml
+#                                                                                                                                                     ^^^ comment.block.eml constant.numeric.integer.eml
+#                                                                                                                                                          ^^ keyword.other.clause.received.eml
+#                                                                                                                                                             ^^^^^^^^^^^ constant.other.id.eml - constant.numeric.ip-address.v4.eml
+#                                                                                                                                                                         ^^^ keyword.other.clause.received.eml
+#                                                                                                                                                                                 ^^^ keyword.other.clause.received.eml
+#                                                                                                                                                                                     ^^^^^^^ constant.language.tls.eml
+#                                                                                                                                                                                            ^ punctuation.separator.sequence.eml
+#                                                                                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
+Received: from mail-from-relay.example.com (2603:10b6:a03:120::18) by mx-by-tls.id.for.example.com
+#         ^^^^ keyword.other.clause.received.eml
+#              ^^^^^^^^^^^^^^^^^^^^^^^^^^^ entity.name.domain.eml - keyword.other.clause.received.eml
+#                                           ^^^^^^^^^^^^^^^^^^^^^ comment.block.eml constant.numeric.ip-address.v6.eml
+#                                                                  ^^ keyword.other.clause.received.eml
+#                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ entity.name.domain.eml - keyword.other.clause.received.eml
+Received: from NAM10-DM6-obe.outbound.protection.outlook.com (40.107.93.55)
+        by BYAPR05MB5432.namprd05.prod.outlook.com (2603:10b6:a03:120::18)
+        with Microsoft SMTP Server (version=TLS1_2,
+        cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.7123.18
+        via Frontend Transport; Tue, 01 Dec 2026 20:29:55 +0000
+#       ^^^ meta.received.eml keyword.other.clause.received.eml
+#                             ^ punctuation.separator.sequence.eml
+#                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
+Received-SPF: pass (example.com: domain designates 198.51.100.25 as permitted sender)
+# <- meta.mapping.key.header.eml keyword.other.eml
+#             ^^^^ meta.mapping.value.header.eml - meta.received.eml
+Received: from broken.example.com (unclosed comment
+From: sender@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml - comment.block.eml - meta.received.eml
