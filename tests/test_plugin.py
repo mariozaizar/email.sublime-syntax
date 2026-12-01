@@ -8,8 +8,10 @@ from email_plugin import (
     extract_attachment_filename,
     find_attachment_and_filename,
     find_base64_and_filename,
+    get_message_boundaries,
     get_mime_part_headers,
     is_attachment_mime_part,
+    is_boundary_line,
     EmailExportAttachmentCommand,
     EmailExportBase64Command,
     EmailViewListener,
@@ -383,6 +385,79 @@ class TestEmailPlugin(unittest.TestCase):
         raw_sel, fn_sel = find_attachment_and_filename(view, sel_text_rgn)
         self.assertEqual(raw_sel, eml_text[pt_diff:pt_diff + 20].encode('utf-8'))
         self.assertEqual(fn_sel, "fix.patch")
+
+    def test_nested_multipart_boundaries_and_extraction(self):
+        fixture_path = os.path.join(
+            os.path.dirname(__file__), "fixtures", "nested_multipart.eml"
+        )
+        with open(fixture_path, "r", encoding="utf-8") as f:
+            eml_text = f.read()
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(keepends=True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def match_selector(self, pt, scope):
+                return False
+
+        view = MockView(eml_text)
+
+        # 1. All 3 nested boundary identifiers (dotted Outlook/JavaMail + '+'/'/') detected
+        boundaries = get_message_boundaries(view)
+        self.assertEqual(
+            boundaries,
+            [
+                "----=_NextPart_000_0001_01D6A7B2.3C4D5E60",
+                "----=_Part_123456_7890123.1678901234567",
+                "alt+boundary/2026",
+            ],
+        )
+
+        # 2. Boundary line matching and punctuation-only fallback rejection
+        self.assertTrue(is_boundary_line("------=_NextPart_000_0001_01D6A7B2.3C4D5E60", boundaries))
+        self.assertTrue(is_boundary_line("--alt+boundary/2026--  ", boundaries))
+        self.assertFalse(is_boundary_line("-- ", boundaries))
+        self.assertFalse(is_boundary_line("--epilogue-marker-not-a-boundary", boundaries))
+        self.assertTrue(is_boundary_line("------=_NextPart_000_0001_01D6A7B2.3C4D5E60", []))
+        self.assertFalse(is_boundary_line("----", []))
+        self.assertFalse(is_boundary_line("-- ", []))
+
+        # 3. Enclosing MIME headers for inline PNG inside nested multipart/related
+        pt_img = eml_text.index("iVBORw0KGgo")
+        img_headers = get_mime_part_headers(view, pt_img)
+        self.assertIn("Content-Type: image/png; name=\"logo.png\"", img_headers)
+        self.assertNotIn("multipart/alternative", img_headers)
+
+        # 4. Attachment extraction for outer multipart/mixed Base64 attachment
+        pt_att = eml_text.index("Content-Disposition: attachment")
+        raw_att, fn_att = find_attachment_and_filename(view, MockRegion(pt_att, pt_att))
+        self.assertEqual(fn_att, "summary.txt")
+        self.assertEqual(raw_att, b"Release checklist complete.\n")
 
 
 if __name__ == '__main__':

@@ -1,0 +1,89 @@
+# SYNTAX TEST "email.sublime-syntax"
+From: sender@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+To: recipient@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+Subject: Nested Multipart MIME Test
+# <- meta.mapping.key.header.eml keyword.other.eml
+MIME-Version: 1.0
+Content-Type: multipart/mixed;
+ boundary="----=_NextPart_000_0001_01D6A7B2.3C4D5E60"
+#^^^^^^^^ variable.other.readwrite.eml
+#        ^ keyword.operator.assignment.eml
+#         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ string.quoted.double.eml
+
+Outer preamble text.
+# <- meta.block.body.eml - (meta.block.body.eml meta.block.body.eml)
+------=_NextPart_000_0001_01D6A7B2.3C4D5E60
+# <- meta.block.body.eml punctuation.separator.sequence.eml
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ variable.language.eml
+Content-Type: Multipart/Related; boundary="----=_Part_1234.56789"
+# <- meta.block.body.eml meta.mapping.key.header.eml keyword.other.eml
+#             ^^^^^^^^^^^^^^^^^ entity.name.enum.eml
+
+Related preamble text.
+# <- meta.block.body.eml meta.block.body.eml - (meta.block.body.eml meta.block.body.eml meta.block.body.eml)
+------=_Part_1234.56789
+# <- meta.block.body.eml meta.block.body.eml punctuation.separator.sequence.eml
+# ^^^^^^^^^^^^^^^^^^^^^ variable.language.eml
+Content-Type: multipart/alternative; boundary="alt+boundary/01"
+# <- meta.block.body.eml meta.block.body.eml meta.mapping.key.header.eml keyword.other.eml
+#             ^^^^^^^^^^^^^^^^^^^^^ entity.name.enum.eml
+
+--alt+boundary/01
+# <- meta.block.body.eml meta.block.body.eml meta.block.body.eml punctuation.separator.sequence.eml
+# ^^^^^^^^^^^^^^^ variable.language.eml
+Content-Type: text/plain; charset="utf-8"
+
+Plain text alternative.
+# <- meta.block.body.eml meta.block.body.eml meta.block.body.eml meta.region.body.email
+--alt+boundary/01
+# <- meta.block.body.eml meta.block.body.eml meta.block.body.eml punctuation.separator.sequence.eml
+# ^^^^^^^^^^^^^^^ variable.language.eml
+Content-Type: text/html; charset="utf-8"
+
+<div>
+# <- meta.block.body.eml meta.block.body.eml meta.block.body.eml meta.region.body.email text.html.basic punctuation.definition.tag.begin.html
+----
+# <- meta.region.body.email text.html.basic - punctuation.separator.sequence.eml
+<p>HTML alternative.</p>
+# <- meta.region.body.email text.html.basic punctuation.definition.tag.begin.html
+</div>
+--alt+boundary/01--
+# <- meta.block.body.eml meta.block.body.eml punctuation.terminator.eml - (meta.block.body.eml meta.block.body.eml meta.block.body.eml)
+# ^^^^^^^^^^^^^^^ variable.language.eml
+Related text after inner alternative closes.
+# <- meta.block.body.eml meta.block.body.eml - (meta.block.body.eml meta.block.body.eml meta.block.body.eml)
+------=_Part_1234.56789
+# <- meta.block.body.eml meta.block.body.eml punctuation.separator.sequence.eml
+# ^^^^^^^^^^^^^^^^^^^^^ variable.language.eml
+Content-Type: image/png; name="inline.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==
+# <- meta.block.body.eml meta.block.body.eml meta.region.body.email meta.block.base64.image.eml string.unquoted.eml
+------=_Part_1234.56789--
+# <- meta.block.body.eml punctuation.terminator.eml - (meta.block.body.eml meta.block.body.eml)
+# ^^^^^^^^^^^^^^^^^^^^^ variable.language.eml
+Outer text after related closes.
+# <- meta.block.body.eml - (meta.block.body.eml meta.block.body.eml)
+------=_NextPart_000_0001_01D6A7B2.3C4D5E60
+# <- meta.block.body.eml punctuation.separator.sequence.eml - (meta.block.body.eml meta.block.body.eml)
+Content-Type: text/plain
+------=_NextPart_000_0001_01D6A7B2.3C4D5E60   
+# <- meta.block.body.eml punctuation.separator.sequence.eml - meta.block.header.eml
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ variable.language.eml
+Content-Type: application/octet-stream; name="note.txt"
+Content-Transfer-Encoding: base64
+
+SGVsbG8gd29ybGQK
+# <- meta.block.body.eml meta.region.body.email meta.block.base64.eml string.unquoted.eml - (meta.block.body.eml meta.block.body.eml)
+------=_NextPart_000_0001_01D6A7B2.3C4D5E60--
+# <- punctuation.terminator.eml - meta.block.body.eml
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ variable.language.eml
+Final epilogue text.
+# <- meta.block.body.eml - (meta.block.body.eml meta.block.body.eml)
+--not-a-boundary-in-epilogue
+# <- meta.block.body.eml - punctuation.separator.sequence.eml - variable.language.eml
+Not-A-Header: ignored
+# <- meta.block.body.eml - meta.block.header.eml - meta.mapping.key.header.eml

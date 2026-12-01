@@ -5,14 +5,14 @@ This document tracks planned features, technical debt, and backlog enhancements 
 ## Syntax & Parser Improvements (`email.sublime-syntax`)
 
 ### Core Grammar & Modernization
-- [ ] **Nested Multipart MIME Boundaries**: Audit and harden multipart boundary stack transitions for nested MIME structures (e.g. `multipart/mixed` enclosing `multipart/alternative`).
+- [ ] **Structured `Received:` Header Scoping**: Provide granular scoping for MTA hops (`from`, `by`, `with`, `id`, `for`, `tls`), relay IPs (`[IPv4]`, `[IPv6]`), and trailing timestamps.
+
+### Completed
+- [x] **Nested Multipart MIME Boundaries**: Audited and hardened multipart boundary stack transitions for nested MIME structures (`multipart/mixed` → `multipart/related` → `multipart/alternative`), proper closing-boundary unwinding, RFC 2046 boundary characters, empty part guards, and top-level epilogue isolation.
 - [x] **Additional MIME Payload Routing**:
   - [x] Embed `scope:text.eml` for `message/rfc822` (attached or forwarded emails).
   - [x] Route `text/calendar` (`.ics` meeting invitations per RFC 5545).
   - [x] Embed `scope:source.diff` for unified diffs and patches (`text/x-diff`, `text/x-patch`).
-- [ ] **Structured `Received:` Header Scoping**: Provide granular scoping for MTA hops (`from`, `by`, `with`, `id`, `for`, `tls`), relay IPs (`[IPv4]`, `[IPv6]`), and trailing timestamps.
-
-### Completed
 - [x] **RFC 2047 Charset Expansion**: Expanded encoded-word charset detection in `email.sublime-syntax` with `{{charset}}` supporting all IANA/RFC registered charsets, including East Asian (`gb2312`, `gbk`, `gb18030`, `euc-jp`, `shift_jis`, `iso-2022-jp`, `big5`), Cyrillic (`koi8-r`, `koi8-u`), Western European (`windows-1250` through `windows-1258`), `us-ascii`, and RFC 2231 language-tagged charsets.
 - [x] **`Subject:` Encoded-Word Scoping**: Integrated `encoded-words` and `common` contexts within `Subject:` so internationalized headers (`=?UTF-8?B?...?=`, `=?utf-8?q?...?=`) are properly highlighted instead of masked by `entity.name.class.eml`.
 - [x] **Sublime Text 4 `version: 2` Migration**: Upgraded `email.sublime-syntax` to `version: 2` with strict lookaheads and modern DFA execution, establishing Sublime Text 4 (Build 4077+) as the minimum supported editor baseline.

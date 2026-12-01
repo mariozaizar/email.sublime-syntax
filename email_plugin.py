@@ -193,12 +193,13 @@ def extract_attachment_filename(headers_text: str) -> str:
 
 def get_mime_part_headers(view, pt) -> str:
     """Return the MIME header block text for the part enclosing the given point."""
+    boundaries = get_message_boundaries(view)
     cursor_line = view.line(pt)
     start_line = cursor_line
     while start_line.a > 0:
         prev_line = view.line(start_line.a - 1)
-        prev_txt = view.substr(prev_line).strip()
-        if re.match(r'^--[\w=?:-]+', prev_txt):
+        prev_txt = view.substr(prev_line)
+        if is_boundary_line(prev_txt, boundaries):
             start_line = prev_line
             break
         start_line = prev_line
@@ -207,10 +208,10 @@ def get_mime_part_headers(view, pt) -> str:
     max_pt = view.size()
     while end_line.b < max_pt:
         next_line = view.line(end_line.b + 1)
-        next_txt = view.substr(next_line).strip()
-        if not next_txt:
+        next_txt = view.substr(next_line)
+        if not next_txt.strip():
             return view.substr(_make_region(start_line.a, next_line.b))
-        if re.match(r'^--[\w=?:-]+', next_txt):
+        if is_boundary_line(next_txt, boundaries):
             break
         end_line = next_line
 
@@ -301,7 +302,10 @@ def is_boundary_line(line_txt: str, boundaries: list) -> bool:
             if stripped == f'--{b}' or stripped == f'--{b}--':
                 return True
         return False
-    return bool(re.match(r'^--[A-Za-z0-9=_?:-]{4,}(--)?[ \t]*$', stripped))
+    return bool(re.match(
+        r"^--(?=[A-Za-z0-9'()+_,./:=?-]{4,})['()+_,./:=?-]*[A-Za-z0-9][A-Za-z0-9'()+_,./:=?-]*(?:--)?[ \t]*$",
+        stripped
+    ))
 
 
 def find_attachment_and_filename(view, sel):
