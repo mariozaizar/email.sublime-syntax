@@ -4,10 +4,8 @@ This document tracks planned features, technical debt, and backlog enhancements 
 
 ## Syntax & Parser Improvements (`email.sublime-syntax`)
 
-### Core Grammar & Modernization
-- [ ] **Structured `Received:` Header Scoping**: Provide granular scoping for MTA hops (`from`, `by`, `with`, `id`, `for`, `tls`), relay IPs (`[IPv4]`, `[IPv6]`), and trailing timestamps.
-
 ### Completed
+- [x] **Structured `Received:` Header Scoping**: Added dedicated `Received:` header grammar (RFC 5321 §4.4 / RFC 5322 §3.6.7) scoping MTA hop clauses (`from`, `by`, `via`, `with`, `id`, `for`, `tls`), relay hostnames, protocols (`ESMTP`, `ESMTPS`, `ESMTPSA`, etc.), queue IDs, RFC 5321 `[IPv6:...]` literals, relay IPs and TLS metadata (`version=`, `cipher=`, `bits=`) inside comments, and trailing timestamps.
 - [x] **Nested Multipart MIME Boundaries**: Audited and hardened multipart boundary stack transitions for nested MIME structures (`multipart/mixed` → `multipart/related` → `multipart/alternative`), proper closing-boundary unwinding, RFC 2046 boundary characters, empty part guards, and top-level epilogue isolation.
 - [x] **Additional MIME Payload Routing**:
   - [x] Embed `scope:text.eml` for `message/rfc822` (attached or forwarded emails).
@@ -47,7 +45,7 @@ This document tracks planned features, technical debt, and backlog enhancements 
 
 ## Testing, Tooling & Distribution
 
-- [ ] **Extended Syntax Tests**: Add test fixtures and assertions for nested multiparts, folded continuation headers, international encoded-words, and `Received:` header parsing.
+- [x] **Extended Syntax Tests**: Added test fixtures and cursor scope assertions for nested multiparts (`tests/syntax_test_nested_multipart.eml`), folded continuation headers, international encoded-words, and `Received:` header parsing (`tests/syntax_test_received_header.eml`).
 - [x] **Automated Plugin Unit Tests**: Added unit test suite (`tests/test_plugin.py`) verifying RFC 2047 encoded-word decoding in CI.
 - [ ] **Complete `bat` / `syntect` Tooling**: Update `scripts/link_bat.sh` to link companion syntax files (`HTML (Quoted Printable).sublime-syntax`).
 - [ ] **Package Control Registration**: Submit `email.sublime-syntax` to the Package Control default channel repository.
