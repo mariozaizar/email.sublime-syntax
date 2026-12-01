@@ -44,7 +44,7 @@ Align package behavior with top-tier Sublime Text packages:
 
 - **Code Folding Support (`Preferences/Folding.tmPreferences`)**:
   - Add indentation and folding markers to collapse:
-    - Primary header blocks (`From:` down to empty separator line).
+    - Multi-line folded headers (`Received:`, `DKIM-Signature:`) and multi-line comments.
     - Individual MIME boundary blocks (`--boundary` to next boundary).
     - Large Base64 attachment payloads.
 - **Symbol Indexing Overhaul (`Goto Symbol` / <kbd>Cmd</kbd>+<kbd>R</kbd>)**:

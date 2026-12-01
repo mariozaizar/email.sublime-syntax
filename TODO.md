@@ -20,10 +20,10 @@ This document tracks planned features, technical debt, and backlog enhancements 
 
 ## Editor Ergonomics & Sublime Text Integration
 
-- [ ] **Code Folding (`Preferences/Folding.tmPreferences`)**:
-  - [ ] Fold email header blocks (from `From:` to empty body separator).
-  - [ ] Fold individual MIME parts (`--boundary` to next boundary).
-  - [ ] Fold large Base64 attachment blocks.
+- [x] **Code Folding (`Preferences/Folding.tmPreferences`)**:
+  - [x] Fold multi-line continuation headers (e.g. `Received:`, `DKIM-Signature:`) and multi-line header comments.
+  - [x] Fold individual MIME parts (`--boundary` to next boundary).
+  - [x] Fold large Base64 attachment blocks.
 - [ ] **Symbol Indexing Overhaul (`Preferences/Symbol List - *.tmPreferences`)**:
   - [ ] Index the `Subject:` value as the primary document symbol (`Goto Symbol` / <kbd>Cmd</kbd>+<kbd>R</kbd>).
   - [ ] Index sender and recipient headers (`From:`, `To:`).

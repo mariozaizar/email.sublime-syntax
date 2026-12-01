@@ -1,4 +1,5 @@
 import os
+import plistlib
 import unittest
 from email_plugin import (
     decode_base64,
@@ -458,6 +459,28 @@ class TestEmailPlugin(unittest.TestCase):
         raw_att, fn_att = find_attachment_and_filename(view, MockRegion(pt_att, pt_att))
         self.assertEqual(fn_att, "summary.txt")
         self.assertEqual(raw_att, b"Release checklist complete.\n")
+
+    def test_folding_preferences_plist_valid(self):
+        pref_path = os.path.join(
+            os.path.dirname(__file__), "..", "Preferences", "Folding.tmPreferences"
+        )
+        with open(pref_path, "rb") as f:
+            plist = plistlib.load(f)
+
+        self.assertEqual(plist["scope"], "text.eml")
+        settings = plist["settings"]
+        self.assertTrue(settings["indentationFoldingEnabled"])
+        fold_scopes = settings["foldScopes"]
+        self.assertGreaterEqual(len(fold_scopes), 3)
+        begins = [entry["begin"] for entry in fold_scopes]
+        self.assertIn("meta.fold.base64.begin.eml", begins)
+        self.assertTrue(any("meta.boundary.eml" in b for b in begins))
+        self.assertTrue(any("comment.block.eml" in b for b in begins))
+        for entry in fold_scopes:
+            self.assertIn("begin", entry)
+            self.assertIn("end", entry)
+            self.assertIsInstance(entry["begin"], str)
+            self.assertIsInstance(entry["end"], str)
 
 
 if __name__ == '__main__':

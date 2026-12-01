@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>name</key>
+    <string>Folding</string>
+    <key>scope</key>
+    <string>text.eml</string>
+    <key>settings</key>
+    <dict>
+        <key>indentationFoldingEnabled</key>
+        <true/>
+        <key>foldScopes</key>
+        <array>
+            <dict>
+                <!-- Individual MIME multipart sections (opening boundary to next boundary) -->
+                <key>begin</key>
+                <string>meta.boundary.eml punctuation.separator.sequence.eml variable.language.eml</string>
+                <key>end</key>
+                <string>meta.boundary.eml punctuation.separator.sequence.eml - variable.language.eml, meta.boundary.eml punctuation.terminator.eml - variable.language.eml</string>
+                <key>excludeTrailingNewlines</key>
+                <true/>
+            </dict>
+            <dict>
+                <!-- Multi-line Base64 attachment payloads -->
+                <key>begin</key>
+                <string>meta.fold.base64.begin.eml</string>
+                <key>end</key>
+                <string>meta.fold.base64.end.eml, meta.boundary.eml punctuation.separator.sequence.eml - variable.language.eml, meta.boundary.eml punctuation.terminator.eml - variable.language.eml</string>
+                <key>excludeTrailingNewlines</key>
+                <true/>
+            </dict>
+            <dict>
+                <!-- Multi-line parenthesized header comments -->
+                <key>begin</key>
+                <string>comment.block.eml punctuation.definition.comment.begin.eml</string>
+                <key>end</key>
+                <string>comment.block.eml punctuation.definition.comment.end.eml</string>
+                <key>excludeTrailingNewlines</key>
+                <false/>
+            </dict>
+        </array>
+    </dict>
+</dict>
+</plist>

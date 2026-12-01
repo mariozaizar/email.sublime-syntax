@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-01
+
+### Added
+- **Sublime Text 4 Code Folding (`Preferences/Folding.tmPreferences`, `email.sublime-syntax`)**:
+  - Added native ST4 scope-based code folding rules (`foldScopes`) with `indentationFoldingEnabled` preserved for folded multi-line headers (`Received:`, `DKIM-Signature:`, etc.) and indented HTML/XML bodies ([#28](https://github.com/mariozaizar/email.sublime-syntax/pull/28)).
+  - **MIME Multipart Section Folding**: Scoped MIME boundary delimiters with `meta.boundary.eml` so each opening `--boundary` folds cleanly down to the next `--boundary` or closing `--boundary--` while keeping the delimiter line visible ([#28](https://github.com/mariozaizar/email.sublime-syntax/pull/28)).
+  - **Multi-Line Base64 Payload Folding**: Added `meta.fold.base64.begin.eml` and `meta.fold.base64.end.eml` in `body-content-base64` and `body-content-image` so large Base64 attachment blocks collapse from their first line down to the trailing blank line, next boundary, or EOF without breaking `meta.block.base64` hover extraction ([#28](https://github.com/mariozaizar/email.sublime-syntax/pull/28)).
+  - **Multi-Line Comment Folding**: Added folding support for multi-line parenthesized RFC 5322 header comments (`comment.block.eml`) ([#28](https://github.com/mariozaizar/email.sublime-syntax/pull/28)).
+- **Code Folding Verification Tests & Fixture**:
+  - Added `tests/syntax_test_folding.eml` validating MIME boundary and Base64 payload fold marker scopes ([#28](https://github.com/mariozaizar/email.sublime-syntax/pull/28)).
+  - Added `tests/fixtures/code_folding.eml` with multi-line folded headers, nested TLS comments, MIME parts, indented HTML, and multi-line Base64 text/PNG attachments for manual verification in Sublime Text 4 ([#28](https://github.com/mariozaizar/email.sublime-syntax/pull/28)).
+  - Added `test_folding_preferences_plist_valid` in `tests/test_plugin.py` validating `Preferences/Folding.tmPreferences` XML/plist structure and fold scope definitions ([#28](https://github.com/mariozaizar/email.sublime-syntax/pull/28)).
+
+### Changed
+- **Task Backlog Tracking (`TODO.md`, `ROADMAP.md`)**:
+  - Marked "Code Folding (`Preferences/Folding.tmPreferences`)" and all sub-items as completed ([#28](https://github.com/mariozaizar/email.sublime-syntax/pull/28)).
+
 ## [0.9.0] - 2026-12-01
 
 ### Added
@@ -365,7 +382,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.8.2...v0.9.0
 [0.8.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.8.0...v0.8.1
