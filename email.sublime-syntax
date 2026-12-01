@@ -68,13 +68,7 @@ contexts:
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-      push:
-        - meta_content_scope: meta.mapping.value.header.eml entity.name.class.eml
-        - match: ^(?=\S|$)
-          pop: true
-        - include: header-comment
-        - include: encoded-words
-        - include: common
+      push: subject-header-value
 
     # Received Hop Header (RFC 5321 §4.4 / RFC 5322 §3.6.7)
     - match: ^((?i:Received))(:)
@@ -127,6 +121,14 @@ contexts:
           scope: punctuation.definition.comment.end.eml
           pop: true
         - include: header-comment
+
+  subject-header-value:
+    - meta_content_scope: meta.mapping.value.header.eml entity.name.class.eml
+    - match: ^(?=\S|$)
+      pop: true
+    - include: header-comment
+    - include: encoded-words
+    - include: common
 
   header-value:
     - meta_content_scope: meta.mapping.value.header.eml
@@ -283,32 +285,38 @@ contexts:
 
   body-block-multipart:
     - meta_content_scope: meta.block.body.eml
-    - match: ^--({{boundary_name}})--[ \t]*(?:\r?\n|$)
-      scope: punctuation.terminator.eml
+    - match: ^(--)({{boundary_name}})(--)([ \t]*)(?:\r?\n|$)
       captures:
-        1: variable.language.eml
+        1: meta.boundary.eml punctuation.terminator.eml
+        2: meta.boundary.eml punctuation.terminator.eml variable.language.eml
+        3: meta.boundary.eml punctuation.terminator.eml
+        4: meta.boundary.eml
       set: body-epilogue
     # Body with boundaries
-    - match: ^--({{boundary_name}})[ \t]*(?:\r?\n|$)
-      scope: punctuation.separator.sequence.eml
+    - match: ^(--)({{boundary_name}})([ \t]*)(?:\r?\n|$)
       captures:
-        1: variable.language.eml
+        1: meta.boundary.eml punctuation.separator.sequence.eml
+        2: meta.boundary.eml punctuation.separator.sequence.eml variable.language.eml
+        3: meta.boundary.eml
       push: expect-body-instructions
     - include: plaintext-blockquote
     - include: common
 
   body-block-multipart-nested:
     - meta_content_scope: meta.block.body.eml
-    - match: ^--({{boundary_name}})--[ \t]*(?:\r?\n|$)
-      scope: punctuation.terminator.eml
+    - match: ^(--)({{boundary_name}})(--)([ \t]*)(?:\r?\n|$)
       captures:
-        1: variable.language.eml
+        1: meta.boundary.eml punctuation.terminator.eml
+        2: meta.boundary.eml punctuation.terminator.eml variable.language.eml
+        3: meta.boundary.eml punctuation.terminator.eml
+        4: meta.boundary.eml
       pop: true
     # Body with boundaries
-    - match: ^--({{boundary_name}})[ \t]*(?:\r?\n|$)
-      scope: punctuation.separator.sequence.eml
+    - match: ^(--)({{boundary_name}})([ \t]*)(?:\r?\n|$)
       captures:
-        1: variable.language.eml
+        1: meta.boundary.eml punctuation.separator.sequence.eml
+        2: meta.boundary.eml punctuation.separator.sequence.eml variable.language.eml
+        3: meta.boundary.eml
       push: expect-body-instructions
     - include: plaintext-blockquote
     - include: common
@@ -526,8 +534,23 @@ contexts:
   body-content-image:
     - meta_content_scope: meta.region.body.email
     - include: pop-before-boundary
-    - match: ^{{base64_string}}$\n?
-      scope: meta.block.base64.image.eml string.unquoted.eml
+    - match: ^({{base64_string}})([ \t]*$\n?)
+      scope: meta.region.body.email
+      captures:
+        1: meta.block.base64.image.eml string.unquoted.eml
+        2: meta.block.base64.image.eml string.unquoted.eml meta.fold.base64.begin.eml
+      set: body-content-image-rest
+
+  body-content-image-rest:
+    - meta_content_scope: meta.region.body.email
+    - include: pop-before-boundary
+    - match: ^({{base64_string}})([ \t]*$\n?)
+      captures:
+        1: meta.block.base64.image.eml string.unquoted.eml
+        2: meta.block.base64.image.eml string.unquoted.eml
+    - match: ^[ \t]*$\n?
+      scope: meta.fold.base64.end.eml
+      set: body-content-image
 
   body-content-html:
     - meta_content_scope: meta.region.body.email
@@ -605,7 +628,23 @@ contexts:
   body-content-base64:
     - meta_content_scope: meta.region.body.email
     - include: pop-before-boundary
-    - include: base64-line
+    - match: ^({{base64_string}})([ \t]*$\n?)
+      scope: meta.region.body.email
+      captures:
+        1: meta.block.base64.eml string.unquoted.eml
+        2: meta.block.base64.eml string.unquoted.eml meta.fold.base64.begin.eml
+      set: body-content-base64-rest
+
+  body-content-base64-rest:
+    - meta_content_scope: meta.region.body.email
+    - include: pop-before-boundary
+    - match: ^({{base64_string}})([ \t]*$\n?)
+      captures:
+        1: meta.block.base64.eml string.unquoted.eml
+        2: meta.block.base64.eml string.unquoted.eml
+    - match: ^[ \t]*$\n?
+      scope: meta.fold.base64.end.eml
+      set: body-content-base64
 
   base64-line:
     # Content-Transfer-Encoding: base64

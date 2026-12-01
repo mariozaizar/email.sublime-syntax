@@ -1,0 +1,44 @@
+# SYNTAX TEST "email.sublime-syntax"
+From: sender@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+To: recipient@example.com
+Subject: Code Folding Scope Markers
+Content-Type: multipart/mixed; boundary="fold-boundary"
+
+Preamble text.
+--fold-boundary
+# <- meta.boundary.eml punctuation.separator.sequence.eml
+#^ meta.boundary.eml punctuation.separator.sequence.eml - variable.language.eml
+# ^^^^^^^^^^^^^ meta.boundary.eml punctuation.separator.sequence.eml variable.language.eml
+Content-Type: text/plain
+
+Plain text part.
+--fold-boundary
+# <- meta.boundary.eml punctuation.separator.sequence.eml
+# ^^^^^^^^^^^^^ meta.boundary.eml punctuation.separator.sequence.eml variable.language.eml
+Content-Type: application/octet-stream; name="payload.bin"
+Content-Transfer-Encoding: base64
+
+PGh0bWw+CiAgPGhlYWQ+CiAgPC9oZWFkPgogIDxib2R5PgogICAgPHA+VGhpcyBpcyB0aGUg
+# <- meta.block.base64.eml string.unquoted.eml
+#                                                                       ^ meta.block.base64.eml meta.fold.base64.begin.eml
+Ym9keSBvZiB0aGUgbWVzc2FnZS48L3A+CiAgPC9ib2R5Pgo8L2h0bWw+Cg==
+# <- meta.block.base64.eml string.unquoted.eml
+#                                                           ^ meta.block.base64.eml - meta.fold.base64.begin.eml
+
+# <- meta.fold.base64.end.eml
+--fold-boundary
+# <- meta.boundary.eml punctuation.separator.sequence.eml
+Content-Type: image/png; name="icon.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA
+# <- meta.block.base64.image.eml string.unquoted.eml
+#                                                                       ^ meta.block.base64.image.eml meta.fold.base64.begin.eml
+WjR9awAAAABJRU5ErkJggg==
+# <- meta.block.base64.image.eml string.unquoted.eml
+#                       ^ meta.block.base64.image.eml - meta.fold.base64.begin.eml
+--fold-boundary--
+# <- meta.boundary.eml punctuation.terminator.eml - variable.language.eml
+# ^^^^^^^^^^^^^ meta.boundary.eml punctuation.terminator.eml variable.language.eml
+#              ^^ meta.boundary.eml punctuation.terminator.eml - variable.language.eml
