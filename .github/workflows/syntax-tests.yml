@@ -29,11 +29,11 @@ jobs:
       - name: Test bat integration
         run: |
           sudo apt-get update && sudo apt-get install -y bat
-          BAT_BIN=$(which bat || which batcat)
-          mkdir -p ~/.config/bat/syntaxes
-          ln -s "$PWD/email.sublime-syntax" ~/.config/bat/syntaxes/
-          $BAT_BIN cache --build
-          $BAT_BIN tests/fixtures/email.eml
+          ./scripts/link_bat.sh
+          BAT_BIN=$(command -v bat || command -v batcat)
+          for fixture in tests/fixtures/*.eml; do
+            "$BAT_BIN" --paging=never --color=always "$fixture" > /dev/null
+          done
 
       - name: Run Sublime Text syntax tests
         uses: SublimeText/syntax-test-action@v2

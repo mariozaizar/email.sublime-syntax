@@ -11,7 +11,7 @@ This document provides operational context, technical constraints, testing proto
 ### Key Components
 
 - **`email.sublime-syntax`**: The primary syntax definition. Implements RFC 5322 headers, MIME multipart boundaries, encoded-words (RFC 2047), timestamps, IPv4/IPv6 addresses, URIs, and embedded syntax routing (XML, HTML).
-- **`HTML (Quoted Printable).sublime-syntax`**: A custom Sublime Text 4 syntax extension using `version: 2` and `extends: Packages/HTML/HTML.sublime-syntax` to safely parse Quoted-Printable HTML without hitting Sublime Text's 25,000 recursion context sanity limit.
+- **`email_qp.sublime-syntax`**: A hidden Sublime Text 4 companion syntax extension (`scope: text.html.basic.quoted-printable`) using `version: 2` and `extends: Packages/HTML/HTML.sublime-syntax` to safely parse Quoted-Printable HTML without hitting Sublime Text's 25,000 recursion context sanity limit.
 - **`email_plugin.py`**: A Sublime Text Python plugin (`sublime_plugin.ViewEventListener`) that provides hover tooltips:
   - Previews decoded text (first 50 lines) or displays inline images for Base64 blocks.
   - Parses and converts email date headers (`Date:`) to both local time and UTC.
@@ -32,7 +32,7 @@ This document provides operational context, technical constraints, testing proto
 - Keep capture groups explicit, and prefer non-capturing groups `(?:...)` unless captures are mapped to scope keys.
 - Preserve Sublime Text syntax version compatibility:
   - Main syntax uses standard Sublime Text syntax conventions.
-  - `HTML (Quoted Printable).sublime-syntax` requires Sublime Text 4 (`version: 2`).
+  - `email_qp.sublime-syntax` requires Sublime Text 4 (`version: 2`).
 
 ### Whitespace & Formatting
 - **YAML / `.sublime-syntax`**: Strictly 2-space indentation, no tabs.

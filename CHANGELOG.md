@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-01
+
+### Changed
+- **Rename & Hide Internal Companion Syntax (`email_qp.sublime-syntax`)**:
+  - Renamed `HTML (Quoted Printable).sublime-syntax` to `email_qp.sublime-syntax` so it sits cleanly alongside `email.sublime-syntax` without spaces or parentheses, and added `hidden: true` so Sublime Text collapses the `Email ▸` syntax submenu into a single top-level `Email` entry while keeping embedded Quoted-Printable HTML highlighting (`scope:text.html.basic.quoted-printable`) intact ([#30](https://github.com/mariozaizar/email.sublime-syntax/pull/30)).
+- **Hardened `bat` / `syntect` Tooling (`scripts/link_bat.sh`, `.github/workflows/syntax-tests.yml`, `README.md`)**:
+  - Updated `scripts/link_bat.sh` with `set -euo pipefail`, automatic `bat`/`batcat` binary detection, actionable cross-platform install guidance, removal of unused empty `themes/` directory creation, and clean completion instructions matching `scripts/link_sublime.sh` instead of automatically opening a fixture preview ([#30](https://github.com/mariozaizar/email.sublime-syntax/pull/30)).
+  - Updated `README.md` installation docs to note that `bat` ships `email.sublime-syntax` built in, provide a standard `curl` + `bat cache --build` override for installing the latest version without cloning, position `scripts/link_sublime.sh` and `scripts/link_bat.sh` as local development helpers, and document why `email_qp.sublime-syntax` is excluded from `bat` (`syntect` lacks ST4 `extends:` support) ([#30](https://github.com/mariozaizar/email.sublime-syntax/pull/30)).
+  - Updated the CI `Test bat integration` workflow step to execute `./scripts/link_bat.sh` directly and render every fixture in `tests/fixtures/*.eml` through `bat` ([#30](https://github.com/mariozaizar/email.sublime-syntax/pull/30)).
+
+### Added
+- **Quoted-Printable HTML Comparison Fixture (`tests/fixtures/quoted_printable_html.eml`)**:
+  - Added a multipart fixture combining Quoted-Printable plain text, standard HTML, and Quoted-Printable HTML to make side-by-side manual verification in Sublime Text 4 vs. `bat` straightforward ([#30](https://github.com/mariozaizar/email.sublime-syntax/pull/30)).
+
 ## [0.11.0] - 2026-12-01
 
 ### Added
@@ -413,7 +427,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.8.2...v0.9.0

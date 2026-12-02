@@ -44,5 +44,5 @@ This document tracks planned features, technical debt, and backlog enhancements 
 
 - [x] **Extended Syntax Tests**: Added test fixtures and cursor scope assertions for nested multiparts (`tests/syntax_test_nested_multipart.eml`), folded continuation headers, international encoded-words, and `Received:` header parsing (`tests/syntax_test_received_header.eml`).
 - [x] **Automated Plugin Unit Tests**: Added unit test suite (`tests/test_plugin.py`) verifying RFC 2047 encoded-word decoding in CI.
-- [ ] **Complete `bat` / `syntect` Tooling**: Update `scripts/link_bat.sh` to link companion syntax files (`HTML (Quoted Printable).sublime-syntax`).
+- [x] **Complete `bat` / `syntect` Tooling**: Hardened `scripts/link_bat.sh` for cross-platform `bat`/`batcat` support, expanded CI `bat` verification across all `tests/fixtures/*.eml`, added `tests/fixtures/quoted_printable_html.eml`, and documented why `email_qp.sublime-syntax` is excluded from `bat` (`syntect` lacks ST4 `extends:` support).
 - [ ] **Package Control Registration**: Submit `email.sublime-syntax` to the Package Control default channel repository.

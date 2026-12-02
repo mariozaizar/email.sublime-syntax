@@ -81,7 +81,7 @@ Ensure responsiveness on multi-megabyte emails and enhance hover preview capabil
 - **Automated Plugin Unit Tests**:
   - Add automated test runs in CI validating `email_plugin.py` datetime parsing, Base64 decoding, and sanitization logic.
 - **Complete `bat` / `syntect` Tooling**:
-  - Update `scripts/link_bat.sh` to link both `email.sublime-syntax` and `HTML (Quoted Printable).sublime-syntax` into bat's syntax directory.
+  - Harden `scripts/link_bat.sh` for cross-platform `bat`/`batcat` usage, verify all fixtures against `bat` in CI, and document the `syntect` `extends:` limitation for `email_qp.sublime-syntax`.
 
 ---
 
