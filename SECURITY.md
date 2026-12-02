@@ -10,7 +10,7 @@ Security fixes and regular updates are provided for the latest release line.
 
 | Version | Supported          | Notes                                                                        |
 | ------- | ------------------ | ---------------------------------------------------------------------------- |
-| `1.x`   | :white_check_mark: | Current active release line (Sublime Text 4 Build 4077+ and `bat` syntax)    |
+| `1.x`   | :white_check_mark: | Current active release line (Sublime Text 4 Build 4143+ and `bat` syntax)    |
 | `0.x`   | :x:                | Legacy pre-1.0 releases (no new updates)                                     |
 
 ---

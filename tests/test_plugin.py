@@ -19,6 +19,8 @@ from email_plugin import (
     get_mime_part_headers,
     is_attachment_mime_part,
     is_boundary_line,
+    EmailDecodeBase64Command,
+    EmailDecodeEncodedWordsCommand,
     EmailDecodeQuotedPrintableCommand,
     EmailExportAttachmentCommand,
     EmailExportBase64Command,
@@ -673,6 +675,95 @@ class TestEmailPlugin(unittest.TestCase):
             decode_quoted_printable(snippet_view.substr(rgn_snip)),
             "Line one wrapped with café",
         )
+
+    def test_commands_visible_and_enabled_conditionally(self):
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text, scopes, cursor=0, sel_end=None):
+                self._text = text
+                self._scopes = scopes
+                self._sel = [MockRegion(cursor, cursor if sel_end is None else sel_end)]
+
+            def sel(self):
+                return self._sel
+
+            def match_selector(self, pt, selector):
+                for part in selector.split(','):
+                    token = part.strip()
+                    if any(s.startswith(token) for s in self._scopes):
+                        return True
+                return False
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                if isinstance(pt, MockRegion):
+                    pt = pt.b
+                start = self._text.rfind('\n', 0, pt) + 1
+                end = self._text.find('\n', pt)
+                if end == -1:
+                    end = len(self._text)
+                return MockRegion(start, end)
+
+            def size(self):
+                return len(self._text)
+
+        def make_cmd(cls, view):
+            cmd = cls()
+            cmd.view = view
+            return cmd
+
+        # 1. Non-email view (e.g. Python file): all 4 commands hidden & disabled
+        py_view = MockView("print('hello')", ["source.python"])
+        for cls in (
+            EmailDecodeBase64Command,
+            EmailDecodeEncodedWordsCommand,
+            EmailDecodeQuotedPrintableCommand,
+            EmailExportAttachmentCommand,
+        ):
+            cmd = make_cmd(cls, py_view)
+            self.assertFalse(cmd.is_visible())
+            self.assertFalse(cmd.is_enabled())
+
+        # 2. Email view on encoded-word Subject: all visible, only Encoded-Words enabled
+        ew_view = MockView(
+            "Subject: =?UTF-8?Q?Caf=C3=A9?=\n",
+            ["text.eml", "meta.block.header.eml"],
+            cursor=10,
+        )
+        self.assertTrue(make_cmd(EmailDecodeEncodedWordsCommand, ew_view).is_visible())
+        self.assertTrue(make_cmd(EmailDecodeEncodedWordsCommand, ew_view).is_enabled())
+        self.assertFalse(make_cmd(EmailDecodeBase64Command, ew_view).is_enabled())
+        self.assertFalse(make_cmd(EmailExportAttachmentCommand, ew_view).is_enabled())
+
+        # 3. Email view on Base64 block: Decode Base64 & Export enabled
+        b64_view = MockView(
+            "SGVsbG8gd29ybGQ=\n",
+            ["text.eml", "meta.block.base64.eml"],
+            cursor=0,
+        )
+        self.assertTrue(make_cmd(EmailDecodeBase64Command, b64_view).is_enabled())
+        self.assertTrue(make_cmd(EmailExportAttachmentCommand, b64_view).is_enabled())
+        self.assertFalse(make_cmd(EmailDecodeEncodedWordsCommand, b64_view).is_enabled())
+
+        # 4. Email view inside Quoted-Printable body: Decode QP & Export enabled
+        qp_text = "Content-Transfer-Encoding: quoted-printable\n\nHello caf=C3=A9\n"
+        qp_view = MockView(
+            qp_text,
+            ["text.eml", "meta.region.body.email"],
+            cursor=qp_text.index("Hello"),
+        )
+        self.assertTrue(make_cmd(EmailDecodeQuotedPrintableCommand, qp_view).is_enabled())
+        self.assertTrue(make_cmd(EmailExportAttachmentCommand, qp_view).is_enabled())
+        self.assertFalse(make_cmd(EmailDecodeBase64Command, qp_view).is_enabled())
 
 
 if __name__ == '__main__':

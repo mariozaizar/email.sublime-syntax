@@ -38,4 +38,4 @@ https://github.com/mariozaizar/email.sublime-syntax/blob/master/FEATURES.md
 
 Compatibility:
 --------------
-Requires Sublime Text 4 (Build 4077+).
+Requires Sublime Text 4 (Build 4143+).
