@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-02
+
+### Changed
+- **README & Demo Screenshots**: Replaced the legacy single screenshot (`.github/demo.png`) with dedicated **Sublime Text 4 (Build 4215)** (`.github/ST4-demo.png`) and **`bat` (0.27.0)** (`.github/BAT-demo.png`) demo screenshots, refined README formatting/alt text, and updated Sublime Text 3 FAQ & sibling package references to point to `eml-tmLanguage` ([#33](https://github.com/mariozaizar/email.sublime-syntax/pull/33)).
+
 ## [1.0.1] - 2026-12-02
 
 ### Fixed
@@ -454,7 +459,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.1...v1.0.0
 [0.11.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.0...v0.11.1

@@ -1,6 +1,6 @@
 # Email.sublime-syntax
 
-**An RFC-faithful email syntax highlighting and inspection toolkit for Sublime Text 4.**
+**An RFC-faithful email syntax highlighting and inspection toolkit for Sublime Text 4 and `bat`.**
 
 ![Email.sublime-syntax preview](.github/social.png)
 
@@ -10,7 +10,13 @@ Turn raw `.eml`, `.msg`, `.mbx`, and `.mboxz` files into readable, navigable doc
 
 ## Screenshots
 
-![Email.sublime-syntax demo](.github/demo.png)
+### Sublime Text 4 *(Build 4215)*
+
+![Email.sublime-syntax demo in Sublime Text 4 (Build 4215)](.github/ST4-demo.png)
+
+### `bat` *(0.27.0)*
+
+![Email.sublime-syntax demo in bat 0.27.0](.github/BAT-demo.png)
 
 ---
 
@@ -43,7 +49,7 @@ For manual git setup, local development symlinks, or `bat` integration, see **[I
 
 ### Does this work with Sublime Text 3?
 
-No. `v1.0.0` requires **Sublime Text 4 (Build 4143+)**. If you need Sublime Text 3 support, pin to [`v0.2.0`](https://github.com/mariozaizar/email.sublime-syntax/releases/tag/v0.2.0).
+No. `v1.0.0+` requires **Sublime Text 4 (Build 4143+)**. For **Sublime Text 3** (and **TextMate 2**), use the dedicated **[eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage)** package — Package Control installs it automatically for Sublime Text 3 when you install **EML (E-Mail)**.
 
 ### Why aren't Quoted-Printable HTML bodies highlighted in `bat`?
 
@@ -56,5 +62,5 @@ Quoted-Printable HTML uses Sublime Text 4 syntax inheritance, which `bat`'s high
 - **PackageControl: [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail))**
 - **Documentation**: [FEATURES.md](FEATURES.md) · [INSTALL.md](INSTALL.md) · [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Community & Policies**: [ACCESSIBILITY.md](ACCESSIBILITY.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LICENSE.md](LICENSE.md)
-- **Sibling Packages**: [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar)* · [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage) *(TextMate)*
+- **Sibling Packages**: [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage) *(Sublime Text 3 & TextMate 2)* · [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar)*
 - **Created by**: [@mariozaizar](https://about.me/mariozaizar)
