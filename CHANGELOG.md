@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-01
+
+### Added
+- **Structural Symbol Indexing (`Goto Symbol` / `Cmd+R` & `Cmd+Shift+R`)**:
+  - Added `Preferences/Symbol List - Message-ID.tmPreferences` to index unique `Message-ID` values in both single-file `Goto Symbol` (`Cmd+R`) and project-wide `Goto Symbol in Project` (`Cmd+Shift+R`) ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+  - Added `Preferences/Symbol List - Parts.tmPreferences` to index `Content-Type` multipart containers (`Multipart: multipart/mixed`, `Multipart: multipart/alternative`) and MIME body parts (`Part: text/plain`, `Part: text/html`, etc.) ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+  - Added `Preferences/Symbol List - Implicit Parts.tmPreferences` with `body-content-default-implicit` fallback so MIME parts or plain messages omitting `Content-Type:` still surface as `Part: text/plain` ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+  - Added `Preferences/Symbol List - Attachments.tmPreferences` to index `Content-Type` headers declaring `name=` as `Attachment: <mime/type> (<name>)` (e.g., `Attachment: text/plain ("report.txt")`, `Attachment: image/png ("sample_icon_64x64.png")`) without creating duplicate `Part:` entries ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+  - Added `Preferences/Symbol List - Hide.tmPreferences` to suppress Sublime Text's default `entity.name` and embedded symbol indexing (`Received:` domains, encoded-word charsets, diff `@@` hunks, HTML `#id`s, and embedded `<style>` CSS selectors) ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+  - Added lightweight structural symbol scopes (`meta.symbol.headers.eml`, `meta.symbol.message-id.eml`, `meta.symbol.part.eml`, `meta.symbol.part.implicit.eml`, `meta.symbol.attachment.eml`) in `email.sublime-syntax` ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+- **Symbol Indexing Tests**:
+  - Added `tests/syntax_test_symbols.eml` validating `Headers`, `Message-ID`, `Part: <mime/type>`, `Attachment: <mime/type> (<name>)`, implicit `Part: text/plain` fallback, and negative exclusions ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+  - Added `test_symbol_list_preferences_plist_valid` in `tests/test_plugin.py` validating all `Symbol List - *.tmPreferences` plist files and asserting removal of the legacy body symbol preference ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+
+### Changed
+- **Semantic Scope Alignment for `Subject:` and `Message-ID:` (`email.sublime-syntax`)**:
+  - Updated `Subject:` values from `entity.name.class.eml` to `markup.heading.eml` to follow Sublime Text scope naming guidelines for document titles ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+  - Scoped `Message-ID:` identifiers (`<id@domain>`) as `entity.name.label.eml` (within `meta.symbol.message-id.eml`) so each message's globally unique identifier follows Sublime Text scope guidelines for reference anchors/labels rather than being styled as a clickable email address ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+- **Focused `Header Section` Symbol Entry (`Preferences/Symbol List - Headers.tmPreferences`)**:
+  - Updated `Symbol List - Headers.tmPreferences` to show a single top-level `Header Section` anchor at line 1 instead of flooding `Goto Symbol` with every header key name, and disabled project-wide indexed symbol pollution (`showInIndexedSymbolList: 0`) ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+- **RFC 5322 Fixture Compliance (`tests/fixtures/*.eml`)**:
+  - Added unique `Message-ID:` headers across all remaining test fixtures and added an automated uniqueness check (`test_all_fixtures_have_unique_message_id`) in `tests/test_plugin.py` ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+- **Updated README Features Overview (`README.md`)**:
+  - Refreshed the `Features` section in `README.md` with plain, scannable highlights covering shipped v1 roadmap capabilities including header traces, international text, multipart/embedded formats, code folding, `Goto Symbol` navigation, hover previews, and built-in decode/export commands ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+- **Task Backlog & Roadmap Tracking (`TODO.md`, `ROADMAP.md`)**:
+  - Marked "Symbol Indexing Overhaul" as completed, aligned descriptions with the RFC-aligned structural outline (`Header Section`, `Message-ID`, `Multipart: ...`, `Part: ...`, `Attachment: ...`), and dropped "Package Settings (`Preferences/Email.sublime-settings`)" from the v1.0 scope ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+
+### Removed
+- **Legacy Full-Body Symbol List (`Preferences/Symbol List - Body.tmPreferences`)**:
+  - Removed `Symbol List - Body.tmPreferences` to eliminate `"Body region"` pollution in `Goto Symbol` ([#29](https://github.com/mariozaizar/email.sublime-syntax/pull/29)).
+
 ## [0.10.0] - 2026-12-01
 
 ### Added
@@ -382,7 +413,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.8.2...v0.9.0
 [0.8.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.8.1...v0.8.2

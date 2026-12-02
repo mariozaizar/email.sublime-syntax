@@ -2,19 +2,19 @@
 <plist version="1.0">
 <dict>
     <key>name</key>
-    <string>Symbol List</string>
+    <string>Symbol List: Header Section</string>
     <key>scope</key>
-    <string>
-        text.eml meta.mapping.key.header
-    </string>
+    <string>text.eml meta.symbol.headers.eml keyword.other.eml - (text.eml text.eml)</string>
     <key>settings</key>
     <dict>
         <key>showInSymbolList</key>
         <integer>1</integer>
+        <key>showInIndexedSymbolList</key>
+        <integer>0</integer>
         <key>symbolTransformation</key>
-        <string>
-        s/(.+)/Header: $1/g;
-        </string>
+        <string><![CDATA[
+            s/.+/Header Section/g;
+        ]]></string>
     </dict>
 </dict>
 </plist>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>name</key>
+    <string>Symbol List: Attachments</string>
+    <key>scope</key>
+    <string>text.eml meta.symbol.attachment.eml, text.eml meta.symbol.attachment.eml entity.name.enum.eml</string>
+    <key>settings</key>
+    <dict>
+        <key>showInSymbolList</key>
+        <integer>1</integer>
+        <key>showInIndexedSymbolList</key>
+        <integer>0</integer>
+        <key>symbolTransformation</key>
+        <string><![CDATA[
+            s/^([^\s;]+).*?(?i:\bname\*?=)("[^"]+"|[^\s;]+).*$/Attachment: $1 ($2)/g;
+            s/^(?!Attachment: )([^\s;]+).*$/Attachment: $1/g;
+        ]]></string>
+    </dict>
+</dict>
+</plist>

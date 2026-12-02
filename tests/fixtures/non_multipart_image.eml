@@ -2,6 +2,7 @@ From: "Camera Uploads" <photos@example.com>
 To: "Mario Zaizar" <mariozaizar@example.com>
 Date: Sun, 29 Nov 2026 15:30:00 -0800
 Subject: Single Photo Attachment (Non-Multipart Image)
+Message-ID: <non-multipart-image-fixture-001@example.com>
 Content-Type: image/png; name="red-dot.png"
 Content-Transfer-Encoding: base64
 

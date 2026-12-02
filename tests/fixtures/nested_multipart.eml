@@ -2,6 +2,7 @@ From: Mario Zaizar <mariozaizar@example.com>
 To: Engineering Team <team@example.com>
 Date: Tue, 01 Dec 2026 12:00:00 -0800
 Subject: Release Checklist (Nested Multipart Fixture)
+Message-ID: <nested-multipart-fixture-001@example.com>
 MIME-Version: 1.0
 Content-Type: multipart/mixed;
  boundary="----=_NextPart_000_0001_01D6A7B2.3C4D5E60"

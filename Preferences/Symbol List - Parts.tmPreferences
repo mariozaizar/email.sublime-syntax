@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>name</key>
+    <string>Symbol List: Parts</string>
+    <key>scope</key>
+    <string>text.eml meta.symbol.part.eml entity.name.enum.eml</string>
+    <key>settings</key>
+    <dict>
+        <key>showInSymbolList</key>
+        <integer>1</integer>
+        <key>showInIndexedSymbolList</key>
+        <integer>0</integer>
+        <key>symbolTransformation</key>
+        <string><![CDATA[
+            s/^((?i:multipart\/.+))$/Multipart: $1/g;
+            s/^(?!Multipart: )/Part: /g;
+        ]]></string>
+    </dict>
+</dict>
+</plist>

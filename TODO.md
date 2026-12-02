@@ -24,15 +24,12 @@ This document tracks planned features, technical debt, and backlog enhancements 
   - [x] Fold multi-line continuation headers (e.g. `Received:`, `DKIM-Signature:`) and multi-line header comments.
   - [x] Fold individual MIME parts (`--boundary` to next boundary).
   - [x] Fold large Base64 attachment blocks.
-- [ ] **Symbol Indexing Overhaul (`Preferences/Symbol List - *.tmPreferences`)**:
-  - [ ] Index the `Subject:` value as the primary document symbol (`Goto Symbol` / <kbd>Cmd</kbd>+<kbd>R</kbd>).
-  - [ ] Index sender and recipient headers (`From:`, `To:`).
-  - [ ] Index MIME attachments and body parts (`Part: text/html`, `Attachment: invoice.pdf`).
-  - [ ] Remove full-body line indexing in `Symbol List - Body.tmPreferences` to prevent symbol list pollution.
-- [ ] **Package Settings (`Preferences/Email.sublime-settings`)**:
-  - [ ] Configurable hover popups (enable/disable).
-  - [ ] Configurable max lines for Base64 text preview.
-  - [ ] Configurable date display preferences (local time vs. UTC order).
+- [x] **Symbol Indexing Overhaul (`Preferences/Symbol List - *.tmPreferences`)**:
+  - [x] Surface a single top-level `Header Section` structural anchor (`Goto Symbol` / <kbd>Cmd</kbd>+<kbd>R</kbd>).
+  - [x] Index unique `Message-ID` values in both single-file (`Cmd+R`) and project-wide (`Cmd+Shift+R`) symbol lookup.
+  - [x] Index multipart containers (`Multipart: multipart/mixed`, `Multipart: multipart/alternative`) and MIME body parts (`Part: text/plain`, `Part: text/html`) with implicit `Part: text/plain` fallback when `Content-Type` is omitted.
+  - [x] Index named MIME attachments (`Attachment: text/plain ("report.txt")`, `Attachment: image/png ("sample_icon_64x64.png")`) without duplicating `Part:` entries.
+  - [x] Remove full-body line indexing in `Symbol List - Body.tmPreferences` to prevent symbol list pollution.
 - [x] **Command Palette Actions (`Default.sublime-commands`)**:
   - [x] Add `Email: Decode Encoded Words (RFC 2047)`.
   - [x] Add `Email: Decode Base64`.

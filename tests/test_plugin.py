@@ -1,5 +1,7 @@
+import glob
 import os
 import plistlib
+import re
 import unittest
 from email_plugin import (
     decode_base64,
@@ -481,6 +483,66 @@ class TestEmailPlugin(unittest.TestCase):
             self.assertIn("end", entry)
             self.assertIsInstance(entry["begin"], str)
             self.assertIsInstance(entry["end"], str)
+
+    def test_symbol_list_preferences_plist_valid(self):
+        prefs_dir = os.path.join(os.path.dirname(__file__), "..", "Preferences")
+
+        # Legacy full-body symbol preference must be removed
+        self.assertFalse(
+            os.path.exists(os.path.join(prefs_dir, "Symbol List - Body.tmPreferences"))
+        )
+
+        expected = {
+            "Symbol List - Headers.tmPreferences": "meta.symbol.headers.eml",
+            "Symbol List - Parts.tmPreferences": "meta.symbol.part.eml",
+            "Symbol List - Implicit Parts.tmPreferences": "meta.symbol.part.implicit.eml",
+            "Symbol List - Attachments.tmPreferences": "meta.symbol.attachment.eml",
+        }
+        for filename, expected_scope_token in expected.items():
+            path = os.path.join(prefs_dir, filename)
+            with open(path, "rb") as f:
+                plist = plistlib.load(f)
+            self.assertIn(expected_scope_token, plist["scope"])
+            settings = plist["settings"]
+            self.assertEqual(settings["showInSymbolList"], 1)
+            self.assertEqual(settings["showInIndexedSymbolList"], 0)
+            self.assertTrue(settings["symbolTransformation"].strip())
+
+        hide_path = os.path.join(prefs_dir, "Symbol List - Hide.tmPreferences")
+        with open(hide_path, "rb") as f:
+            hide_plist = plistlib.load(f)
+        self.assertIn("text.eml entity.name", hide_plist["scope"])
+        self.assertIn("text.eml meta.toc-list", hide_plist["scope"])
+        self.assertIn("text.eml source.css meta.selector", hide_plist["scope"])
+        self.assertEqual(hide_plist["settings"]["showInSymbolList"], 0)
+        self.assertEqual(hide_plist["settings"]["showInIndexedSymbolList"], 0)
+
+        mid_path = os.path.join(prefs_dir, "Symbol List - Message-ID.tmPreferences")
+        with open(mid_path, "rb") as f:
+            mid_plist = plistlib.load(f)
+        self.assertIn("meta.symbol.message-id.eml", mid_plist["scope"])
+        self.assertEqual(mid_plist["settings"]["showInSymbolList"], 1)
+        self.assertEqual(mid_plist["settings"]["showInIndexedSymbolList"], 1)
+        self.assertTrue(mid_plist["settings"]["symbolTransformation"].strip())
+
+    def test_all_fixtures_have_unique_message_id(self):
+        fixtures_dir = os.path.join(os.path.dirname(__file__), "fixtures")
+        fixture_files = sorted(glob.glob(os.path.join(fixtures_dir, "*.eml")))
+        self.assertGreater(len(fixture_files), 0)
+
+        seen_ids = set()
+        for path in fixture_files:
+            with open(path, "r", encoding="utf-8") as f:
+                content = f.read()
+            match = re.search(
+                r"^Message-ID:[ \t]*<([^>\s]+@[^>\s]+)>",
+                content,
+                re.MULTILINE | re.IGNORECASE,
+            )
+            self.assertIsNotNone(match, f"Missing RFC 5322 Message-ID in {os.path.basename(path)}")
+            msg_id = match.group(1).lower()
+            self.assertNotIn(msg_id, seen_ids, f"Duplicate Message-ID {msg_id} in {os.path.basename(path)}")
+            seen_ids.add(msg_id)
 
 
 if __name__ == '__main__':
