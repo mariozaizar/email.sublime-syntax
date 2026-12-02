@@ -2,19 +2,19 @@
 <plist version="1.0">
 <dict>
     <key>name</key>
-    <string>Symbol List</string>
+    <string>Symbol List: Implicit Parts</string>
     <key>scope</key>
-    <string>
-        text.eml meta.region.body
-    </string>
+    <string>text.eml meta.symbol.part.implicit.eml</string>
     <key>settings</key>
     <dict>
         <key>showInSymbolList</key>
         <integer>1</integer>
+        <key>showInIndexedSymbolList</key>
+        <integer>0</integer>
         <key>symbolTransformation</key>
-        <string>
-        s/(.+)/Body region/g;
-        </string>
+        <string><![CDATA[
+            s/.+/Part: text\/plain/g;
+        ]]></string>
     </dict>
 </dict>
 </plist>

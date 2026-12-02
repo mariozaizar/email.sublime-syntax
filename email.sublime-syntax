@@ -41,11 +41,42 @@ variables:
   charset: (?i:[a-z0-9_.-]+(?:\*[a-z0-9_.-]+)?)
   day3: (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)
   month3: (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
+  no_name_param: (?![^\n]*\b(?i:name)\*?=)
 
 contexts:
   main:
     - match: ''
-      set: header-block
+      set: header-block-start
+
+  header-block-start:
+    - meta_content_scope: meta.block.header.eml
+    - match: ^((?i:Received))(:)
+      captures:
+        1: meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+      set: [header-block, received-header-value]
+    - match: ^(Subject)(:)[ \t]*
+      captures:
+        1: meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+      set: [header-block, subject-header-value]
+    - match: ^((?i:Message-ID))(:)
+      captures:
+        1: meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+      set: [header-block, message-id-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*((?i:multipart/[\w.-]+))\b
+      captures:
+        1: meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: meta.symbol.part.eml entity.name.enum.eml
+      set: [expect-body-instructions-multipart-root, header-value]
+    - match: ^((?i:(?!Content-Type\b|Content-Transfer-Encoding\b)[a-z0-9-]+))\b(:)
+      captures:
+        1: meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+      set: [header-block, header-value]
+    - include: header-block
 
   header-block:
     - meta_content_scope: meta.block.header.eml
@@ -53,7 +84,7 @@ contexts:
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
+        3: meta.symbol.part.eml entity.name.enum.eml
       set: [expect-body-instructions-multipart-root, header-value]
     - include: expect-body-instructions-common
 
@@ -69,6 +100,11 @@ contexts:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
       push: subject-header-value
+    - match: ^((?i:Message-ID))(:)
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+      push: message-id-header-value
 
     # Received Hop Header (RFC 5321 §4.4 / RFC 5322 §3.6.7)
     - match: ^((?i:Received))(:)
@@ -123,12 +159,25 @@ contexts:
         - include: header-comment
 
   subject-header-value:
-    - meta_content_scope: meta.mapping.value.header.eml entity.name.class.eml
+    - meta_content_scope: meta.mapping.value.header.eml markup.heading.eml
     - match: ^(?=\S|$)
       pop: true
     - include: header-comment
     - include: encoded-words
     - include: common
+
+  message-id-header-value:
+    - meta_content_scope: meta.mapping.value.header.eml
+    - match: ^(?=\S|$)
+      pop: true
+    - include: header-comment
+    - match: (<)((?i:[-a-z0-9._+!#$%&'*/=?^`{|}~]+@[-a-z0-9.]+))(>)
+      scope: meta.symbol.message-id.eml
+      captures:
+        1: punctuation.definition.string.begin.eml
+        2: entity.name.label.eml
+        3: punctuation.definition.string.end.eml
+    - include: header-value
 
   header-value:
     - meta_content_scope: meta.mapping.value.header.eml
@@ -149,6 +198,18 @@ contexts:
       scope: punctuation.separator.sequence.eml
     - include: string-double-quote
     - include: mime-type
+
+  content-type-header-value:
+    - match: (?=[^\n]*\b(?i:name)\*?=)
+      set: attachment-header-value
+    - match: ''
+      set: header-value
+
+  attachment-header-value:
+    - meta_content_scope: meta.mapping.value.header.eml meta.symbol.attachment.eml
+    - match: (?=$)
+      set: header-value
+    - include: header-value
 
   received-header-value:
     - meta_content_scope: meta.mapping.value.header.eml meta.received.eml
@@ -334,49 +395,63 @@ contexts:
 
   expect-body-instructions-common:
     - match: ^[ \t]*$\n?
-      set: body-content-default
-    - match: ^((?i:Content-Type))(:)[ \t]*(image/\w+)\b
+      set: body-content-default-implicit
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}image/\w+)|(image/\w+))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-image, header-value]
-    - match: ^((?i:Content-Type))(:)[ \t]*(message/rfc822)\b
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-image, content-type-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}message/rfc822)|(message/rfc822))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-rfc822, header-value]
-    - match: ^((?i:Content-Type))(:)[ \t]*(message/[\w-]+)\b
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-rfc822, content-type-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}message/[\w-]+)|(message/[\w-]+))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-headers, header-value]
-    - match: ^((?i:Content-Type))(:)[ \t]*(text/calendar)\b
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-headers, content-type-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}text/calendar)|(text/calendar))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-calendar, header-value]
-    - match: ^((?i:Content-Type))(:)[ \t]*(text/x-(?:diff|patch))\b
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-calendar, content-type-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}text/x-(?:diff|patch))|(text/x-(?:diff|patch)))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-diff, header-value]
-    - match: ^((?i:Content-Type))(:)[ \t]*(text/(?:watch-)?html)\b
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-diff, content-type-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}text/(?:watch-)?html)|(text/(?:watch-)?html))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-html-noencoding, header-value]
-    - match: ^((?i:Content-Type))(:)[ \t]*((?:text|application)/(?:[\w.+-]+\+)?xml)\b
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-html-noencoding, content-type-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}(?:text|application)/(?:[\w.+-]+\+)?xml)|((?:text|application)/(?:[\w.+-]+\+)?xml))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-xml, header-value]
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-xml, content-type-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}[a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+)|([a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+))\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-plain, content-type-header-value]
     - match: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(quoted-printable)\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
@@ -386,12 +461,27 @@ contexts:
     - include: become-expect-base64
     - include: headers
 
+  expect-body-instructions-plain:
+    - meta_content_scope: meta.block.header.eml
+    - include: pop-before-boundary
+    - match: ^[ \t]*$\n?
+      set: body-content-default
+    - match: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(quoted-printable)\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: constant.language.eml
+      set: [expect-body-instructions-quoted-printable, header-value]
+    - include: become-expect-base64
+    - include: become-expect-multipart-nested
+    - include: headers
+
   become-expect-multipart-nested:
     - match: ^((?i:Content-Type))(:)[ \t]*((?i:multipart/[\w.-]+))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
+        3: meta.symbol.part.eml entity.name.enum.eml
       set: [expect-body-instructions-multipart-nested, header-value]
 
   become-expect-base64:
@@ -420,13 +510,21 @@ contexts:
     - include: pop-before-boundary
     - match: ^[ \t]*$\n?
       set: body-content-base64
-    - match: ^((?i:Content-Type))(:)[ \t]*(image/\w+)\b
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}image/\w+)|(image/\w+))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-image, header-value]
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-image, content-type-header-value]
     - include: become-expect-multipart-nested
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}[a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+)|([a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+))\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      push: content-type-header-value
     - include: headers
 
   expect-body-instructions-image:
@@ -503,19 +601,28 @@ contexts:
     - include: pop-before-boundary
     - match: ^[ \t]*$\n?
       set: body-content-quoted-printable
-    - match: ^((?i:Content-Type))(:)[ \t]*(text/(?:watch-)?html)\b
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}text/(?:watch-)?html)|(text/(?:watch-)?html))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-html-quoted-printable, header-value]
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-html-quoted-printable, content-type-header-value]
     - include: become-expect-multipart-nested
-    - match: ^((?i:Content-Type))(:)[ \t]*((?:text|application)/(?:[\w.+-]+\+)?xml)\b
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}(?:text|application)/(?:[\w.+-]+\+)?xml)|((?:text|application)/(?:[\w.+-]+\+)?xml))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
         2: punctuation.separator.mapping.key-value.eml
-        3: entity.name.enum.eml
-      set: [expect-body-instructions-xml, header-value]
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-xml, content-type-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}[a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+)|([a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+))\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      push: content-type-header-value
     - include: headers
 
   expect-body-instructions-html-quoted-printable:
@@ -617,6 +724,20 @@ contexts:
     - include: quoted-printable
     - include: plaintext-blockquote
     - include: common
+
+  body-content-default-implicit:
+    - meta_content_scope: meta.region.body.email
+    - include: pop-before-boundary
+    - match: (?=\S)
+      set: body-content-default-implicit-line
+
+  body-content-default-implicit-line:
+    - meta_content_scope: meta.region.body.email meta.symbol.part.implicit.eml
+    - match: (?=$)
+      set: body-content-default
+    - include: plaintext-blockquote
+    - include: common
+    - include: base64-line
 
   body-content-default:
     - meta_content_scope: meta.region.body.email

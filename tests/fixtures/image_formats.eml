@@ -2,6 +2,7 @@ From: sender@example.com
 To: recipient@example.com
 Date: Sun, 29 Nov 2026 22:30:00 -0800
 Subject: Multi-Format Image Attachments Verification
+Message-ID: <image-formats-fixture-001@example.com>
 MIME-Version: 1.0
 Content-Type: multipart/mixed; boundary="====boundary-images-fixture===="
 

@@ -49,15 +49,11 @@ Align package behavior with top-tier Sublime Text packages:
     - Large Base64 attachment payloads.
 - **Symbol Indexing Overhaul (`Goto Symbol` / <kbd>Cmd</kbd>+<kbd>R</kbd>)**:
   - Eliminate full-body line indexing in `Preferences/Symbol List - Body.tmPreferences`.
-  - Configure `Goto Symbol` to surface:
-    - The `Subject:` line as the primary document title.
-    - Senders and recipients (`From:`, `To:`).
-    - MIME attachments and body parts (`Part: text/html`, `Attachment: file.pdf`).
-- **Package Settings (`Preferences/Email.sublime-settings`)**:
-  - Provide user-configurable settings:
-    - Toggle hover tooltips on/off.
-    - Configure max preview lines for Base64 text (default: 50).
-    - Configure date formatting preferences (local time vs. UTC order).
+  - Configure `Goto Symbol` to surface clean structural landmarks:
+    - A single `Header Section` entry at the top of the message.
+    - Unique `Message-ID: ...` entries (also indexed for project-wide `Goto Symbol in Project` / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>).
+    - Multipart containers (`Multipart: multipart/mixed`, `Multipart: multipart/alternative`) and MIME body parts (`Part: text/plain`, `Part: text/html`, with fallback to `Part: text/plain` when `Content-Type` is omitted).
+    - Named MIME attachments (`Attachment: text/plain ("report.txt")`, `Attachment: image/png ("sample_icon_64x64.png")`).
 - **Command Palette Actions (`Default.sublime-commands`)**:
   - Provide palette commands for email inspection:
     - `Email: Decode Encoded Words (RFC 2047)`

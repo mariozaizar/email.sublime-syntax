@@ -2,6 +2,7 @@ From: sender@example.com
 To: recipient@example.com
 Date: Sun, 29 Nov 2026 21:40:00 -0800
 Subject: Base64 In-Place Decoding Test
+Message-ID: <base64-decode-fixture-001@example.com>
 MIME-Version: 1.0
 Content-Type: multipart/mixed; boundary="part-boundary"
 

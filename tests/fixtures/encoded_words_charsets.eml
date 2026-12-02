@@ -2,6 +2,7 @@ From: sender@example.com
 To: recipient@example.com
 Date: Sun, 29 Nov 2026 21:20:00 -0800
 Subject: =?UTF-8?Q?Global_Charset_Test:_Hello?=
+Message-ID: <encoded-words-charsets-fixture-001@example.com>
 MIME-Version: 1.0
 Content-Type: text/plain; charset=utf-8
 Content-Transfer-Encoding: 8bit

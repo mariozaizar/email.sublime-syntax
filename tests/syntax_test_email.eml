@@ -26,12 +26,12 @@ Subject: Testing MIME 1.0
 # <- meta.mapping.key.header.eml keyword.other.eml
 #^^^^^^ meta.mapping.key.header.eml keyword.other.eml
 #      ^ punctuation.separator.mapping.key-value.eml
-#        ^^^^^^^^^^^^^^^^ meta.mapping.value.header.eml entity.name.class.eml
+#        ^^^^^^^^^^^^^^^^ meta.mapping.value.header.eml markup.heading.eml
 Subject: Hello =?utf-8?q?world?=
 # <- meta.mapping.key.header.eml keyword.other.eml
 #^^^^^^ meta.mapping.key.header.eml keyword.other.eml
 #      ^ punctuation.separator.mapping.key-value.eml
-#        ^^^^^ meta.mapping.value.header.eml entity.name.class.eml
+#        ^^^^^ meta.mapping.value.header.eml markup.heading.eml
 #              ^^ punctuation.definition.string.begin.eml
 #                ^^^^^ entity.name.enum.eml
 #                      ^ constant.language.eml
@@ -73,7 +73,7 @@ Subject: =?utf-8*en?q?Language_Tag?=
 #                                 ^^ punctuation.definition.string.end.eml
 Subject: Folded Header
  =?utf-8?q?continuation?=
-# <- meta.mapping.value.header.eml entity.name.class.eml
+# <- meta.mapping.value.header.eml markup.heading.eml
 #^^ punctuation.definition.string.begin.eml
 #  ^^^^^ entity.name.enum.eml
 #        ^ constant.language.eml

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>name</key>
+    <string>Symbol List: Message-ID</string>
+    <key>scope</key>
+    <string>text.eml meta.symbol.message-id.eml entity.name.label.eml</string>
+    <key>settings</key>
+    <dict>
+        <key>showInSymbolList</key>
+        <integer>1</integer>
+        <key>showInIndexedSymbolList</key>
+        <integer>1</integer>
+        <key>symbolTransformation</key>
+        <string><![CDATA[
+            s/^/Message-ID: /g;
+        ]]></string>
+    </dict>
+</dict>
+</plist>

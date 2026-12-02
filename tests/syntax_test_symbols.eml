@@ -1,0 +1,63 @@
+# SYNTAX TEST "email.sublime-syntax"
+Delivered-To: recipient@example.com
+# <- meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+#^^^^^^^^^^^ meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+From: sender@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml - meta.symbol.headers.eml
+To: recipient@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml - meta.symbol.headers.eml
+Subject: =?utf-8?q?Symbol_Test?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#        ^^ markup.heading.eml punctuation.definition.string.begin.eml
+#          ^^^^^ entity.name.enum.eml - meta.symbol.part.eml - meta.symbol.attachment.eml
+Message-ID: <sym-test-001@example.com> (ignored comment)
+# <- meta.mapping.key.header.eml keyword.other.eml - meta.symbol.headers.eml
+#           ^ meta.symbol.message-id.eml punctuation.definition.string.begin.eml
+#            ^^^^^^^^^^^^^^^^^^^^^^^^ meta.symbol.message-id.eml entity.name.label.eml
+#                                    ^ meta.symbol.message-id.eml punctuation.definition.string.end.eml
+#                                      ^^^^^^^^^^^^^^^^^ comment.block.eml - meta.symbol.message-id.eml
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="sym-boundary"
+#             ^^^^^^^^^^^^^^^ meta.symbol.part.eml entity.name.enum.eml
+
+Preamble text.
+--sym-boundary
+Content-Type: text/plain; charset="utf-8"
+#             ^^^^^^^^^^ meta.symbol.part.eml entity.name.enum.eml
+
+Plain text body.
+# <- meta.region.body.email - meta.symbol.part.implicit.eml
+--sym-boundary
+Content-Type: text/html; charset="utf-8"
+#             ^^^^^^^^^ meta.symbol.part.eml entity.name.enum.eml
+
+<p>HTML body.</p>
+--sym-boundary
+Content-Type: text/plain; charset="utf-8"; name="report.txt"
+#             ^^^^^^^^^^ meta.symbol.attachment.eml entity.name.enum.eml - meta.symbol.part.eml
+#                                               ^^^^^^^^^^^^ meta.symbol.attachment.eml string.quoted.double.eml
+Content-Disposition: attachment; filename="report.txt"
+#                                          ^^^^^^^^^^ - meta.symbol.attachment.eml
+Content-Transfer-Encoding: base64
+
+SGVsbG8K
+--sym-boundary
+Content-Type: image/png; name="sample_icon_64x64.png"
+#             ^^^^^^^^^ meta.symbol.attachment.eml entity.name.enum.eml - meta.symbol.part.eml
+Content-Disposition: attachment; filename="sample_icon_64x64.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgo=
+--sym-boundary
+Content-Type: application/pdf; name="invoice.pdf"
+#             ^^^^^^^^^^^^^^^ meta.symbol.attachment.eml entity.name.enum.eml - meta.symbol.part.eml
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQK
+--sym-boundary
+
+Implicit plain text part without Content-Type header.
+# <- meta.region.body.email meta.symbol.part.implicit.eml
+Second line of implicit plain text part.
+# <- meta.region.body.email - meta.symbol.part.implicit.eml
+--sym-boundary--

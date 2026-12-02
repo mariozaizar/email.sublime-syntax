@@ -13,17 +13,19 @@ Supports `.eml`, `.msg`, `.mbx`, and `.mboxz` files.
 
 ## Features
 
-- **RFC 5322 Headers**: Comprehensive scoping for standard headers (`From`, `To`, `Cc`, `Bcc`, `Subject`, `Date`), generic headers, and comments.
-- **Security Headers**: Specialized scoping for authentication and verification headers (`ARC-Seal`, `Authentication-Results`, `DKIM-Signature`, `DomainKey-Signature`, `Received-SPF`).
-- **RFC 2047 Encoded-Words**: Highlighting of MIME encoded-words (`=?charset?encoding?encoded_text?=`) in headers and bodies.
-- **Hover Tooltips (Sublime Text)**:
-  - **Base64 Preview**: Hover over Base64 payload blocks to decode and preview the first 50 lines of text, or render embedded images inline.
-  - **Datetime Conversion**: Hover over email date headers to view parsed timestamps converted to both local time and UTC.
-- **MIME Multipart & Encodings**:
-  - Automatic boundary parsing and body section routing.
-  - Embedded HTML (`text/html`) and XML (`text/xml`) syntax highlighting.
-  - Quoted-Printable encoding support with soft line breaks (`=\n`) and hex escapes (`=[0-9a-fA-F]{2}`).
-- **Address & Link Highlighting**: Scoping for IPv4/IPv6 addresses, URIs (`http://`, `https://`), and `mailto:` links.
+- **Clear Email Header Highlighting**: Highlights standard headers (`From`, `To`, `Subject`, `Date`), security headers (`DKIM`, `SPF`, `ARC`), and delivery trace hops (`Received`) with relay servers, IPs, TLS info, and timestamps.
+- **International Text Support**: Highlights encoded text across international charsets in subjects, headers, and message bodies.
+- **Multipart Messages & Embedded Formats**: Cleanly separates nested email sections and highlights embedded HTML, XML, calendar invites (`.ics`), code patches (`.diff`/`.patch`), and attached emails (`.eml`).
+- **Code Folding (Sublime Text 4)**: Collapse long multi-line headers, individual email sections, comments, and large Base64 attachments directly from the gutter.
+- **Quick Navigation (`Goto Symbol`)**: Jump straight to `Header Section`, `Message-ID`, `Multipart` containers, `Part` bodies, or attachments with <kbd>Cmd</kbd>+<kbd>R</kbd>, or find any email across a folder by `Message-ID` with <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.
+- **Hover Previews (Sublime Text)**:
+  - **Base64 & Image Previews**: Hover over Base64 blocks to preview decoded text or view embedded images (`PNG`, `JPEG`, `GIF`, `WebP`, `BMP`, `SVG`) inline.
+  - **Time Zone Conversion**: Hover over timestamps to see both your local time and UTC.
+- **Built-in Commands (Sublime Text)**:
+  - **Decode Encoded Words** and **Decode Base64** right in place.
+  - **Export Attachment to File** to save image, document, calendar, patch, or email attachments directly to disk.
+- **Addresses & Links**: Highlights IPv4/IPv6 addresses, web links, and email addresses.
+- **Works with Sublime Text 4 & `bat`**: Fast syntax highlighting both in the editor and in the terminal.
 
 ---
 
