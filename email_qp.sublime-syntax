@@ -2,6 +2,7 @@
 ---
 name: HTML (Quoted Printable)
 scope: text.html.basic.quoted-printable
+hidden: true
 version: 2
 
 extends: Packages/HTML/HTML.sublime-syntax
