@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-02
+
+### Fixed
+- **Conditional Context Menu & Command Visibility**: Scoped all email commands (`is_visible` and `is_enabled`) to `text.eml` views and active cursor context, and grouped right-click actions under a compact `Email` submenu so non-email files are never cluttered ([#32](https://github.com/mariozaizar/email.sublime-syntax/pull/32)).
+
+### Changed
+- **Package Control Archive Hygiene**: Added `.gitattributes` `export-ignore` rules to exclude CI files, tests, helper scripts, and repository-only docs from Package Control release archives ([#32](https://github.com/mariozaizar/email.sublime-syntax/pull/32)).
+- **README & Documentation Alignment**: Updated README preview/demo imagery and links, aligned the minimum supported Sublime Text 4 baseline to Build 4143+ (covering `foldScopes`), and updated Package Control installation docs to reference the `EML (E-Mail)` package name ([#32](https://github.com/mariozaizar/email.sublime-syntax/pull/32)).
+
 ## [1.0.0] - 2026-12-01
 
 First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 4077+) and **`bat`**, establishing a stable standard scope contract and consolidating the complete email highlighting, inspection, navigation, folding, and decoding toolkit built across the `0.x` series.
@@ -445,7 +454,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.1...v1.0.0
 [0.11.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.10.0...v0.11.0

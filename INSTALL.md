@@ -1,6 +1,6 @@
 # Installation
 
-`email.sublime-syntax` requires **Sublime Text 4 (Build 4077+)** and also integrates with [bat](https://github.com/sharkdp/bat).
+`email.sublime-syntax` requires **Sublime Text 4 (Build 4143+)** and also integrates with [bat](https://github.com/sharkdp/bat).
 
 ---
 
@@ -10,29 +10,7 @@
    - **macOS**: `Cmd+Shift+P`
    - **Windows / Linux**: `Ctrl+Shift+P`
 2. Choose **Package Control: Install Package**.
-3. Search for **Email** and press `Enter`.
-
----
-
-## Single-Command Installation (Sublime Text 4)
-
-### macOS
-
-```bash
-mkdir -p "$HOME/Library/Application Support/Sublime Text/Packages/Email" && curl -fsSL https://github.com/mariozaizar/email.sublime-syntax/archive/refs/heads/master.tar.gz | tar -xz --strip-components=1 -C "$HOME/Library/Application Support/Sublime Text/Packages/Email"
-```
-
-### Linux
-
-```bash
-mkdir -p "$HOME/.config/sublime-text/Packages/Email" && curl -fsSL https://github.com/mariozaizar/email.sublime-syntax/archive/refs/heads/master.tar.gz | tar -xz --strip-components=1 -C "$HOME/.config/sublime-text/Packages/Email"
-```
-
-### Windows (PowerShell)
-
-```powershell
-git clone https://github.com/mariozaizar/email.sublime-syntax.git "$env:APPDATA\Sublime Text\Packages\Email"
-```
+3. Search for **EML (E-Mail)** and press `Enter`.
 
 ---
 

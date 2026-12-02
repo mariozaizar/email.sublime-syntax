@@ -50,6 +50,36 @@ def decode_encoded_words(text: str) -> str:
         return text
 
 
+def _is_email_view(view) -> bool:
+    """Return True if the view is using the Email syntax (text.eml)."""
+    if not view or not hasattr(view, 'match_selector'):
+        return False
+    sels = view.sel() if hasattr(view, 'sel') else []
+    pt = sels[0].b if sels else 0
+    return bool(view.match_selector(pt, 'text.eml'))
+
+
+def _has_quoted_printable_context(view, sel) -> bool:
+    """Fast O(1) check whether cursor/selection is in a Quoted-Printable context."""
+    rgn = sel if not sel.empty() else view.line(sel)
+    text = view.substr(rgn)
+    if re.search(r'=(?:[0-9A-Fa-f]{2}|[ \t]*(?:\r?\n|$))', text):
+        return True
+    if view.match_selector(sel.b, 'text.html.basic.quoted-printable'):
+        return True
+    # Bounded backward peek (up to 16 KB) for enclosing Content-Transfer-Encoding header
+    start = max(0, sel.b - 16384)
+    window_text = view.substr(_make_region(start, sel.b))
+    last_cte = None
+    for m in re.finditer(
+        r'^Content-Transfer-Encoding:[ \t]*([^\s;]+)',
+        window_text,
+        re.MULTILINE | re.IGNORECASE
+    ):
+        last_cte = m.group(1).lower()
+    return last_cte == 'quoted-printable'
+
+
 class EmailDecodeEncodedWordsCommand(sublime_plugin.TextCommand):
 
     def run(self, edit):
@@ -60,8 +90,17 @@ class EmailDecodeEncodedWordsCommand(sublime_plugin.TextCommand):
             if decoded != text:
                 self.view.replace(edit, rgn, decoded)
 
+    def is_visible(self):
+        return _is_email_view(self.view)
+
     def is_enabled(self):
-        return True
+        if not _is_email_view(self.view):
+            return False
+        for sel in self.view.sel():
+            rgn = sel if not sel.empty() else self.view.line(sel)
+            if '=?' in self.view.substr(rgn):
+                return True
+        return False
 
 
 def decode_base64_to_bytes(text: str) -> bytes:
@@ -557,8 +596,20 @@ class EmailDecodeBase64Command(sublime_plugin.TextCommand):
             if decoded != text:
                 self.view.replace(edit, rgn, decoded)
 
+    def is_visible(self):
+        return _is_email_view(self.view)
+
     def is_enabled(self):
-        return True
+        if not _is_email_view(self.view):
+            return False
+        for sel in self.view.sel():
+            if self.view.match_selector(sel.b, 'meta.block.base64'):
+                return True
+            rgn = sel if not sel.empty() else self.view.line(sel)
+            snippet = re.sub(r'\s+', '', self.view.substr(rgn).strip())
+            if len(snippet) >= 4 and re.fullmatch(r'[A-Za-z0-9+/]+={0,2}', snippet):
+                return True
+        return False
 
 
 class EmailDecodeQuotedPrintableCommand(sublime_plugin.TextCommand):
@@ -571,8 +622,16 @@ class EmailDecodeQuotedPrintableCommand(sublime_plugin.TextCommand):
             if decoded != text:
                 self.view.replace(edit, rgn, decoded)
 
+    def is_visible(self):
+        return _is_email_view(self.view)
+
     def is_enabled(self):
-        return True
+        if not _is_email_view(self.view):
+            return False
+        return any(
+            _has_quoted_printable_context(self.view, sel)
+            for sel in self.view.sel()
+        )
 
 
 class EmailExportAttachmentCommand(sublime_plugin.TextCommand):
@@ -636,8 +695,31 @@ class EmailExportAttachmentCommand(sublime_plugin.TextCommand):
             )
             break
 
+    def is_visible(self):
+        return _is_email_view(self.view)
+
     def is_enabled(self):
-        return True
+        if not _is_email_view(self.view):
+            return False
+        for sel in self.view.sel():
+            if not sel.empty():
+                return True
+            if self.view.match_selector(
+                sel.b,
+                'meta.block.base64, meta.region.body.email, meta.symbol.attachment.eml, text.html, text.xml, source.diff'
+            ):
+                return True
+            if self.view.match_selector(sel.b, 'meta.block.header.eml, meta.boundary.eml'):
+                start = max(0, sel.b - 1024)
+                end = min(self.view.size(), sel.b + 1024)
+                nearby = self.view.substr(_make_region(start, end))
+                if re.search(
+                    r'^Content-Disposition:[ \t]*attachment\b',
+                    nearby,
+                    re.MULTILINE | re.IGNORECASE
+                ):
+                    return True
+        return False
 
 
 class EmailExportBase64Command(EmailExportAttachmentCommand):
