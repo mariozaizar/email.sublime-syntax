@@ -2,21 +2,22 @@ name: Tests
 
 on:
   push:
-    branches: [ master ]
+    branches: [master]
   pull_request:
-    branches: [ master ]
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
-    name: Tests (${{ matrix.name }})
+    name: Tests (Sublime Text 4)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: "Sublime Text 4"
-            build: latest
-            default_packages: master
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -24,7 +25,7 @@ jobs:
       - name: Validate Python plugin
         run: |
           python3 -m py_compile email_plugin.py
-          python3 -m unittest discover tests -p "test_*.py"
+          python3 -m unittest discover tests -p "test_*.py" -v
 
       - name: Test bat integration
         run: |
@@ -38,6 +39,6 @@ jobs:
       - name: Run Sublime Text syntax tests
         uses: SublimeText/syntax-test-action@v2
         with:
-          build: ${{ matrix.build }}
-          default_packages: ${{ matrix.default_packages }}
+          build: latest
+          default_packages: master
           package_name: Email

@@ -116,6 +116,125 @@ def decode_base64(text: str) -> str:
             return raw_bytes.decode('utf-8', errors='replace')
 
 
+def extract_charset(headers_text: str) -> str:
+    """Extract the MIME charset parameter from headers, defaulting to utf-8."""
+    if headers_text:
+        match = re.search(
+            r'charset=(?:"([^"]+)"|([^\s;]+))',
+            headers_text,
+            re.IGNORECASE
+        )
+        if match:
+            charset = (match.group(1) or match.group(2) or '').strip(' "\'')
+            if charset:
+                return charset
+    return 'utf-8'
+
+
+def decode_quoted_printable(text: str, charset: str = 'utf-8') -> str:
+    """Decode a Quoted-Printable string or multi-line block to Unicode text.
+
+    Unwraps RFC 2045 soft line breaks (=\\n) and decodes =XX hex byte escapes
+    using the declared charset with safe fallbacks. Returns original text if no
+    Quoted-Printable sequences are present or if binary NUL bytes are detected.
+    """
+    if not text or '=' not in text:
+        return text
+
+    if not re.search(r'=(?:[0-9A-Fa-f]{2}|[ \t]*(?:\r?\n|$))', text):
+        return text
+
+    try:
+        raw_bytes = quopri.decodestring(text.encode('utf-8', errors='replace'))
+    except Exception:
+        return text
+
+    # Avoid corrupting binary payloads with NUL bytes
+    if b'\x00' in raw_bytes:
+        return text
+
+    encoding = charset or 'utf-8'
+    for enc in (encoding, 'utf-8', 'latin1'):
+        try:
+            return raw_bytes.decode(enc)
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return raw_bytes.decode('utf-8', errors='replace')
+
+
+def extract_quoted_printable_region(view, sel):
+    """Return (region, charset) for the selection or enclosing Quoted-Printable body."""
+    pt = sel.b
+    headers = get_mime_part_headers(view, pt)
+    charset = extract_charset(headers)
+
+    if not sel.empty():
+        return sel, charset
+
+    is_qp_part = bool(re.search(
+        r'^Content-Transfer-Encoding:[ \t]*quoted-printable\b',
+        headers,
+        re.MULTILINE | re.IGNORECASE
+    ))
+
+    if is_qp_part:
+        boundaries = get_message_boundaries(view)
+        cursor_line = view.line(pt)
+
+        # Locate enclosing part start (boundary line or start of document)
+        part_start = cursor_line
+        while part_start.a > 0:
+            prev_line = view.line(part_start.a - 1)
+            if is_boundary_line(view.substr(prev_line), boundaries):
+                part_start = prev_line
+                break
+            part_start = prev_line
+
+        # Find the blank line separating MIME headers from body
+        max_pt = view.size()
+        scan_line = part_start
+        body_start_line = None
+        while scan_line.b < max_pt:
+            next_line = view.line(scan_line.b + 1)
+            next_txt = view.substr(next_line)
+            if not next_txt.strip():
+                if next_line.b < max_pt:
+                    body_start_line = view.line(next_line.b + 1)
+                break
+            if is_boundary_line(next_txt, boundaries):
+                break
+            scan_line = next_line
+
+        if body_start_line is not None:
+            body_end_line = body_start_line
+            if is_boundary_line(view.substr(body_start_line), boundaries):
+                return cursor_line, charset
+            while body_end_line.b < max_pt:
+                next_line = view.line(body_end_line.b + 1)
+                if is_boundary_line(view.substr(next_line), boundaries):
+                    break
+                body_end_line = next_line
+            return _make_region(body_start_line.a, body_end_line.b), charset
+
+    # Fallback for snippets without explicit QP headers: expand across soft-wrapped lines
+    line = view.line(pt)
+    start_line = line
+    while start_line.a > 0:
+        prev_line = view.line(start_line.a - 1)
+        prev_txt = view.substr(prev_line)
+        if prev_txt.rstrip(' \t').endswith('='):
+            start_line = prev_line
+        else:
+            break
+
+    end_line = line
+    max_pt = view.size()
+    while end_line.b < max_pt and view.substr(end_line).rstrip(' \t').endswith('='):
+        end_line = view.line(end_line.b + 1)
+
+    return _make_region(start_line.a, end_line.b), charset
+
+
 def detect_image_mime(raw_bytes: bytes, headers_text: str = '') -> str:
     """Detect image MIME type from binary magic bytes or Content-Type headers."""
     if raw_bytes.startswith(b'\x89PNG\r\n\x1a\n'):
@@ -435,6 +554,20 @@ class EmailDecodeBase64Command(sublime_plugin.TextCommand):
             rgn = extract_base64_region(self.view, sel)
             text = self.view.substr(rgn)
             decoded = decode_base64(text)
+            if decoded != text:
+                self.view.replace(edit, rgn, decoded)
+
+    def is_enabled(self):
+        return True
+
+
+class EmailDecodeQuotedPrintableCommand(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in self.view.sel():
+            rgn, charset = extract_quoted_printable_region(self.view, sel)
+            text = self.view.substr(rgn)
+            decoded = decode_quoted_printable(text, charset=charset)
             if decoded != text:
                 self.view.replace(edit, rgn, decoded)
 

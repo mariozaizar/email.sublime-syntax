@@ -13,7 +13,7 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
         bh=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=;
         b=abc123def456ghi789jkl012mno345pqr678stu901vwx234yz==
 Authentication-Results: mx.example.com; spf=pass; dkim=pass; dmarc=pass
-From: Mario Zaizar <mariozaizar@example.com>
+From: Jane Doe <jane.doe@example.com>
 To: Engineering Team <team@example.com>
 Date: Tue, 01 Dec 2026 12:34:50 -0800
 Subject: Code Folding Verification Fixture

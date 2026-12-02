@@ -1,3 +1,4 @@
+import ast
 import glob
 import os
 import plistlib
@@ -7,14 +8,18 @@ from email_plugin import (
     decode_base64,
     decode_base64_to_bytes,
     decode_encoded_words,
+    decode_quoted_printable,
     detect_image_mime,
     extract_attachment_filename,
+    extract_charset,
+    extract_quoted_printable_region,
     find_attachment_and_filename,
     find_base64_and_filename,
     get_message_boundaries,
     get_mime_part_headers,
     is_attachment_mime_part,
     is_boundary_line,
+    EmailDecodeQuotedPrintableCommand,
     EmailExportAttachmentCommand,
     EmailExportBase64Command,
     EmailViewListener,
@@ -543,6 +548,131 @@ class TestEmailPlugin(unittest.TestCase):
             msg_id = match.group(1).lower()
             self.assertNotIn(msg_id, seen_ids, f"Duplicate Message-ID {msg_id} in {os.path.basename(path)}")
             seen_ids.add(msg_id)
+
+    def test_python_version_and_38_syntax(self):
+        repo_root = os.path.join(os.path.dirname(__file__), "..")
+        pyver_path = os.path.join(repo_root, ".python-version")
+        with open(pyver_path, "r", encoding="utf-8") as f:
+            self.assertEqual(f.read().strip(), "3.8")
+
+        plugin_path = os.path.join(repo_root, "email_plugin.py")
+        with open(plugin_path, "r", encoding="utf-8") as f:
+            src = f.read()
+        ast.parse(src, filename="email_plugin.py", feature_version=(3, 8))
+
+    def test_decode_quoted_printable_basic_and_soft_breaks(self):
+        qp = (
+            "Hello caf=C3=A9 =\n"
+            "world (a =3D b) =E2=80=94 ready.=20"
+        )
+        self.assertEqual(
+            decode_quoted_printable(qp),
+            "Hello café world (a = b) — ready. ",
+        )
+
+    def test_decode_quoted_printable_charset_and_safeguards(self):
+        # ISO-8859-1 encoded "café" (=E9)
+        self.assertEqual(
+            decode_quoted_printable("caf=E9", charset="iso-8859-1"),
+            "café",
+        )
+        # Plain text with non-QP '=' must pass through unchanged
+        plain = "a = b + c"
+        self.assertEqual(decode_quoted_printable(plain), plain)
+        # Binary NUL byte safeguard
+        nul_qp = "abc=00def"
+        self.assertEqual(decode_quoted_printable(nul_qp), nul_qp)
+        # Charset extraction
+        self.assertEqual(
+            extract_charset('Content-Type: text/plain; charset="iso-8859-1"'),
+            "iso-8859-1",
+        )
+        self.assertEqual(extract_charset("Content-Type: text/plain"), "utf-8")
+        self.assertTrue(hasattr(EmailDecodeQuotedPrintableCommand, "run"))
+
+    def test_quoted_printable_decode_fixture_76_char_cap_and_region(self):
+        fixture_path = os.path.join(
+            os.path.dirname(__file__), "fixtures", "quoted_printable_decode.eml"
+        )
+        with open(fixture_path, "r", encoding="utf-8") as f:
+            eml_text = f.read()
+
+        # Verify every Quoted-Printable body line is strictly <= 76 chars (RFC 2045 §6.7)
+        mime_parts = eml_text.split("------=_Part_QP_76_Boundary")[1:3]
+        self.assertEqual(len(mime_parts), 2)
+        for part in mime_parts:
+            body = part.split("\n\n", 1)[1].rstrip("\n")
+            for line in body.splitlines():
+                self.assertLessEqual(
+                    len(line),
+                    76,
+                    f"Quoted-Printable line exceeds 76 chars ({len(line)}): {line!r}",
+                )
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(keepends=True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+        view = MockView(eml_text)
+
+        # 1. Cursor inside text/plain QP part expands and decodes the whole part body
+        pt_plain = eml_text.index("caf=C3=A9")
+        rgn_plain, cs_plain = extract_quoted_printable_region(
+            view, MockRegion(pt_plain, pt_plain)
+        )
+        self.assertEqual(cs_plain, "utf-8")
+        decoded_plain = decode_quoted_printable(view.substr(rgn_plain), cs_plain)
+        self.assertIn("café review session — every line in this Quoted-Printable section is strictly wrapped at 76 characters per RFC 2045 §6.7", decoded_plain)
+        self.assertIn("naïve, résumé, über, España, München, São Paulo, Zürich, and 日本語.", decoded_plain)
+        self.assertIn("https://example.com/releases?version=1.0.0&format=full&lang=en&section=quoted-printable#highlights", decoded_plain)
+        self.assertNotIn("------=_Part_QP_76_Boundary", decoded_plain)
+
+        # 2. Cursor inside text/html QP part expands and decodes HTML cleanly
+        pt_html = eml_text.index("<html lang=3D")
+        rgn_html, cs_html = extract_quoted_printable_region(
+            view, MockRegion(pt_html, pt_html)
+        )
+        decoded_html = decode_quoted_printable(view.substr(rgn_html), cs_html)
+        self.assertIn('<html lang="en">', decoded_html)
+        self.assertIn("<strong>résumé</strong>, <strong>München</strong>, and <strong>日本語</strong>", decoded_html)
+        self.assertIn('href="https://example.com/releases?version=1.0.0&amp;format=full&amp;theme=dark&amp;lang=en"', decoded_html)
+
+        # 3. Snippet without MIME headers expands across soft-wrapped lines
+        snippet = "Line one =\nwrapped with caf=C3=A9\nNext paragraph"
+        snippet_view = MockView(snippet)
+        pt_snip = snippet.index("wrapped")
+        rgn_snip, _ = extract_quoted_printable_region(
+            snippet_view, MockRegion(pt_snip, pt_snip)
+        )
+        self.assertEqual(
+            decode_quoted_printable(snippet_view.substr(rgn_snip)),
+            "Line one wrapped with café",
+        )
 
 
 if __name__ == '__main__':

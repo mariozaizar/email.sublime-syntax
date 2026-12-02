@@ -1,12 +1,12 @@
 From: "Alice Dev" <alice@example.com>
-To: "Mario Zaizar" <mariozaizar@example.com>
+To: "John Doe" <john.doe@example.com>
 Date: Sun, 29 Nov 2026 15:30:00 -0800
 Subject: Code snippet in Plaintext (Non-Multipart Text)
 Message-ID: <non-multipart-plain-fixture-001@example.com>
 Content-Type: text/plain; charset=utf-8
 Content-Transfer-Encoding: quoted-printable
 
-Hey Mario,
+Hey John,
 
 Here is the HTML snippet we were debugging earlier. Since this email has
 Content-Type: text/plain, none of the HTML tags below should be highlighted

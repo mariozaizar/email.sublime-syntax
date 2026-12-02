@@ -1,0 +1,64 @@
+name: Bug report
+description: Report incorrect highlighting, parsing errors, folding/symbol issues, or plugin bugs
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue!
+        **Security vulnerabilities** should not be reported here — please use [GitHub Private Vulnerability Reporting](https://github.com/mariozaizar/email.sublime-syntax/security/advisories/new) instead.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+      placeholder: e.g. A folded header isn't highlighted as expected, or hovering over a PNG shows an error.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal email sample
+      description: Paste a minimal, sanitized `.eml` snippet that reproduces the issue (remove any private data).
+      render: email
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where does this occur?
+      options:
+        - Sublime Text 4
+        - bat
+        - Both Sublime Text 4 and bat
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Editor / tool version & OS
+      description: Include your OS, package version, and Sublime Text build or `bat` version.
+      placeholder: e.g. Sublime Text Build 4215, email.sublime-syntax v1.0.0, macOS 15
+    validations:
+      required: true
+
+  - type: input
+    id: theme
+    attributes:
+      label: Color scheme / theme
+      description: Optional — helpful for highlighting or popup contrast issues.
+      placeholder: e.g. Mariana, Monokai, Dracula
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, scope output (`Cmd+Option+P` on macOS / `Ctrl+Alt+Shift+P` on Windows & Linux), or extra notes.
+    validations:
+      required: false
