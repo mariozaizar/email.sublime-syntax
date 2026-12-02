@@ -1,88 +1,79 @@
-![social](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/.github/social.png)
-
-[![GitHub issues](https://img.shields.io/github/issues/mariozaizar/email.sublime-syntax.svg)](https://github.com/mariozaizar/email.sublime-syntax/issues)
-[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/LICENSE.md)
+![Email.sublime-syntax](.github/logo.svg)
 
 # Email.sublime-syntax
 
-Comprehensive email syntax highlighting and tooltips for **Sublime Text** and **bat**, created by [@mariozaizar](https://about.me/mariozaizar).
+**An RFC-faithful email syntax highlighting and inspection toolkit for Sublime Text 4.**
 
-Supports `.eml`, `.msg`, `.mbx`, and `.mboxz` files.
+Turn raw `.eml`, `.msg`, `.mbx`, and `.mboxz` files into readable, navigable documents — with delivery trace highlighting, nested MIME support, inline previews, in-place decoding, and attachment export.
 
 ---
 
-## Features
+## Screenshots
 
-- **Clear Email Header Highlighting**: Highlights standard headers (`From`, `To`, `Subject`, `Date`), security headers (`DKIM`, `SPF`, `ARC`), and delivery trace hops (`Received`) with relay servers, IPs, TLS info, and timestamps.
-- **International Text Support**: Highlights encoded text across international charsets in subjects, headers, and message bodies.
-- **Multipart Messages & Embedded Formats**: Cleanly separates nested email sections and highlights embedded HTML, XML, calendar invites (`.ics`), code patches (`.diff`/`.patch`), and attached emails (`.eml`).
-- **Code Folding (Sublime Text 4)**: Collapse long multi-line headers, individual email sections, comments, and large Base64 attachments directly from the gutter.
-- **Quick Navigation (`Goto Symbol`)**: Jump straight to `Header Section`, `Message-ID`, `Multipart` containers, `Part` bodies, or attachments with <kbd>Cmd</kbd>+<kbd>R</kbd>, or find any email across a folder by `Message-ID` with <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.
-- **Hover Previews (Sublime Text)**:
-  - **Base64 & Image Previews**: Hover over Base64 blocks to preview decoded text or view embedded images (`PNG`, `JPEG`, `GIF`, `WebP`, `BMP`, `SVG`) inline.
-  - **Time Zone Conversion**: Hover over timestamps to see both your local time and UTC.
-- **Built-in Commands (Sublime Text)**:
-  - **Decode Encoded Words** and **Decode Base64** right in place.
-  - **Export Attachment to File** to save image, document, calendar, patch, or email attachments directly to disk.
-- **Addresses & Links**: Highlights IPv4/IPv6 addresses, web links, and email addresses.
-- **Works with Sublime Text 4 & `bat`**: Fast syntax highlighting both in the editor and in the terminal.
+![Email.sublime-syntax preview](.github/social.png)
+
+---
+
+## Highlights
+
+- **Headers & Delivery Traces** — Highlights standard, authentication (`DKIM`, `SPF`, `ARC`), and multi-hop `Received:` headers with relay IPs, protocols, TLS details, and timestamps.
+- **Nested MIME & Embedded Formats** — Separates nested multipart sections and highlights embedded HTML, XML, `.ics` invites, `.diff`/`.patch` files, and attached `.eml` messages.
+- **Hover Previews** — Preview inline Base64 images, decoded text blocks, and Local + UTC timestamps on hover, even in multi-megabyte emails.
+- **In-Place Decode & Export** — Decode Base64, Encoded-Words, and Quoted-Printable right in place, or export binary and text attachments straight to disk.
+- **Folding & Quick Navigation** — Fold wrapped headers, MIME parts, and Base64 blobs, jump through message structure with `Goto Symbol`, or search folders by `Message-ID`.
+- **Theme-Native** — Uses standard Sublime Text scopes so emails look crisp across any dark or light color scheme.
+
+See **[FEATURES.md](FEATURES.md)** for the complete feature guide and shortcuts.
 
 ---
 
 ## Installation
 
-### Package Control (Recommended)
-
-1. Open the Command Palette:
-   - macOS: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
-   - Windows/Linux: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
-2. Choose **Package Control: Install Package**.
-3. Search for **Email** and press <kbd>Enter</kbd>.
-
-### Manual Installation (Sublime Text)
-
-Clone this repository directly into your Sublime Text `Packages` directory:
-
-**macOS**:
-```bash
-git clone https://github.com/mariozaizar/email.sublime-syntax.git "$HOME/Library/Application Support/Sublime Text/Packages/Email"
-```
-
-**Linux**:
-```bash
-git clone https://github.com/mariozaizar/email.sublime-syntax.git "$HOME/.config/sublime-text/Packages/Email"
-```
-
-**Windows**:
-```cmd
-git clone https://github.com/mariozaizar/email.sublime-syntax.git "%APPDATA%\Sublime Text\Packages\Email"
-```
-
-*(For local development from a cloned repository, you can symlink it with `./scripts/link_sublime.sh`.)*
-
-### Integration with `bat`
-
-[bat](https://github.com/sharkdp/bat) ships with `email.sublime-syntax` built in. To install the latest version directly as a custom override without waiting for the next `bat` release:
+### macOS
 
 ```bash
-mkdir -p "$(bat --config-dir)/syntaxes"
-curl -fsSL -o "$(bat --config-dir)/syntaxes/email.sublime-syntax" \
-  https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/email.sublime-syntax
-bat cache --build
+mkdir -p "$HOME/Library/Application Support/Sublime Text/Packages/Email" && curl -fsSL https://github.com/mariozaizar/email.sublime-syntax/archive/refs/heads/master.tar.gz | tar -xz --strip-components=1 -C "$HOME/Library/Application Support/Sublime Text/Packages/Email"
 ```
 
-*(For local development from a cloned repository, run `./scripts/link_bat.sh` to symlink your working copy and rebuild the cache.)*
+### Linux
 
-> **Note:** Quoted-Printable HTML bodies (`Content-Type: text/html` with `Content-Transfer-Encoding: quoted-printable`) are highlighted in Sublime Text 4 using `email_qp.sublime-syntax`, which relies on ST4 syntax inheritance (`extends:`). Because `bat`'s `syntect` engine does not yet support `extends:`, only `email.sublime-syntax` is loaded in `bat` and Quoted-Printable HTML parts fall back to plain text.
+```bash
+mkdir -p "$HOME/.config/sublime-text/Packages/Email" && curl -fsSL https://github.com/mariozaizar/email.sublime-syntax/archive/refs/heads/master.tar.gz | tar -xz --strip-components=1 -C "$HOME/.config/sublime-text/Packages/Email"
+```
+
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/mariozaizar/email.sublime-syntax.git "$env:APPDATA\Sublime Text\Packages\Email"
+```
+
+For Package Control, manual git setup, local development symlinks, or `bat` integration, see **[INSTALL.md](INSTALL.md)**.
+
+---
+
+## FAQ
+
+### Does this work with Sublime Text 3?
+
+No. `v1.0.0` requires **Sublime Text 4 (Build 4077+)**. If you need Sublime Text 3 support, pin to [`v0.2.0`](https://github.com/mariozaizar/email.sublime-syntax/releases/tag/v0.2.0).
+
+### Why aren't Quoted-Printable HTML bodies highlighted in `bat`?
+
+Quoted-Printable HTML uses Sublime Text 4 syntax inheritance, which `bat`'s highlighting engine does not yet support. Those parts fall back to plain text in `bat`, while everything else highlights normally.
+
+### Can I export non-Base64 attachments like `.ics`, `.patch`, or forwarded `.eml` files?
+
+Yes. **Email: Export Attachment to File** exports both binary Base64 attachments and text-based MIME parts (`.eml`, `.ics`, `.diff`, `.patch`, `.txt`, `.html`) with automatic filename and extension detection.
+
+### How do I inspect scopes or contribute local changes?
+
+Press `Cmd+Option+P` (macOS) or `Ctrl+Alt+Shift+P` (Windows/Linux) to inspect the scope under your cursor. See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and testing.
 
 ---
 
 ## Links
 
-* Roadmap to 1.0.0: [ROADMAP.md](ROADMAP.md)
-* Task Backlog: [TODO.md](TODO.md)
-* Email on Sublime Text and bat: [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax)
-* Email on Atom & Pulsar: [language-eml](https://github.com/mariozaizar/language-eml)
-* Email on TextMate: [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage)
-* Security Policy: [SECURITY.md](SECURITY.md)
-* Code of Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Documentation**: [FEATURES.md](FEATURES.md) · [INSTALL.md](INSTALL.md) · [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Community & Policies**: [ACCESSIBILITY.md](ACCESSIBILITY.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LICENSE.md](LICENSE.md)
+- **Sibling Packages**: [language-eml](https://github.com/mariozaizar/language-eml) *(Atom & Pulsar)* · [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage) *(TextMate)*
+- **Created by**: [@mariozaizar](https://about.me/mariozaizar)

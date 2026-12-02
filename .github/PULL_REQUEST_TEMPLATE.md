@@ -6,17 +6,20 @@ We must be able to understand the design of your change from this description. I
 
 ### Tasks
 
-<!-- Explain what other alternates were considered and why the proposed version was selected -->
+<!-- Check off completed items and add any PR-specific tasks below -->
 
-- [ ] This task needs to be done.
-- [x] This task has been completed.
+- [ ] Updated or added syntax test assertions in `tests/syntax_test_*.eml` (if modifying syntax rules)
+- [ ] Ran `python3 -m py_compile email_plugin.py` and `python3 -m unittest discover -s tests -v` (if modifying plugin or preferences)
+- [ ] Preserved Sublime Text 4 Python 3.8 compatibility in `email_plugin.py` (`.python-version`)
+- [ ] Verified scope names follow the [Sublime Text Scope Naming Guidelines](https://www.sublimetext.com/docs/scope_naming.html)
+- [ ] Checked visual rendering in Sublime Text 4 and/or `bat` (`./scripts/link_bat.sh`)
 
 ### Benefits
 
 <!-- What benefits will be realized by the code change? -->
 
-1. Include screenshots (Before/After)
-2. Attach example files if possible.
+1. Include screenshots (Before/After) if applicable.
+2. Attach minimal sanitized `.eml` examples if possible.
 
 ### Possible Drawbacks
 

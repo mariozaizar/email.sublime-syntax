@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (e.g. 0.3.0 or v0.3.0)'
+        description: 'Version to release (e.g. 1.0.0 or v1.0.0)'
         required: true
         type: string
   push:
@@ -15,6 +15,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -28,28 +32,26 @@ jobs:
 
       - name: Determine version and tag
         id: vars
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
           SKIP="false"
 
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            RAW_INPUT="${{ github.event.inputs.version }}"
-            CLEAN_VERSION="${RAW_INPUT#v}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            CLEAN_VERSION="${INPUT_VERSION#v}"
             TAG="v${CLEAN_VERSION}"
-          elif [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" == refs/tags/* ]]; then
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] && [[ "$GITHUB_REF" == refs/tags/* ]]; then
             TAG="${GITHUB_REF_NAME}"
             CLEAN_VERSION="${TAG#v}"
           else
             # Triggered by push to master: inspect CHANGELOG.md for newest release
             CLEAN_VERSION=$(python3 - << 'EOF'
-          import re, sys
+          import re
           try:
               with open("CHANGELOG.md", "r", encoding="utf-8") as f:
                   content = f.read()
               match = re.search(r"^## \[([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)\]", content, re.MULTILINE)
-              if match:
-                  print(match.group(1))
-              else:
-                  print("")
+              print(match.group(1) if match else "")
           except Exception:
               print("")
           EOF
@@ -73,7 +75,7 @@ jobs:
           if [ "$SKIP" != "true" ]; then
             # Validate Semantic Versioning (X.Y.Z or X.Y.Z-rc1)
             if ! [[ "$CLEAN_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-              echo "::error::Invalid version format: $CLEAN_VERSION. Expected SemVer format (e.g., 0.3.0)."
+              echo "::error::Invalid version format: $CLEAN_VERSION. Expected SemVer format (e.g., 1.0.0)."
               exit 1
             fi
           fi
@@ -85,12 +87,15 @@ jobs:
       - name: Extract release notes from CHANGELOG.md
         if: steps.vars.outputs.skip != 'true'
         id: notes
+        env:
+          VERSION: ${{ steps.vars.outputs.version }}
+          TAG: ${{ steps.vars.outputs.tag }}
         run: |
           python3 - << 'EOF'
-          import os, re, sys
+          import os, re
 
-          version = "${{ steps.vars.outputs.version }}"
-          tag = "${{ steps.vars.outputs.tag }}"
+          version = os.environ["VERSION"]
+          tag = os.environ["TAG"]
 
           notes = ""
           if os.path.exists("CHANGELOG.md"):
@@ -110,8 +115,9 @@ jobs:
 
       - name: Create Git tag (if not pushing a tag)
         if: steps.vars.outputs.skip != 'true' && !startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ steps.vars.outputs.tag }}
         run: |
-          TAG="${{ steps.vars.outputs.tag }}"
           if git rev-parse "$TAG" >/dev/null 2>&1; then
             echo "Tag $TAG already exists locally or remotely."
           else

@@ -1,6 +1,6 @@
 Message-ID: <CO1PR02MB254D56B6A11BA5FA73E2476BFDD0@CO1PR02MB254.namprd02.prod.example.com>
-From: Mario Zaizar <mariozaizar@example.com>
-To: Mario Zaizar <mariozaizar@example.com>
+From: Jane Doe <jane.doe@example.com>
+To: John Doe <john.doe@example.com>
 Subject: Testing MIME 1.0
 MIME-Version: 1.0
 Content-Type: multipart/mixed; boundary=frontier

@@ -1,4 +1,4 @@
-From: Mario Zaizar <mariozaizar@example.com>
+From: Jane Doe <jane.doe@example.com>
 To: Engineering Team <team@example.com>
 Date: Tue, 01 Dec 2026 12:00:00 -0800
 Subject: Release Checklist (Nested Multipart Fixture)
@@ -23,7 +23,7 @@ Hi team,
 Please review the release checklist and attached summary.
 
 -- 
-Mario
+Jane
 --alt+boundary/2026
 Content-Type: text/html; charset="utf-8"
 

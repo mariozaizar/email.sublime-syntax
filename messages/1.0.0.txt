@@ -1,0 +1,41 @@
+Email Package v1.0.0
+====================
+
+Welcome to Email v1.0.0 for Sublime Text 4!
+
+This milestone marks the first stable release of email.sublime-syntax,
+bringing together comprehensive email highlighting, fast hover previews,
+built-in decoding and attachment export, code folding, and structured
+Goto Symbol navigation.
+
+Highlights in v1.0.0:
+---------------------
+- Clear Header & Trace Highlighting: Standard headers (From, To, Subject,
+  Date, Message-ID), security headers (DKIM, SPF, ARC), and structured
+  Received: delivery hops with relay servers, IPs, protocols, and TLS info.
+- International Text Support: Highlights RFC 2047 encoded text in subjects,
+  headers, and bodies across UTF-8, European, Cyrillic, and East Asian
+  charsets.
+- Multipart & Embedded Formats: Cleanly separates nested MIME parts and
+  highlights embedded HTML (including Quoted-Printable HTML), XML, calendar
+  invites (.ics), diffs/patches (.diff/.patch), and attached emails (.eml).
+- Code Folding: Collapse multi-line headers, comments, individual MIME
+  parts, large Base64 blocks, and indented HTML/XML from the gutter.
+- Goto Symbol Navigation: Press Cmd+R (Ctrl+R) to jump to Header Section,
+  Message-ID, Multipart containers, Parts, and named Attachments, or press
+  Cmd+Shift+R (Ctrl+Shift+R) to find emails across a folder by Message-ID.
+- Fast Hover Previews: Hover over Base64 blocks for inline image previews
+  (PNG, JPEG, GIF, WebP, BMP, ICO, SVG) or decoded text previews, and hover
+  over timestamps for instant Local and UTC time conversion.
+- Built-in Commands: Run "Email: Decode Base64", "Email: Decode Encoded-Words",
+  "Email: Decode Quoted-Printable", and "Email: Export Attachment to File"
+  from the Command Palette or right-click menu.
+
+Full Feature Guide:
+-------------------
+See FEATURES.md in the repository for a complete walkthrough and shortcuts:
+https://github.com/mariozaizar/email.sublime-syntax/blob/master/FEATURES.md
+
+Compatibility:
+--------------
+Requires Sublime Text 4 (Build 4077+).

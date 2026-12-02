@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
+First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 4077+) and **`bat`**, establishing a stable standard scope contract and consolidating the complete email highlighting, inspection, navigation, folding, and decoding toolkit built across the `0.x` series.
+
+### Added
+- **In-Place Quoted-Printable Decoder**: Added `Email: Decode Quoted-Printable` to unwrap soft line breaks and decode `=XX` text/HTML bodies in place across selections or enclosing MIME parts, with declared-charset support, binary safeguards, a 76-character capped test fixture, and unit tests ([#31](https://github.com/mariozaizar/email.sublime-syntax/pull/31)).
+- **Sublime Text 4 Python 3.8 Plugin Host**: Pinned the package to Sublime Text 4's Python 3.8 plugin host with an automated Python 3.8 AST compatibility test ([#31](https://github.com/mariozaizar/email.sublime-syntax/pull/31)).
+- **User & Community Documentation**: Consolidated roadmap/backlog notes into a user-focused feature guide, split detailed setup instructions into an installation guide, added an accessibility guide following GitHub standards, and added a `v1.0.0` Package Control upgrade message ([#31](https://github.com/mariozaizar/email.sublime-syntax/pull/31)).
+
+### Changed
+- **Refreshed README & Logo**: Redesigned the README in pure Markdown with a modern neon envelope icon, high-level highlights, single-command installation, and a concise FAQ ([#31](https://github.com/mariozaizar/email.sublime-syntax/pull/31)).
+- **Consistent Menu Ordering**: Alphabetically ordered all email actions across the Command Palette and context menu and simplified the Encoded-Words caption ([#31](https://github.com/mariozaizar/email.sublime-syntax/pull/31)).
+- **Governance & Release Docs**: Updated the MIT license (`2020-2026`), upgraded the Code of Conduct to Contributor Covenant v2.1, modernized the security policy around GitHub Private Vulnerability Reporting and a 90-day disclosure process, and streamlined the release guide to the automated merge workflow ([#31](https://github.com/mariozaizar/email.sublime-syntax/pull/31)).
+- **GitHub Workflows & Templates**: Hardened CI and release workflows with least-privilege permissions, concurrency guards, and safe environment-variable passing; expanded CodeQL to scan both `python` and `actions`; upgraded issue templates to YAML Issue Forms with security reporting links; batched Dependabot updates; and sanitized all `.eml` fixtures to remove PII ([#31](https://github.com/mariozaizar/email.sublime-syntax/pull/31)).
+
+### Removed
+- **Pre-1.0 Planning Docs & Legacy Scanner**: Retired the pre-1.0 roadmap/backlog files and removed the deprecated OSSAR workflow in favor of native CodeQL scanning ([#31](https://github.com/mariozaizar/email.sublime-syntax/pull/31)).
+
 ## [0.11.1] - 2026-12-01
 
 ### Changed
@@ -427,7 +445,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.1...v1.0.0
 [0.11.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.9.0...v0.10.0

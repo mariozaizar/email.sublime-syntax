@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/mariozaizar/email.sublime-syntax/security/advisories/new
+    about: Please report security issues privately through GitHub Security Advisories instead of public issues.
+  - name: Feature Guide & Documentation
+    url: https://github.com/mariozaizar/email.sublime-syntax/blob/master/FEATURES.md
+    about: Browse supported highlighting, shortcuts, hover previews, and Sublime Text vs. bat behavior.

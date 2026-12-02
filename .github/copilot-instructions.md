@@ -19,12 +19,13 @@ For complete operational details, test commands, and architectural constraints, 
 
 3. **Code Style & Formatting**:
    - `.sublime-syntax` and YAML files: 2-space indentation, no tabs.
-   - Python files (`email_plugin.py`): 4-space indentation, PEP 8.
+   - Python files (`email_plugin.py`): 4-space indentation, PEP 8, compatible with Sublime Text 4's Python 3.8 plugin host (`.python-version`).
    - Always use Unix `LF` line endings.
 
 4. **Testing & Verification**:
-   - Verify Python changes with `python3 -m py_compile email_plugin.py`.
-   - Update cursor scope assertions in `tests/syntax_test_email.eml` when changing syntax rules.
+   - Verify Python changes with `python3 -m py_compile email_plugin.py` and `python3 -m unittest discover -s tests -v`.
+   - Update or add cursor scope assertions in `tests/syntax_test_*.eml` when changing syntax rules.
+   - Test `bat` compatibility with `./scripts/link_bat.sh` when modifying `email.sublime-syntax`.
 
 5. **PR & Versioning Guidelines**:
    - Never push commits directly to the default branch (`master`/`main`) or attempt to merge PRs into the default branch; all work must be submitted through a branch PR, and merging is strictly reserved for human maintainers.
