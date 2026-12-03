@@ -24,6 +24,9 @@ jobs:
   release:
     name: Create Release
     runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.vars.outputs.skip }}
+      tag: ${{ steps.vars.outputs.tag }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -140,4 +143,74 @@ jobs:
             gh release create "$TAG" \
               --title "$TAG" \
               --notes-file RELEASE_NOTES.md
+          fi
+
+  sync-bat-source:
+    name: Sync bat-source branch
+    needs: release
+    if: needs.release.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Prepare bat-compatible files
+        run: |
+          rm -rf /tmp/bat-source
+          mkdir -p /tmp/bat-source
+          cp LICENSE.md /tmp/bat-source/LICENSE.md
+          sed 's/embed: scope:text\.html\.basic\.quoted-printable/embed: scope:text.html.basic/' \
+            email.sublime-syntax > /tmp/bat-source/email.sublime-syntax
+
+          cat > /tmp/bat-source/README.md <<'EOF'
+          # email.sublime-syntax (bat-source)
+
+          Automated `syntect`-compatible mirror of [`mariozaizar/email.sublime-syntax`](https://github.com/mariozaizar/email.sublime-syntax) for [`sharkdp/bat`](https://github.com/sharkdp/bat), synced on release.
+
+          - Omits `email_qp.sublime-syntax` (which uses Sublime Text 4 `extends:` / `meta_prepend:`, not yet supported by `syntect`).
+          - Routes quoted-printable HTML bodies to `scope:text.html.basic`.
+          - For the full Sublime Text 4 package, see the `master` branch.
+          EOF
+
+      - name: Validate syntax with bat
+        run: |
+          sudo apt-get update && sudo apt-get install -y bat
+          BAT_BIN=$(command -v bat || command -v batcat)
+          mkdir -p /tmp/bat-verify/syntaxes /tmp/bat-verify-out
+          cp /tmp/bat-source/email.sublime-syntax /tmp/bat-verify/syntaxes/
+          "$BAT_BIN" cache --build --source=/tmp/bat-verify --target=/tmp/bat-verify-out
+          for fixture in tests/fixtures/*.eml; do
+            BAT_CACHE_PATH=/tmp/bat-verify-out "$BAT_BIN" --paging=never --color=always "$fixture" > /dev/null
+          done
+
+      - name: Update bat-source branch
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin bat-source >/dev/null 2>&1; then
+            git fetch origin bat-source
+            git checkout -B bat-source origin/bat-source
+            git rm -rf --ignore-unmatch .
+          else
+            git checkout --orphan bat-source
+            git rm -rf --ignore-unmatch .
+          fi
+
+          cp /tmp/bat-source/LICENSE.md .
+          cp /tmp/bat-source/README.md .
+          cp /tmp/bat-source/email.sublime-syntax .
+
+          git add LICENSE.md README.md email.sublime-syntax
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(bat-source): sync from ${TAG}"
+            git push origin bat-source
+          else
+            echo "bat-source is already up to date."
           fi
