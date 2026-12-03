@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-02
+
+### Added
+- **Automated `bat-source` Release Branch**: Added a `sync-bat-source` job to `.github/workflows/release.yml` that publishes a `syntect`-compatible `bat-source` branch (`email.sublime-syntax`, `LICENSE.md`, and `README.md`, omitting the Sublime Text 4-only `email_qp.sublime-syntax` and routing quoted-printable HTML bodies to `scope:text.html.basic`) and validates it with `bat cache --build` on every release.
+
 ## [1.0.2] - 2026-12-02
 
 ### Changed
@@ -459,7 +464,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v0.11.1...v1.0.0
