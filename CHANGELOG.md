@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.3] - 2026-12-02
 
 ### Added
-- **Automated `bat-source` Release Branch**: Added a `sync-bat-source` job to `.github/workflows/release.yml` that publishes a `syntect`-compatible `bat-source` branch (`email.sublime-syntax`, `LICENSE.md`, and `README.md`, omitting the Sublime Text 4-only `email_qp.sublime-syntax` and routing quoted-printable HTML bodies to `scope:text.html.basic`) and validates it with `bat cache --build` on every release.
+- **Automated `bat-source` Release Branch**: Added a `sync-bat-source` job to `.github/workflows/release.yml` that publishes a `syntect`-compatible `bat-source` branch (`email.sublime-syntax`, `LICENSE.md`, and `README.md`, omitting the Sublime Text 4-only `email_qp.sublime-syntax` and routing quoted-printable HTML bodies to `scope:text.html.basic`) and validates it with `bat cache --build` on every release ([#34](https://github.com/mariozaizar/email.sublime-syntax/pull/34)).
 
 ## [1.0.2] - 2026-12-02
 
