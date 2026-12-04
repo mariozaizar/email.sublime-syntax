@@ -17,6 +17,7 @@
 *.eml text eol=lf
 *.msg text eol=lf
 *.mbx text eol=lf
+*.mbox text eol=lf
 *.mboxz text eol=lf
 
 # Binary image assets
@@ -32,6 +33,7 @@
 /.gitattributes export-ignore
 /.github export-ignore
 /.gitignore export-ignore
+/.gitmodules export-ignore
 /ACCESSIBILITY.md export-ignore
 /AGENTS.md export-ignore
 /CHANGELOG.md export-ignore

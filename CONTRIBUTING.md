@@ -2,9 +2,12 @@
 
 Thank you for considering contributing to `email.sublime-syntax`!
 
----
-
 ## Development Setup
+
+1. Initialize the centralized test fixtures submodule ([`mariozaizar/emails`](https://github.com/mariozaizar/emails), pinned to `v1.0.0`):
+   ```bash
+   git submodule update --init
+   ```
 
 To test changes live in Sublime Text:
 
@@ -20,8 +23,6 @@ To test changes in `bat`:
    ./scripts/link_bat.sh
    ```
 
----
-
 ## Testing & Verifying Changes
 
 ### 1. Automated Syntax Tests
@@ -31,23 +32,21 @@ Sublime Text provides an official syntax test runner:
 - Sublime Text validates every scope assertion and displays the result panel (`Success: X assertions passed`).
 
 ### 2. Visual Verification
-Open the sample email in [tests/fixtures/email.eml](tests/fixtures/email.eml) in Sublime Text or with `bat`:
+Open any sample email from the [`mariozaizar/emails`](https://github.com/mariozaizar/emails) (`v1.0.0`) fixture corpus under `tests/fixtures/emails/` in Sublime Text or with `bat` (run `git submodule update --init` first):
 ```bash
-bat tests/fixtures/email.eml
+bat tests/fixtures/emails/basic/basic_mime.eml
 ```
 
-### 2. Inspecting Scopes in Sublime Text
+### 3. Inspecting Scopes in Sublime Text
 Place the cursor over any token in an email file and press:
 - **macOS**: <kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>P</kbd>
 - **Windows / Linux**: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
 
 The status bar (or popup) will display the exact scope hierarchy at that character position.
 
-### 3. Testing Plugin Tooltips
-- **Base64 Tooltip**: Hover your cursor over the Base64 image or text block in `tests/fixtures/email.eml` to verify the decode popup appears.
+### 4. Testing Plugin Tooltips
+- **Base64 Tooltip**: Hover your cursor over the Base64 image or text block in `tests/fixtures/emails/basic/basic_mime.eml` (or `tests/fixtures/emails/attachments/image_formats.eml`) to verify the decode popup appears.
 - **Timestamp Tooltip**: Hover your cursor over the `Date:` header timestamp to verify the local and UTC time conversion popup.
-
----
 
 ## Guidelines & Best Practices
 
@@ -55,19 +54,13 @@ The status bar (or popup) will display the exact scope hierarchy at that charact
 - **Syntax Compatibility**: Syntax rules must remain compatible across supported Sublime Text builds and `bat` (`syntect`).
 - **Regular Expressions**: Avoid unbounded quantifier nesting (`(a+)+`) or ambiguous overlapping groups to prevent catastrophic backtracking (ReDoS).
 
----
-
 ## Code of Conduct
 
 This project adheres to the Contributor Covenant Code of Conduct. By participating, you are expected to uphold this code. Please review [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for details.
 
----
-
 ## Security Vulnerabilities
 
 If you discover a potential security vulnerability, please do not open a public issue. Refer to our [Security Policy](SECURITY.md) for instructions on confidential disclosure.
-
----
 
 ## Submitting Pull Requests
 
@@ -84,13 +77,9 @@ To keep contribution simple and welcoming for external contributors:
 - **Clean Merge**: Maintainers review and merge PRs directly into `master` as-is, ensuring contributors retain full commit authorship and GitHub contribution credit.
 - **Release Tracking**: Maintainers curate `CHANGELOG.md`, credits, and release versions on `master` following merge.
 
----
-
 ## Release Process
 
 For versioning conventions, changelog management, Package Control upgrades, and instructions on creating a release, see [RELEASE.md](RELEASE.md).
-
----
 
 ## References
 

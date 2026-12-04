@@ -2,8 +2,6 @@
 
 `email.sublime-syntax` requires **Sublime Text 4 (Build 4143+)** and also integrates with [bat](https://github.com/sharkdp/bat).
 
----
-
 ## Package Control (Recommended)
 
 1. Open the Command Palette:
@@ -11,8 +9,6 @@
    - **Windows / Linux**: `Ctrl+Shift+P`
 2. Choose **Package Control: Install Package**.
 3. Search for **EML (E-Mail)** and press `Enter`.
-
----
 
 ## Manual Installation (Git Clone)
 
@@ -37,8 +33,6 @@ git clone https://github.com/mariozaizar/email.sublime-syntax.git "%APPDATA%\Sub
 ```
 
 *(For local development from a cloned repository, you can symlink it into Sublime Text with `./scripts/link_sublime.sh`.)*
-
----
 
 ## Integration with `bat`
 

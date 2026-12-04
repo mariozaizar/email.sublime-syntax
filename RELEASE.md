@@ -2,14 +2,10 @@
 
 This package follows [Semantic Versioning (SemVer)](https://semver.org/). Releases are tagged and published automatically to GitHub Releases and distributed to Sublime Text users via [Package Control](https://packagecontrol.io).
 
----
-
 ## External Pull Requests
 
 1. **Merge Cleanly**: Review and merge external PRs directly into `master` without asking contributors to edit `CHANGELOG.md` or version files.
 2. **Curate the Release**: Follow up with a release preparation PR that updates `CHANGELOG.md` (with contributor credit) and adds an upgrade message if needed.
-
----
 
 ## Pre-Release Checklist
 
@@ -17,8 +13,6 @@ This package follows [Semantic Versioning (SemVer)](https://semver.org/). Releas
 2. **Add an Upgrade Message *(Optional)***: For major releases or breaking changes, add a plain-text summary in `messages/<version>.txt` and map it in `messages.json`.
 3. **Verify Checks**: Confirm all CI workflows pass and test locally in Sublime Text (`./scripts/link_sublime.sh`).
 4. **Merge to `master`**: Merging the PR triggers the release automatically.
-
----
 
 ## Automated Release
 
@@ -29,8 +23,6 @@ When a PR introducing a new version heading in `CHANGELOG.md` is merged into `ma
 - Creates and pushes the annotated `vX.Y.Z` tag and publishes the **GitHub Release**.
 
 If no new version is declared (or the tag already exists), the workflow skips cleanly.
-
----
 
 ## Package Control Distribution
 

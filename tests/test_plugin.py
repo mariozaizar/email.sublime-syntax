@@ -1,8 +1,7 @@
 import ast
-import glob
+import json
 import os
 import plistlib
-import re
 import unittest
 from email_plugin import (
     decode_base64,
@@ -26,6 +25,9 @@ from email_plugin import (
     EmailExportBase64Command,
     EmailViewListener,
 )
+
+
+FIXTURES_ROOT = os.path.join(os.path.dirname(__file__), "fixtures")
 
 
 class TestEmailPlugin(unittest.TestCase):
@@ -205,7 +207,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_find_base64_multiline_attachment_fixture(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "base64_attachment.eml"
+            FIXTURES_ROOT, "emails", "attachments", "base64_attachment.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -281,7 +283,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_image_formats_fixture_mimes(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "image_formats.eml"
+            FIXTURES_ROOT, "emails", "attachments", "image_formats.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -309,7 +311,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_find_attachment_text_attachments_fixture(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "text_attachments.eml"
+            FIXTURES_ROOT, "emails", "attachments", "text_attachments.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -398,7 +400,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_nested_multipart_boundaries_and_extraction(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "nested_multipart.eml"
+            FIXTURES_ROOT, "emails", "multipart", "nested_multipart.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -532,24 +534,83 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertEqual(mid_plist["settings"]["showInIndexedSymbolList"], 1)
         self.assertTrue(mid_plist["settings"]["symbolTransformation"].strip())
 
-    def test_all_fixtures_have_unique_message_id(self):
-        fixtures_dir = os.path.join(os.path.dirname(__file__), "fixtures")
-        fixture_files = sorted(glob.glob(os.path.join(fixtures_dir, "*.eml")))
-        self.assertGreater(len(fixture_files), 0)
+    def test_centralized_fixtures_manifest_and_formats(self):
+        manifest_path = os.path.join(FIXTURES_ROOT, "manifest.json")
+        self.assertTrue(
+            os.path.isfile(manifest_path),
+            "Missing tests/fixtures/manifest.json (run `git submodule update --init`)",
+        )
+        with open(manifest_path, "r", encoding="utf-8") as f:
+            manifest = json.load(f)
 
-        seen_ids = set()
-        for path in fixture_files:
+        fixtures = manifest.get("fixtures", [])
+        self.assertGreaterEqual(len(fixtures), 30)
+
+        for entry in fixtures:
+            path = os.path.join(FIXTURES_ROOT, entry["path"])
+            self.assertTrue(os.path.isfile(path), f"Missing fixture: {entry['path']}")
             with open(path, "r", encoding="utf-8") as f:
-                content = f.read()
-            match = re.search(
-                r"^Message-ID:[ \t]*<([^>\s]+@[^>\s]+)>",
-                content,
-                re.MULTILINE | re.IGNORECASE,
-            )
-            self.assertIsNotNone(match, f"Missing RFC 5322 Message-ID in {os.path.basename(path)}")
-            msg_id = match.group(1).lower()
-            self.assertNotIn(msg_id, seen_ids, f"Duplicate Message-ID {msg_id} in {os.path.basename(path)}")
-            seen_ids.add(msg_id)
+                self.assertTrue(f.read().strip(), f"Empty fixture: {entry['path']}")
+
+        # Exercise the new emails/formats/ fixtures (.msg, .mbx, .mbox, .mboxz)
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(keepends=True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def match_selector(self, pt, scope):
+                return False
+
+        msg_path = os.path.join(FIXTURES_ROOT, "emails", "formats", "rfc5322_message.msg")
+        with open(msg_path, "r", encoding="utf-8") as f:
+            msg_text = f.read()
+        self.assertEqual(get_message_boundaries(MockView(msg_text)), ["----=_Part_MSG_20261202"])
+
+        mbx_path = os.path.join(FIXTURES_ROOT, "emails", "formats", "mailbox_archive.mbx")
+        with open(mbx_path, "r", encoding="utf-8") as f:
+            mbx_text = f.read()
+        self.assertEqual(get_message_boundaries(MockView(mbx_text)), ["mbx-reply-boundary-002"])
+
+        mbox_path = os.path.join(FIXTURES_ROOT, "emails", "formats", "unix_mailbox.mbox")
+        with open(mbox_path, "r", encoding="utf-8") as f:
+            mbox_text = f.read()
+        mbox_view = MockView(mbox_text)
+        pt_csv = mbox_text.index("Content-Disposition: attachment")
+        raw_csv, fn_csv = find_attachment_and_filename(mbox_view, MockRegion(pt_csv, pt_csv))
+        self.assertEqual(fn_csv, "latency_summary.csv")
+        self.assertTrue(raw_csv.startswith(b"timestamp,region,p99_ms\n"))
+
+        mboxz_path = os.path.join(FIXTURES_ROOT, "emails", "formats", "mozilla_mailbox.mboxz")
+        with open(mboxz_path, "r", encoding="utf-8") as f:
+            mboxz_text = f.read()
+        self.assertIn(
+            "Subject: Weekly Digest — December 2026",
+            decode_encoded_words(mboxz_text),
+        )
 
     def test_python_version_and_38_syntax(self):
         repo_root = os.path.join(os.path.dirname(__file__), "..")
@@ -594,7 +655,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_quoted_printable_decode_fixture_76_char_cap_and_region(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "quoted_printable_decode.eml"
+            FIXTURES_ROOT, "emails", "encodings", "quoted_printable_decode.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()

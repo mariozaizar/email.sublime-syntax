@@ -34,4 +34,4 @@ ln -sfnv "$REPO_ROOT/email.sublime-syntax" "$INSTALL_PATH/email.sublime-syntax"
 "$BAT_BIN" cache --build
 "$BAT_BIN" --list-languages | grep "Email"
 
-echo "Done! Test it with: $BAT_BIN tests/fixtures/email.eml"
+echo "Done! Test it with: $BAT_BIN tests/fixtures/emails/basic/basic_mime.eml"
