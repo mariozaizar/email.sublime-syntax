@@ -14,7 +14,7 @@ This document provides operational context, technical constraints, testing proto
   - Previews decoded text (first 50 lines) or displays inline images for Base64 blocks.
   - Parses and converts email date headers (`Date:`) to both local time and UTC.
 - **`tests/syntax_test_email.eml`**: The official Sublime Text test suite with cursor scope assertions.
-- **`tests/fixtures/`**: Centralized raw email fixture corpus ([`mariozaizar/emails`](https://github.com/mariozaizar/emails), pinned to `v1.0.0`) mounted as a Git submodule (with categorized messages under `tests/fixtures/emails/`) for plugin tests, `bat` validation, visual verification, and tooltip testing. Initialize locally with `git submodule update --init`.
+- **`tests/fixtures/emails/`**: Centralized raw email fixture corpus synced from the `emails/` directory of [`mariozaizar/emails`](https://github.com/mariozaizar/emails) release archives (updated via `.github/workflows/sync-fixtures.yml` or `./scripts/sync_fixtures.sh`) for plugin tests, `bat` validation, visual verification, and tooltip testing.
 
 ## 2. Technical Guidelines & Constraints for Agents
 
@@ -58,7 +58,7 @@ The automated test suite runs in Sublime Text or via GitHub Actions using `Subli
   ```
 
 ### 3. Bat Integration (macOS / Linux)
-To test syntax compilation in `syntect` and preview with `bat` (ensure fixtures are initialized with `git submodule update --init`):
+To test syntax compilation in `syntect` and preview with `bat`:
 ```bash
 ./scripts/link_bat.sh
 bat tests/fixtures/emails/basic/basic_mime.eml

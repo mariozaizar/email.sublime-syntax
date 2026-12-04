@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-04
+
+### Changed
+- **Automated Release-Based Email Fixtures Sync**: Replaced the `tests/fixtures` Git submodule with vendored email-only fixtures in `tests/fixtures/emails/` extracted from the `emails/` directory of [`mariozaizar/emails`](https://github.com/mariozaizar/emails) releases, added `scripts/sync_fixtures.sh` with SHA-256 checksum verification, added `.github/workflows/sync-fixtures.yml` to check weekly (or on demand) for new `mariozaizar/emails` releases and open Dependabot-style update PRs whenever fixture files change, preserved raw fixture line endings via `tests/fixtures/emails/** -text` in `.gitattributes`, and updated CI workflows, unit tests, and developer docs ([#36](https://github.com/mariozaizar/email.sublime-syntax/pull/36)).
+
 ## [1.0.4] - 2026-12-04
 
 ### Changed
@@ -470,7 +475,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.1...v1.0.2
