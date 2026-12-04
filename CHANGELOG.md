@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-04
+
+### Changed
+- **Centralized Email Test Fixtures (`mariozaizar/emails@v1.0.0`)**: Replaced locally committed raw email fixtures in `tests/fixtures/` with the versioned [`mariozaizar/emails`](https://github.com/mariozaizar/emails) Git submodule mounted at `tests/fixtures` (pinned to `v1.0.0`, with categorized messages under `tests/fixtures/emails/`), updated plugin unit tests (adding `manifest.json` and multi-format fixture coverage), enabled `submodules: true` and full-corpus `bat` validation in CI/release workflows, excluded `.gitmodules` in `.gitattributes`, and updated developer documentation and scripts ([#35](https://github.com/mariozaizar/email.sublime-syntax/pull/35)).
+- **Documentation Cleanup**: Added a Pulsar FAQ (`language-eml`) to `README.md`, simplified screenshot headings and references to emails across docs, and removed redundant `---` horizontal rules across Markdown files ([#35](https://github.com/mariozaizar/email.sublime-syntax/pull/35)).
+
 ## [1.0.3] - 2026-12-02
 
 ### Added
@@ -464,7 +470,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
   - CI workflows for CodeQL and OSSAR security analysis.
   - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.0...v1.0.1

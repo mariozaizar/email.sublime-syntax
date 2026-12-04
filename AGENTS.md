@@ -2,11 +2,9 @@
 
 This document provides operational context, technical constraints, testing protocols, and contribution rules for AI coding agents (such as GitHub Copilot, Claude Code, Cursor, Windsurf, Aider, Codex, and Antigravity) working in this repository.
 
----
-
 ## 1. Project Overview
 
-`email.sublime-syntax` is a Sublime Text package and syntax highlighting grammar for email message formats (`.eml`, `.msg`, `.mbx`, `.mboxz`). It is also compatible with `bat` via `syntect`.
+`email.sublime-syntax` is a Sublime Text package and syntax highlighting grammar for emails. It is also compatible with `bat` via `syntect`.
 
 ### Key Components
 
@@ -16,9 +14,7 @@ This document provides operational context, technical constraints, testing proto
   - Previews decoded text (first 50 lines) or displays inline images for Base64 blocks.
   - Parses and converts email date headers (`Date:`) to both local time and UTC.
 - **`tests/syntax_test_email.eml`**: The official Sublime Text test suite with cursor scope assertions.
-- **`tests/fixtures/email.eml`**: A multipart test fixture used for visual verification and tooltip testing.
-
----
+- **`tests/fixtures/`**: Centralized raw email fixture corpus ([`mariozaizar/emails`](https://github.com/mariozaizar/emails), pinned to `v1.0.0`) mounted as a Git submodule (with categorized messages under `tests/fixtures/emails/`) for plugin tests, `bat` validation, visual verification, and tooltip testing. Initialize locally with `git submodule update --init`.
 
 ## 2. Technical Guidelines & Constraints for Agents
 
@@ -37,9 +33,8 @@ This document provides operational context, technical constraints, testing proto
 ### Whitespace & Formatting
 - **YAML / `.sublime-syntax`**: Strictly 2-space indentation, no tabs.
 - **Python (`email_plugin.py`)**: Strictly 4-space indentation, PEP 8 compliant.
+- **Markdown**: Do not add horizontal rules (`---`) between sections, since GitHub renders headings with a bottom line automatically.
 - **Line Endings**: Unix `LF` only (enforced by `.editorconfig` and `.gitattributes`).
-
----
 
 ## 3. Verification & Testing Commands
 
@@ -63,13 +58,11 @@ The automated test suite runs in Sublime Text or via GitHub Actions using `Subli
   ```
 
 ### 3. Bat Integration (macOS / Linux)
-To test syntax compilation in `syntect` and preview with `bat`:
+To test syntax compilation in `syntect` and preview with `bat` (ensure fixtures are initialized with `git submodule update --init`):
 ```bash
 ./scripts/link_bat.sh
-bat tests/fixtures/email.eml
+bat tests/fixtures/emails/basic/basic_mime.eml
 ```
-
----
 
 ## 4. Pull Request & Contribution Rules
 

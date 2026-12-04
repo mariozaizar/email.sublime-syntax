@@ -1,24 +1,16 @@
 # Email.sublime-syntax
 
-**An RFC-faithful email syntax highlighting and inspection toolkit for Sublime Text 4 and `bat`.**
+An RFC-faithful email syntax highlighting and inspection toolkit for Sublime Text 4 and `bat`.
 
 ![Email.sublime-syntax preview](.github/social.png)
 
-Turn raw `.eml`, `.msg`, `.mbx`, and `.mboxz` files into readable, navigable documents — with delivery trace highlighting, nested MIME support, inline previews, in-place decoding, and attachment export.
+## Sublime Text 4
 
----
+![Email.sublime-syntax demo in Sublime Text 4](.github/ST4-demo.png)
 
-## Screenshots
+## `bat`
 
-### Sublime Text 4 *(Build 4215)*
-
-![Email.sublime-syntax demo in Sublime Text 4 (Build 4215)](.github/ST4-demo.png)
-
-### `bat` *(0.27.0)*
-
-![Email.sublime-syntax demo in bat 0.27.0](.github/BAT-demo.png)
-
----
+![Email.sublime-syntax demo](.github/BAT-demo.png)
 
 ## Highlights
 
@@ -31,8 +23,6 @@ Turn raw `.eml`, `.msg`, `.mbx`, and `.mboxz` files into readable, navigable doc
 
 See **[FEATURES.md](FEATURES.md)** for the complete feature guide and shortcuts.
 
----
-
 ## Installation
 
 1. Open the Command Palette:
@@ -43,24 +33,21 @@ See **[FEATURES.md](FEATURES.md)** for the complete feature guide and shortcuts.
 
 For manual git setup, local development symlinks, or `bat` integration, see **[INSTALL.md](INSTALL.md)**.
 
----
-
 ## FAQ
 
 ### Does this work with Sublime Text 3?
 
 No. `v1.0.0+` requires **Sublime Text 4 (Build 4143+)**. For **Sublime Text 3** (and **TextMate 2**), use the dedicated **[eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage)** package — Package Control installs it automatically for Sublime Text 3 when you install **EML (E-Mail)**.
 
-### Why aren't Quoted-Printable HTML bodies highlighted in `bat`?
+### Does this work with Pulsar?
 
-Quoted-Printable HTML uses Sublime Text 4 syntax inheritance, which `bat`'s highlighting engine does not yet support. Those parts fall back to plain text in `bat`, while everything else highlights normally.
+No. For **Pulsar**, use the dedicated **[language-eml](https://github.com/mariozaizar/language-eml)** package — you can install it directly from Pulsar's package manager or via `ppm install language-eml`.
 
----
+## References
 
-## Links
-
-- **PackageControl: [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail))**
+- **PackageControl:** [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail))
 - **Documentation**: [FEATURES.md](FEATURES.md) · [INSTALL.md](INSTALL.md) · [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Community & Policies**: [ACCESSIBILITY.md](ACCESSIBILITY.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LICENSE.md](LICENSE.md)
 - **Sibling Packages**: [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage) *(Sublime Text 3 & TextMate 2)* · [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar)*
+- **Test Fixtures**: [emails](https://github.com/mariozaizar/emails) *(`v1.0.0`, initialized via `git submodule update --init`)*
 - **Created by**: [@mariozaizar](https://about.me/mariozaizar)

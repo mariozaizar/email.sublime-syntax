@@ -2,8 +2,6 @@
 
 The maintainers of `email.sublime-syntax` take the security of this project seriously. This document outlines our supported versions, vulnerability scope, and coordinated disclosure process.
 
----
-
 ## Supported Versions
 
 Security fixes and regular updates are provided for the latest release line.
@@ -12,8 +10,6 @@ Security fixes and regular updates are provided for the latest release line.
 | ------- | ------------------ | ---------------------------------------------------------------------------- |
 | `1.x`   | :white_check_mark: | Current active release line (Sublime Text 4 Build 4143+ and `bat` syntax)    |
 | `0.x`   | :x:                | Legacy pre-1.0 releases (no new updates)                                     |
-
----
 
 ## Reporting a Vulnerability
 
@@ -24,8 +20,6 @@ Please submit vulnerability reports confidentially through GitHub's [Private Vul
 1. Navigate to the **Security** tab of the repository on GitHub.
 2. Select **Advisories** from the left-hand menu.
 3. Click **Report a vulnerability** to open a private disclosure draft.
-
----
 
 ## Scope
 
@@ -38,8 +32,6 @@ Please submit vulnerability reports confidentially through GitHub's [Private Vul
 ### Out of Scope
 - Vulnerabilities in Sublime Text itself, `bat` / `syntect`, or third-party packages (please report those directly to their respective maintainers)
 
----
-
 ## What to Include in Your Report
 
 To help us reproduce and resolve the issue quickly, please include:
@@ -50,16 +42,12 @@ To help us reproduce and resolve the issue quickly, please include:
 - **Impact**: A brief description of what an attacker could achieve.
 - **Suggested Fix**: Any proposed patch or mitigation, if known.
 
----
-
 ## Response Process & Coordinated Disclosure
 
 1. **Initial Acknowledgment**: We will acknowledge receipt of your report within **48 hours**.
 2. **Investigation & Triage**: We will validate the report, assess severity, and share an initial response within **5 business days**.
 3. **Remediation**: Confirmed vulnerabilities are fixed in a private security advisory branch.
 4. **Coordinated Disclosure**: We follow a standard **90-day** coordinated disclosure window. Once a fix is released, we will publish a GitHub Security Advisory (requesting a CVE when appropriate) crediting the reporter unless anonymity is requested.
-
----
 
 ## Safe Harbor
 
