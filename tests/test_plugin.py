@@ -1,5 +1,4 @@
 import ast
-import json
 import os
 import plistlib
 import unittest
@@ -27,7 +26,7 @@ from email_plugin import (
 )
 
 
-FIXTURES_ROOT = os.path.join(os.path.dirname(__file__), "fixtures")
+FIXTURES_ROOT = os.path.join(os.path.dirname(__file__), "fixtures", "emails")
 
 
 class TestEmailPlugin(unittest.TestCase):
@@ -207,7 +206,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_find_base64_multiline_attachment_fixture(self):
         fixture_path = os.path.join(
-            FIXTURES_ROOT, "emails", "attachments", "base64_attachment.eml"
+            FIXTURES_ROOT, "attachments", "base64_attachment.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -283,7 +282,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_image_formats_fixture_mimes(self):
         fixture_path = os.path.join(
-            FIXTURES_ROOT, "emails", "attachments", "image_formats.eml"
+            FIXTURES_ROOT, "attachments", "image_formats.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -311,7 +310,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_find_attachment_text_attachments_fixture(self):
         fixture_path = os.path.join(
-            FIXTURES_ROOT, "emails", "attachments", "text_attachments.eml"
+            FIXTURES_ROOT, "attachments", "text_attachments.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -400,7 +399,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_nested_multipart_boundaries_and_extraction(self):
         fixture_path = os.path.join(
-            FIXTURES_ROOT, "emails", "multipart", "nested_multipart.eml"
+            FIXTURES_ROOT, "multipart", "nested_multipart.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -534,25 +533,43 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertEqual(mid_plist["settings"]["showInIndexedSymbolList"], 1)
         self.assertTrue(mid_plist["settings"]["symbolTransformation"].strip())
 
-    def test_centralized_fixtures_manifest_and_formats(self):
-        manifest_path = os.path.join(FIXTURES_ROOT, "manifest.json")
+    def test_synced_fixtures_and_formats(self):
+        expected_categories = {
+            "attachments",
+            "basic",
+            "encodings",
+            "formats",
+            "headers",
+            "multipart",
+            "reports",
+        }
+        top_entries = {
+            name for name in os.listdir(FIXTURES_ROOT) if not name.startswith(".")
+        }
         self.assertTrue(
-            os.path.isfile(manifest_path),
-            "Missing tests/fixtures/manifest.json (run `git submodule update --init`)",
+            expected_categories.issubset(top_entries),
+            f"Missing fixture categories: {expected_categories - top_entries}",
         )
-        with open(manifest_path, "r", encoding="utf-8") as f:
-            manifest = json.load(f)
+        for name in top_entries:
+            self.assertTrue(
+                os.path.isdir(os.path.join(FIXTURES_ROOT, name)),
+                f"Unexpected non-directory entry in tests/fixtures/emails/: {name}",
+            )
 
-        fixtures = manifest.get("fixtures", [])
-        self.assertGreaterEqual(len(fixtures), 30)
+        fixture_files = []
+        for category in sorted(top_entries):
+            cat_dir = os.path.join(FIXTURES_ROOT, category)
+            for fname in sorted(os.listdir(cat_dir)):
+                if fname.startswith("."):
+                    continue
+                path = os.path.join(cat_dir, fname)
+                self.assertTrue(os.path.isfile(path), f"Expected file: {path}")
+                with open(path, "r", encoding="utf-8") as f:
+                    self.assertTrue(f.read().strip(), f"Empty fixture: {category}/{fname}")
+                fixture_files.append(path)
+        self.assertGreaterEqual(len(fixture_files), 30)
 
-        for entry in fixtures:
-            path = os.path.join(FIXTURES_ROOT, entry["path"])
-            self.assertTrue(os.path.isfile(path), f"Missing fixture: {entry['path']}")
-            with open(path, "r", encoding="utf-8") as f:
-                self.assertTrue(f.read().strip(), f"Empty fixture: {entry['path']}")
-
-        # Exercise the new emails/formats/ fixtures (.msg, .mbx, .mbox, .mboxz)
+        # Exercise the formats/ fixtures (.msg, .mbx, .mbox, .mboxz)
         class MockRegion:
             def __init__(self, a, b):
                 self.a = a
@@ -585,17 +602,17 @@ class TestEmailPlugin(unittest.TestCase):
             def match_selector(self, pt, scope):
                 return False
 
-        msg_path = os.path.join(FIXTURES_ROOT, "emails", "formats", "rfc5322_message.msg")
+        msg_path = os.path.join(FIXTURES_ROOT, "formats", "rfc5322_message.msg")
         with open(msg_path, "r", encoding="utf-8") as f:
             msg_text = f.read()
         self.assertEqual(get_message_boundaries(MockView(msg_text)), ["----=_Part_MSG_20261202"])
 
-        mbx_path = os.path.join(FIXTURES_ROOT, "emails", "formats", "mailbox_archive.mbx")
+        mbx_path = os.path.join(FIXTURES_ROOT, "formats", "mailbox_archive.mbx")
         with open(mbx_path, "r", encoding="utf-8") as f:
             mbx_text = f.read()
         self.assertEqual(get_message_boundaries(MockView(mbx_text)), ["mbx-reply-boundary-002"])
 
-        mbox_path = os.path.join(FIXTURES_ROOT, "emails", "formats", "unix_mailbox.mbox")
+        mbox_path = os.path.join(FIXTURES_ROOT, "formats", "unix_mailbox.mbox")
         with open(mbox_path, "r", encoding="utf-8") as f:
             mbox_text = f.read()
         mbox_view = MockView(mbox_text)
@@ -604,7 +621,7 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertEqual(fn_csv, "latency_summary.csv")
         self.assertTrue(raw_csv.startswith(b"timestamp,region,p99_ms\n"))
 
-        mboxz_path = os.path.join(FIXTURES_ROOT, "emails", "formats", "mozilla_mailbox.mboxz")
+        mboxz_path = os.path.join(FIXTURES_ROOT, "formats", "mozilla_mailbox.mboxz")
         with open(mboxz_path, "r", encoding="utf-8") as f:
             mboxz_text = f.read()
         self.assertIn(
@@ -655,7 +672,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_quoted_printable_decode_fixture_76_char_cap_and_region(self):
         fixture_path = os.path.join(
-            FIXTURES_ROOT, "emails", "encodings", "quoted_printable_decode.eml"
+            FIXTURES_ROOT, "encodings", "quoted_printable_decode.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()

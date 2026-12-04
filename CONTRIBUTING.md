@@ -4,11 +4,6 @@ Thank you for considering contributing to `email.sublime-syntax`!
 
 ## Development Setup
 
-1. Initialize the centralized test fixtures submodule ([`mariozaizar/emails`](https://github.com/mariozaizar/emails), pinned to `v1.0.0`):
-   ```bash
-   git submodule update --init
-   ```
-
 To test changes live in Sublime Text:
 
 1. Clone or symlink this repository into your Sublime Text `Packages` directory:
@@ -32,7 +27,7 @@ Sublime Text provides an official syntax test runner:
 - Sublime Text validates every scope assertion and displays the result panel (`Success: X assertions passed`).
 
 ### 2. Visual Verification
-Open any sample email from the [`mariozaizar/emails`](https://github.com/mariozaizar/emails) (`v1.0.0`) fixture corpus under `tests/fixtures/emails/` in Sublime Text or with `bat` (run `git submodule update --init` first):
+Open any sample email from the [`mariozaizar/emails`](https://github.com/mariozaizar/emails) fixture corpus under `tests/fixtures/emails/` in Sublime Text or with `bat` (synced from `mariozaizar/emails` releases via `.github/workflows/sync-fixtures.yml` or `./scripts/sync_fixtures.sh`):
 ```bash
 bat tests/fixtures/emails/basic/basic_mime.eml
 ```
