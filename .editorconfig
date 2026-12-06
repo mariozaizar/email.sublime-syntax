@@ -40,6 +40,6 @@ indent_style = space
 indent_size = 2
 
 # Email test fixtures and demo messages (preserve exact raw boundaries/newlines)
-[*.{eml,msg,mbx,mboxz}]
+[*.{eml,msg,mbx,mbox,mboxz}]
 insert_final_newline = false
 trim_trailing_whitespace = false

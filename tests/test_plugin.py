@@ -2,6 +2,7 @@ import ast
 import os
 import plistlib
 import unittest
+from datetime import datetime, timedelta, timezone
 from email_plugin import (
     decode_base64,
     decode_base64_to_bytes,
@@ -13,6 +14,7 @@ from email_plugin import (
     extract_quoted_printable_region,
     find_attachment_and_filename,
     find_base64_and_filename,
+    format_relative_time,
     get_message_boundaries,
     get_mime_part_headers,
     is_attachment_mime_part,
@@ -842,6 +844,166 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertTrue(make_cmd(EmailDecodeQuotedPrintableCommand, qp_view).is_enabled())
         self.assertTrue(make_cmd(EmailExportAttachmentCommand, qp_view).is_enabled())
         self.assertFalse(make_cmd(EmailDecodeBase64Command, qp_view).is_enabled())
+
+    def test_hover_base64_multiline_png_and_unsupported_webp(self):
+        b64_lines = [
+            "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAMFBMVEUAAAARIzUiRmozaZ9EjNRV",
+            "rwlm0j539XOIGKiZO92qXhK7gUfMpHzdx7Hu6ub/DRsmUWO5AAAAeUlEQVR42uWPyRHCQADDNuQG",
+            "kvTfLXIN/gn9LY3HgAleMMMCK2ywwwEnvOEDX7jghgeGQPDv/0MzTtwgaMaJGwTNOHGDoBknbhA0",
+            "48QNgmacuEHQjBM3CJpx4gZBM07cIGjGiRsEzThxg6AZJ24QNOPEDYJmnLhA8ANJYXgBUpDnOQAA",
+            "AABJRU5ErkJggg==",
+        ]
+        eml_text = (
+            'Content-Type: image/png; name="icon.png"\n'
+            "Content-Transfer-Encoding: base64\n"
+            "\n"
+            + "\n".join(b64_lines)
+            + "\n"
+        )
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text, body_start):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+                self._body_start = body_start
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def extract_scope(self, pt):
+                return self.line(pt)
+
+            def match_selector(self, pt, selector):
+                in_b64 = pt >= self._body_start and bool(self.substr(self.line(pt)).strip())
+                for part in selector.split(','):
+                    token = part.strip()
+                    if token in ('meta.block.base64', 'meta.block.base64.image') and in_b64:
+                        return True
+                return False
+
+        listener = EmailViewListener.__new__(EmailViewListener)
+        listener.view = MockView(eml_text, eml_text.index(b64_lines[0]))
+
+        pt_line2 = eml_text.index(b64_lines[1]) + 5
+        popup_html = listener.hover_base64(pt_line2)
+        expected_src = "data:image/png;base64," + "".join(b64_lines)
+        self.assertIn(f'<img src="{expected_src}" />', popup_html)
+
+        webp_b64 = "UklGRiAAAABXRUJQVlA4TBQAAAAvIAAQAAAAAAAAAAAAAAAA"
+        webp_eml = (
+            'Content-Type: image/webp; name="sample.webp"\n'
+            "Content-Transfer-Encoding: base64\n"
+            "\n"
+            + webp_b64
+            + "\n"
+        )
+        listener.view = MockView(webp_eml, webp_eml.index(webp_b64))
+        webp_html = listener.hover_base64(webp_eml.index(webp_b64))
+        self.assertNotIn("<img ", webp_html)
+        self.assertIn("image/webp preview is unsupported", webp_html)
+
+    def test_format_relative_time_and_hover_datetime(self):
+        now = datetime(2026, 12, 6, 17, 23, 0, tzinfo=timezone.utc)
+        self.assertEqual(format_relative_time(now - timedelta(seconds=20), now), "just now")
+        self.assertEqual(format_relative_time(now - timedelta(minutes=1), now), "1 minute ago")
+        self.assertEqual(format_relative_time(now - timedelta(hours=3), now), "3 hours ago")
+        self.assertEqual(format_relative_time(now - timedelta(days=6), now), "6 days ago")
+        self.assertEqual(format_relative_time(now + timedelta(days=2), now), "in 2 days")
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+
+            def extract_scope(self, pt):
+                return MockRegion(0, len(self._text))
+
+            def match_selector(self, pt, scope):
+                return True
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+        listener = EmailViewListener.__new__(EmailViewListener)
+        listener.view = MockView("Sun, 06 Dec 2026 09:23:00 -0800")
+        popup_html = listener.hover_datetime(0)
+        self.assertIn("Local", popup_html)
+        self.assertIn("UTC", popup_html)
+        self.assertIn("Dec 06, 2026 05:23 PM", popup_html)
+
+        listener.view = MockView("Tue Dec  2 08:00:12 2026")
+        mbox_html = listener.hover_datetime(0)
+        self.assertIn("Dec 02, 2026 08:00 AM", mbox_html)
+
+    def test_hover_encoded_word_folded_and_charsets(self):
+        eml_text = (
+            "Subject: =?utf-8?b?UmVwb3J0Xw==?=\n"
+            " =?utf-8*en?q?2026_Caf=C3=A9?=\n"
+            "From: =?Shift_JIS?B?k/qWe4zq?= <sender@example.com>\n"
+        )
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+        listener = EmailViewListener.__new__(EmailViewListener)
+        listener.view = MockView(eml_text)
+
+        pt_folded = eml_text.index("Caf=C3=A9")
+        subj_html = listener.hover_encoded_word(pt_folded)
+        self.assertIn("Report_2026 Café", subj_html)
+
+        pt_sjis = eml_text.index("Shift_JIS")
+        from_html = listener.hover_encoded_word(pt_sjis)
+        self.assertIn("&lt;sender@example.com&gt;", from_html)
+        self.assertNotIn("=?Shift_JIS?", from_html)
 
 
 if __name__ == '__main__':

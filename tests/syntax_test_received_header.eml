@@ -67,8 +67,8 @@ Received: from NAM10-DM6-obe.outbound.protection.outlook.com (40.107.93.55)
 #                             ^ punctuation.separator.sequence.eml
 #                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
 Received-SPF: pass (example.com: domain designates 198.51.100.25 as permitted sender)
-# <- meta.mapping.key.header.eml keyword.other.eml
+# <- meta.mapping.key.header.eml support.type.header.eml
 #             ^^^^ meta.mapping.value.header.eml - meta.received.eml
 Received: from broken.example.com (unclosed comment
 From: sender@example.com
-# <- meta.mapping.key.header.eml keyword.other.eml - comment.block.eml - meta.received.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml - comment.block.eml - meta.received.eml
