@@ -1,10 +1,10 @@
 # SYNTAX TEST "email.sublime-syntax"
 From: sender@example.com
-# <- meta.mapping.key.header.eml keyword.other.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
 To: recipient@example.com
-# <- meta.mapping.key.header.eml keyword.other.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
 Subject: Non-multipart Quoted-Printable
-# <- meta.mapping.key.header.eml keyword.other.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
 Content-Type: text/plain; charset=utf-8
 # <- meta.mapping.key.header.eml keyword.other.eml
 Content-Transfer-Encoding: quoted-printable

@@ -1,0 +1,28 @@
+# SYNTAX TEST "Packages/Email/email.sublime-syntax"
+From ops@example.com Tue Dec  2 08:00:12 2026
+# <- meta.envelope.mbox.eml keyword.other.envelope.eml
+#^^^ meta.envelope.mbox.eml keyword.other.envelope.eml
+#    ^^^^^^^^^^^^^^^ meta.envelope.mbox.eml markup.underline.link.email.eml
+#                    ^^^^^^^^^^^^^^^^^^^^^^^^ meta.envelope.mbox.eml constant.numeric.date-time.eml
+From: Ops Alerts <ops@example.com>
+# <- meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml
+#                 ^^^^^^^^^^^^^^^ markup.underline.link.email.eml
+Subject: First message
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
+#        ^^^^^^^^^^^^^ markup.heading.eml
+
+First message plain text body.
+
+From oncall@example.org Tue Dec  2 08:14:33 2026
+# <- meta.envelope.mbox.eml keyword.other.envelope.eml - meta.region.body.email
+#    ^^^^^^^^^^^^^^^^^^ meta.envelope.mbox.eml markup.underline.link.email.eml
+#                       ^^^^^^^^^^^^^^^^^^^^^^^^ meta.envelope.mbox.eml constant.numeric.date-time.eml
+From: On-Call Engineer <oncall@example.org>
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
+Subject: Second message
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
+#        ^^^^^^^^^^^^^^ markup.heading.eml
+Content-Type: text/plain; charset="utf-8"
+# <- meta.mapping.key.header.eml keyword.other.eml
+
+Second message plain text body.

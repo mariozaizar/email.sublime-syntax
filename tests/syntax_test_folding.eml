@@ -1,6 +1,6 @@
 # SYNTAX TEST "email.sublime-syntax"
 From: sender@example.com
-# <- meta.mapping.key.header.eml keyword.other.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
 To: recipient@example.com
 Subject: Code Folding Scope Markers
 Content-Type: multipart/mixed; boundary="fold-boundary"

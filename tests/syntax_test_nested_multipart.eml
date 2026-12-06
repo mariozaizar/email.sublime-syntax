@@ -1,10 +1,10 @@
 # SYNTAX TEST "email.sublime-syntax"
 From: sender@example.com
-# <- meta.mapping.key.header.eml keyword.other.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
 To: recipient@example.com
-# <- meta.mapping.key.header.eml keyword.other.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
 Subject: Nested Multipart MIME Test
-# <- meta.mapping.key.header.eml keyword.other.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
 MIME-Version: 1.0
 Content-Type: multipart/mixed;
  boundary="----=_NextPart_000_0001_01D6A7B2.3C4D5E60"

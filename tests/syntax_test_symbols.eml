@@ -1,17 +1,17 @@
 # SYNTAX TEST "email.sublime-syntax"
 Delivered-To: recipient@example.com
-# <- meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
-#^^^^^^^^^^^ meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+# <- meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml
+#^^^^^^^^^^^ meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml
 From: sender@example.com
-# <- meta.mapping.key.header.eml keyword.other.eml - meta.symbol.headers.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml - meta.symbol.headers.eml
 To: recipient@example.com
-# <- meta.mapping.key.header.eml keyword.other.eml - meta.symbol.headers.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml - meta.symbol.headers.eml
 Subject: =?utf-8?q?Symbol_Test?=
-# <- meta.mapping.key.header.eml keyword.other.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml
 #        ^^ markup.heading.eml punctuation.definition.string.begin.eml
 #          ^^^^^ entity.name.enum.eml - meta.symbol.part.eml - meta.symbol.attachment.eml
 Message-ID: <sym-test-001@example.com> (ignored comment)
-# <- meta.mapping.key.header.eml keyword.other.eml - meta.symbol.headers.eml
+# <- meta.mapping.key.header.eml entity.name.tag.header.eml - meta.symbol.headers.eml
 #           ^ meta.symbol.message-id.eml punctuation.definition.string.begin.eml
 #            ^^^^^^^^^^^^^^^^^^^^^^^^ meta.symbol.message-id.eml entity.name.label.eml
 #                                    ^ meta.symbol.message-id.eml punctuation.definition.string.end.eml

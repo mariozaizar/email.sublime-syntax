@@ -1,55 +1,29 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Detect OS and locate Sublime Text Packages directories for ST4 and ST3
-TARGET_DIRS=()
-
+# Detect OS and locate the Sublime Text 4 Packages directory
 case "$(uname -s)" in
   Darwin*)
-    # macOS
-    ST4_DIR="$HOME/Library/Application Support/Sublime Text/Packages"
-    ST3_DIR="$HOME/Library/Application Support/Sublime Text 3/Packages"
+    PACKAGES_DIR="$HOME/Library/Application Support/Sublime Text/Packages"
     ;;
   Linux*)
-    # Linux
-    ST4_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/sublime-text/Packages"
-    ST3_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/sublime-text-3/Packages"
+    PACKAGES_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/sublime-text/Packages"
     ;;
   MINGW*|MSYS*|CYGWIN*)
-    # Windows (Git Bash / MSYS)
-    ST4_DIR="$APPDATA/Sublime Text/Packages"
-    ST3_DIR="$APPDATA/Sublime Text 3/Packages"
+    PACKAGES_DIR="$APPDATA/Sublime Text/Packages"
     ;;
   *)
-    echo "Unknown operating system: $(uname -s)"
+    echo "Unknown operating system: $(uname -s)" >&2
     exit 1
     ;;
 esac
 
-# Check for existing directories
-if [ -d "$ST4_DIR" ]; then
-  TARGET_DIRS+=("$ST4_DIR")
-fi
-
-if [ -d "$ST3_DIR" ]; then
-  TARGET_DIRS+=("$ST3_DIR")
-fi
-
-# If neither directory exists yet, default to Sublime Text 4
-if [ ${#TARGET_DIRS[@]} -eq 0 ]; then
-  echo "No existing Sublime Text Packages directory found. Defaulting to: $ST4_DIR"
-  mkdir -p "$ST4_DIR"
-  TARGET_DIRS+=("$ST4_DIR")
-fi
-
 PACKAGE_NAME="Email"
 
-for DIR in "${TARGET_DIRS[@]}"; do
-  echo "Linking package into: $DIR/$PACKAGE_NAME"
-  mkdir -p "$DIR"
-  ln -sfnv "$REPO_ROOT" "$DIR/$PACKAGE_NAME"
-done
+echo "Linking package into: $PACKAGES_DIR/$PACKAGE_NAME"
+mkdir -p "$PACKAGES_DIR"
+ln -sfnv "$REPO_ROOT" "$PACKAGES_DIR/$PACKAGE_NAME"
 
-echo "Done! Restart or open Sublime Text to use email.sublime-syntax."
+echo "Done! Restart or open Sublime Text 4 to use email.sublime-syntax."
