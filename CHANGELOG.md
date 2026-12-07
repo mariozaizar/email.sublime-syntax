@@ -11,8 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-#### README & Install Docs Cleanup
-- Removed the `Test Fixtures` entry from the `References` section of `README.md` and removed the trailing `Note:` callout from `INSTALL.md` ([#39](https://github.com/mariozaizar/email.sublime-syntax/pull/39)).
+#### Documentation Cleanup
+- Removed the `Test Fixtures` entry from the `References` section of `README.md`, removed the trailing `Note:` callout from `INSTALL.md`, and removed the Quoted-Printable HTML footnote from `FEATURES.md` ([#39](https://github.com/mariozaizar/email.sublime-syntax/pull/39)).
 
 ## [1.1.0] - 2026-12-06
 
