@@ -46,5 +46,3 @@ bat cache --build
 ```
 
 *(For local development from a cloned repository, run `./scripts/link_bat.sh` to symlink your working copy and rebuild the cache.)*
-
-> **Note:** Quoted-Printable HTML bodies (`Content-Type: text/html` with `Content-Transfer-Encoding: quoted-printable`) are highlighted in Sublime Text 4 using `email_qp.sublime-syntax`, which relies on ST4 syntax inheritance (`extends:`). Because bat's `syntect` engine does not yet support `extends:`, only `email.sublime-syntax` is loaded in bat and Quoted-Printable HTML parts fall back to plain text.
