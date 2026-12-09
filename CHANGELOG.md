@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.1.1] - 2026-12-06
+## [1.1.1] - 2026-12-09
+
+### Added
+
+#### Project TODO Checklist
+- Added `TODO.md` tracking upcoming feature parity items and in-flight experimental commands ([#39](https://github.com/mariozaizar/email.sublime-syntax/pull/39)).
 
 ### Changed
 
