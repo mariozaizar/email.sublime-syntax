@@ -84,8 +84,6 @@ Available from the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and the scop
 | Headers, `Received:` traces, links, IPs & timestamps | Yes | Yes |
 | International RFC 2047 text & nested MIME parts | Yes | Yes |
 | Embedded HTML, XML, JSON, `.ics`, `.diff`/`.patch` & `.eml` | Yes | Yes |
-| Embedded Quoted-Printable HTML | Yes | Plain text fallback\* |
+| Embedded Quoted-Printable HTML | Yes | Plain text fallback |
 | Code folding, `Goto Symbol` & comment toggling | Yes | — |
 | Hover previews & decode/export commands | Yes | — |
-
-*\*Quoted-Printable HTML uses Sublime Text 4 syntax inheritance, which bat's engine does not yet support.*

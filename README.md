@@ -66,6 +66,4 @@ For manual git setup, local development symlinks, or bat integration, see **[INS
   - [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage) *(Sublime Text 3 & TextMate 2)*
   - [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar & Atom)*
   - [zed-email](https://github.com/mariozaizar/zed-email) *(Zed)*
-- **Test Fixtures**:
-  - [emails](https://github.com/mariozaizar/emails) *(synced from release archives into `tests/fixtures/emails/`)*
 - **Created by**: [@mariozaizar](https://about.me/mariozaizar)
