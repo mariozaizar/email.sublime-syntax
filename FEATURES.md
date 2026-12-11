@@ -51,14 +51,14 @@
 
 Available from the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and the scoped **Email** right-click submenu (hidden outside `text.eml` views):
 
-### Email: Decode Base64
-- Decodes Base64 text blocks in place, with binary safeguards to avoid corrupting the buffer.
+### Email: Decode Base64 & Email: Encode Base64
+- Decodes Base64 text blocks in place (with binary safeguards to avoid corrupting the buffer) or encodes text into 76-character MIME-wrapped Base64.
 
 ### Email: Decode Encoded-Words
 - Decodes RFC 2047 encoded header text into readable Unicode in place across a line, selection, or folded header.
 
-### Email: Decode Quoted-Printable
-- Unwraps soft line breaks and decodes `=XX` Quoted-Printable text or HTML bodies in place using the part's declared charset.
+### Email: Decode Quoted-Printable & Email: Encode Quoted-Printable
+- Unwraps soft line breaks and decodes `=XX` Quoted-Printable text or HTML bodies in place using the part's declared charset, or encodes text to RFC 2045 Quoted-Printable with 76-character soft wraps.
 
 ### Email: Save Attachment
 - Saves binary or text-based attachments directly to disk with automatic filename and extension detection.

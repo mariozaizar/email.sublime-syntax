@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-10
+
+### Added
+
+#### Base64 & Quoted-Printable Encode Commands
+- Added `Email: Encode Base64` (`email_encode_base64`) and `Email: Encode Quoted-Printable` (`email_encode_quoted_printable`) to `email_plugin.py`, `Default.sublime-commands`, and the `Base64 ▸` and `Quoted-Printable ▸` submenus in `Context.sublime-menu`, supporting multi-selection and current-line fallback with RFC 2045 76-character wrapping ([#46](https://github.com/mariozaizar/email.sublime-syntax/pull/46)).
+
 ## [1.3.0] - 2026-12-10
 
 ### Added
@@ -714,7 +721,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
 - CI workflows for CodeQL and OSSAR security analysis.
 - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.1.1...v1.2.0

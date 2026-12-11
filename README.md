@@ -12,7 +12,7 @@ A feature-rich email toolkit for [Sublime Text 4](https://www.sublimetext.com/) 
 - Syntax highlighting for headers, delivery traces, nested MIME, and embedded formats.
 - Built-in navigation (`Goto Symbol`) and code folding.
 - Hover previews for Base64 images, decoded text, encoded-words, and timestamps.
-- In-place decoding commands.
+- In-place decoding and encoding commands.
 - Save attachments to files.
 - Delivery reports.
 - Email address anonymization.

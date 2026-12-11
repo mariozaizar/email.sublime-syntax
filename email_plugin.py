@@ -19,7 +19,7 @@ import os
 import quopri
 import random
 import re
-from base64 import b64decode
+from base64 import b64decode, b64encode
 from datetime import datetime, timezone
 from email.header import decode_header
 from email.utils import getaddresses, parsedate_to_datetime
@@ -621,6 +621,56 @@ def find_attachment_and_filename(view, sel):
 find_base64_and_filename = find_attachment_and_filename
 
 
+def encode_base64(text: str, line_width: int = 76) -> str:
+    """Encode UTF-8 text to Base64 wrapped at RFC 2045's 76-character limit."""
+    if not text:
+        return ''
+    b64 = b64encode(text.encode('utf-8')).decode('ascii')
+    if line_width <= 0 or len(b64) <= line_width:
+        return b64
+    return '\n'.join(b64[i:i + line_width] for i in range(0, len(b64), line_width))
+
+
+def encode_quoted_printable(text: str, line_width: int = 76) -> str:
+    """Encode UTF-8 text to RFC 2045 Quoted-Printable with 76-character soft wraps."""
+    if not text:
+        return ''
+    input_lines = text.replace('\r\n', '\n').split('\n')
+    encoded_lines = []
+
+    for line in input_lines:
+        raw_bytes = line.encode('utf-8')
+        current = ''
+        last_idx = len(raw_bytes) - 1
+
+        for idx, b in enumerate(raw_bytes):
+            is_trailing_ws = idx == last_idx and b in (0x20, 0x09)
+            is_safe_literal = (
+                not is_trailing_ws
+                and ((33 <= b <= 60) or (62 <= b <= 126) or b in (0x20, 0x09))
+            )
+            token = chr(b) if is_safe_literal else f'={b:02X}'
+
+            if line_width > 1 and len(current) + len(token) > line_width - 1:
+                encoded_lines.append(current + '=')
+                current = token
+            else:
+                current += token
+
+        encoded_lines.append(current)
+
+    return '\n'.join(encoded_lines)
+
+
+def _has_nonempty_selection_or_line(view) -> bool:
+    """Return True if any cursor selection or its current line has non-empty text."""
+    for sel in view.sel():
+        rgn = sel if not sel.empty() else view.line(sel)
+        if view.substr(rgn):
+            return True
+    return False
+
+
 class EmailDecodeBase64Command(sublime_plugin.TextCommand):
 
     def run(self, edit):
@@ -647,6 +697,24 @@ class EmailDecodeBase64Command(sublime_plugin.TextCommand):
         return False
 
 
+class EmailEncodeBase64Command(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in reversed(self.view.sel()):
+            rgn = sel if not sel.empty() else self.view.line(sel)
+            text = self.view.substr(rgn)
+            if text:
+                self.view.replace(edit, rgn, encode_base64(text))
+
+    def is_visible(self):
+        return _is_email_view(self.view)
+
+    def is_enabled(self):
+        if not _is_email_view(self.view):
+            return False
+        return _has_nonempty_selection_or_line(self.view)
+
+
 class EmailDecodeQuotedPrintableCommand(sublime_plugin.TextCommand):
 
     def run(self, edit):
@@ -667,6 +735,24 @@ class EmailDecodeQuotedPrintableCommand(sublime_plugin.TextCommand):
             _has_quoted_printable_context(self.view, sel)
             for sel in self.view.sel()
         )
+
+
+class EmailEncodeQuotedPrintableCommand(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in reversed(self.view.sel()):
+            rgn = sel if not sel.empty() else self.view.line(sel)
+            text = self.view.substr(rgn)
+            if text:
+                self.view.replace(edit, rgn, encode_quoted_printable(text))
+
+    def is_visible(self):
+        return _is_email_view(self.view)
+
+    def is_enabled(self):
+        if not _is_email_view(self.view):
+            return False
+        return _has_nonempty_selection_or_line(self.view)
 
 
 class EmailExportAttachmentCommand(sublime_plugin.TextCommand):

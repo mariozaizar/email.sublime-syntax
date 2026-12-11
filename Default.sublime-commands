@@ -16,8 +16,16 @@
         "command": "email_decode_base64"
     },
     {
+        "caption": "Email: Encode Base64",
+        "command": "email_encode_base64"
+    },
+    {
         "caption": "Email: Decode Quoted-Printable",
         "command": "email_decode_quoted_printable"
+    },
+    {
+        "caption": "Email: Encode Quoted-Printable",
+        "command": "email_encode_quoted_printable"
     },
     {
         "caption": "Email: Decode Encoded-Words",

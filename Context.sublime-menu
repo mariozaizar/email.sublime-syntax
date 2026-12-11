@@ -25,6 +25,10 @@
                     {
                         "caption": "Decode",
                         "command": "email_decode_base64"
+                    },
+                    {
+                        "caption": "Encode",
+                        "command": "email_encode_base64"
                     }
                 ]
             },
@@ -35,6 +39,10 @@
                     {
                         "caption": "Decode",
                         "command": "email_decode_quoted_printable"
+                    },
+                    {
+                        "caption": "Encode",
+                        "command": "email_encode_quoted_printable"
                     }
                 ]
             },
