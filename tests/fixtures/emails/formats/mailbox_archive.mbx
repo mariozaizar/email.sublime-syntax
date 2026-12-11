@@ -1,12 +1,12 @@
-From alice@example.com Mon Dec  1 14:22:09 2026
+From alice@example.com Tue Dec  1 14:22:09 2026
 Return-Path: <alice@example.com>
 Received: from smtp.example.com (smtp.example.com [192.0.2.21])
 	by mail.example.org (Postfix) with ESMTPS id 3A9B1002F1
-	for <bob@example.org>; Mon, 01 Dec 2026 14:22:09 -0800 (PST)
+	for <bob@example.org>; Tue, 01 Dec 2026 14:22:09 -0800 (PST)
 From: Alice Smith <alice@example.com>
 To: Bob Jones <bob@example.org>
 Subject: Quarterly Architecture Notes
-Date: Mon, 01 Dec 2026 14:22:05 -0800
+Date: Tue, 01 Dec 2026 14:22:05 -0800
 Message-ID: <mbx-msg-001@example.com>
 Status: RO
 X-UID: 1001
@@ -27,15 +27,15 @@ Let me know if you want to review section 3 tomorrow.
 Best,
 Alice
 
-From bob@example.org Mon Dec  1 15:05:44 2026
+From bob@example.org Tue Dec  1 15:05:44 2026
 Return-Path: <bob@example.org>
 Received: from smtp.example.org (smtp.example.org [203.0.113.44])
 	by mail.example.com (Postfix) with ESMTPS id 7C2D9804E2
-	for <alice@example.com>; Mon, 01 Dec 2026 15:05:44 -0800 (PST)
+	for <alice@example.com>; Tue, 01 Dec 2026 15:05:44 -0800 (PST)
 From: Bob Jones <bob@example.org>
 To: Alice Smith <alice@example.com>
 Subject: Re: Quarterly Architecture Notes
-Date: Mon, 01 Dec 2026 15:05:40 -0800
+Date: Tue, 01 Dec 2026 15:05:40 -0800
 Message-ID: <mbx-msg-002@example.org>
 In-Reply-To: <mbx-msg-001@example.com>
 References: <mbx-msg-001@example.com>

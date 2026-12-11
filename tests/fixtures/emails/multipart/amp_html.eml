@@ -1,8 +1,8 @@
 Delivered-To: jane.doe@example.com
 Received: by 2002:a37:8ec2:0:0:0:0:0 with SMTP id q185csp117481qkd;
-        Thu, 23 Apr 2020 15:46:06 -0700 (PDT)
+        Thu, 23 Apr 2020 15:46:11 -0700 (PDT)
 X-Received: by 2002:a05:6602:1da:: with SMTP id w26mr5973466iot.191.1587681966278;
-        Thu, 23 Apr 2020 15:46:06 -0700 (PDT)
+        Thu, 23 Apr 2020 15:46:09 -0700 (PDT)
 ARC-Seal: i=1; a=rsa-sha256; t=1587681966; cv=none;
         d=google.com; s=arc-20160816;
         b=g3zzydB0jZTnONednVe8ZwNUIRdGFTTW+B0qWKwZAvF2oWhLrAKC7171VbbOtOedEz
@@ -27,10 +27,10 @@ ARC-Authentication-Results: i=1; mx.google.com;
        dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=gmail.dev
 Return-Path: <bounce-001@bounces.example.com>
 Received: from mail-sor-f69.google.com (mail-sor-f69.google.com. [198.51.100.69])
-        by mx.google.com with SMTPS id d11sor2360135jac.7.2020.04.23.15.46.06
+        by mx.google.com with SMTPS id d11sor2360135jac.7.2020.04.23.15.46.08
         for <jane.doe@example.com>
         (Google Transport Security);
-        Thu, 23 Apr 2020 15:46:06 -0700 (PDT)
+        Thu, 23 Apr 2020 15:46:08 -0700 (PDT)
 Received-SPF: pass (google.com: domain of bounce-001@bounces.example.com designates 198.51.100.69 as permitted sender) client-ip=198.51.100.69;
 Authentication-Results: mx.google.com;
        dkim=pass header.i=@gmail.dev header.s=google header.b=QvUbJJpM;
@@ -62,7 +62,7 @@ X-Gm-Message-State: AGi0PuZxJxiodP2o2EtIRY4YEpsmxe+he+fEk7CifeUEDJGlSKUpal9o
 X-Google-Smtp-Source: APiQypIVLLa3GhqdqAsebQCR0/kMddNvwOh72cNE7wVfiU/CBrsmpE6vfu4MZL/zgZGwDh6Fjw5d9XyGAPWD9dqwAdoO9JL/+wGR
 MIME-Version: 1.0
 X-Received: by 2002:a02:205:: with SMTP id 5mr5249955jau.78.1587681965846;
- Thu, 23 Apr 2020 15:46:05 -0700 (PDT)
+ Thu, 23 Apr 2020 15:46:06 -0700 (PDT)
 Date: Thu, 23 Apr 2020 15:46:05 -0700
 Reply-To: amp@gmail.dev
 X-Google-Appengine-App-Id: s~dynamic-mail-playground
