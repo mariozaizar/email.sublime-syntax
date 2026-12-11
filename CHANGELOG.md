@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-10
+
+### Changed
+
+#### README Style Refresh & Image Organization
+- Refreshed `README.md` with Package Control and GitHub Release badges, a concise `Features` bullet list, updated Documentation and Sibling Packages references, and removed the `FAQ` section ([#45](https://github.com/mariozaizar/email.sublime-syntax/pull/45)).
+- Moved image assets from `.github/` to `images/` (`images/social.png`, refreshed `images/dark.png`, and new `images/light.png`), removed `.github/BAT-demo.png`, and excluded `/images` from Package Control archives in `.gitattributes` ([#45](https://github.com/mariozaizar/email.sublime-syntax/pull/45)).
+
+#### Context Menu & Command Palette Organization
+- Reorganized the right-click **Email** context menu (`Context.sublime-menu`) into primary actions (`Save Attachment`, `See Delivery Report`) separated from transform submenus (`Base64 ▸ Decode`, `Quoted-Printable ▸ Decode`, `Encoded-Words ▸ Decode`), and updated command ordering in `Default.sublime-commands` ([#45](https://github.com/mariozaizar/email.sublime-syntax/pull/45)).
+
 ## [1.2.0] - 2026-12-10
 
 ### Added
@@ -17,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 #### Command Name Alignment
-- Renamed `Email: Export Attachment to File` to `Email: Save Attachment` (`Save Attachment` in the `Email` context menu) across `Default.sublime-commands`, `Context.sublime-menu`, `email_plugin.py`, and documentation to match `vscode-email` while preserving the `email_export_attachment` command ID ([#42](https://github.com/mariozaizar/email.sublime-syntax/pull/42)).
+- Renamed `Email: Export Attachment to File` to `Email: Save Attachment` (`Save Attachment` in the `Email` context menu) across `Default.sublime-commands`, `Context.sublime-menu`, `email_plugin.py`, and documentation while preserving the `email_export_attachment` command ID ([#42](https://github.com/mariozaizar/email.sublime-syntax/pull/42)).
 
 ## [1.1.1] - 2026-12-09
 
@@ -696,7 +707,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
 - CI workflows for CodeQL and OSSAR security analysis.
 - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.5...v1.1.0

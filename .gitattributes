@@ -45,6 +45,7 @@ tests/fixtures/emails/** -text
 /INSTALL.md export-ignore
 /RELEASE.md export-ignore
 /SECURITY.md export-ignore
+/images export-ignore
 /scripts export-ignore
 /tests export-ignore
 *.sublime-project export-ignore
