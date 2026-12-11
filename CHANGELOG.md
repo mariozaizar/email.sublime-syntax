@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
+### Added
+
+#### Email Delivery Report Command
+- Added `Email: See Delivery Report` (`email_generate_delivery_report`) to the Command Palette and `Email` context menu, tracing top-level `Date:` and `Received:` headers oldest → newest and opening a unique Markdown scratch tab (`email-delivery-report.md`) with a fenced `eml` header summary, `Sender`/`Relay`/`Recipient` delay table, Mermaid `pie` chart, horizontal `flowchart LR` diagram, and escaped untrusted header rendering in `email_plugin.py` ([#42](https://github.com/mariozaizar/email.sublime-syntax/pull/42)).
+
+### Changed
+
+#### Command Name Alignment
+- Renamed `Email: Export Attachment to File` to `Email: Save Attachment` (`Save Attachment` in the `Email` context menu) across `Default.sublime-commands`, `Context.sublime-menu`, `email_plugin.py`, and documentation to match `vscode-email` while preserving the `email_export_attachment` command ID ([#42](https://github.com/mariozaizar/email.sublime-syntax/pull/42)).
+
 ## [1.1.1] - 2026-12-09
 
 ### Added
@@ -684,7 +696,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
 - CI workflows for CodeQL and OSSAR security analysis.
 - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.0.4...v1.0.5

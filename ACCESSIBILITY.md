@@ -9,7 +9,7 @@
   - Navigate message structure with `Goto Symbol` (`Cmd+R` / `Ctrl+R`) and across folders with `Goto Symbol in Project` (`Cmd+Shift+R` / `Ctrl+Shift+R`).
   - Fold and unfold headers, MIME parts, and Base64 blocks via Sublime Text's keyboard folding commands.
   - Toggle reply quoting and comments with `Cmd+/` / `Ctrl+/`.
-  - Run all decoding and attachment export actions (`Email: Decode Base64`, `Email: Decode Encoded-Words`, `Email: Decode Quoted-Printable`, `Email: Export Attachment to File`) directly from the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`).
+  - Run all decoding, attachment saving, and delivery report actions (`Email: Decode Base64`, `Email: Decode Encoded-Words`, `Email: Decode Quoted-Printable`, `Email: Save Attachment`, `Email: See Delivery Report`) directly from the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`).
 - **No Motion or Flashing**: Highlighting is static and popups appear only on explicit user interaction, with no animations or auto-refreshing elements.
 - **Safe, Readable Popup Content**: Hover previews escape raw HTML safely, use your active theme's CSS variables (`var(--bluish)`), and respect viewport bounds (`max_width` / `max_height`) so content does not overflow smaller displays or zoomed layouts.
 

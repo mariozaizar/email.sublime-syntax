@@ -60,8 +60,11 @@ Available from the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and the scop
 ### Email: Decode Quoted-Printable
 - Unwraps soft line breaks and decodes `=XX` Quoted-Printable text or HTML bodies in place using the part's declared charset.
 
-### Email: Export Attachment to File
-- Exports binary or text-based attachments directly to disk with automatic filename and extension detection.
+### Email: Save Attachment
+- Saves binary or text-based attachments directly to disk with automatic filename and extension detection.
+
+### Email: See Delivery Report
+- Traces top-level `Date:` and `Received:` headers oldest → newest and opens a Markdown delivery report (`email-delivery-report.md`) with a fenced `eml` header summary, `Sender`/`Relay`/`Recipient` delay table, Mermaid `pie` chart, and horizontal `flowchart LR` diagram.
 
 ## Navigation, Folding & Editing *(Sublime Text 4)*
 

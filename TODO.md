@@ -14,5 +14,4 @@ Tracked feature parity items and upcoming enhancements for `email.sublime-syntax
 ## Commands & Experimental Features
 
 - [ ] `Email: Encode Base64` and `Email: Encode Quoted-Printable` commands
-- [ ] Finalize and graduate `Email: Generate Delivery Report` (Draft PR #42)
 - [ ] Finalize and graduate `Email: Anonymize Emails and Names` (Draft PR #41)
