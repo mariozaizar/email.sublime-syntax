@@ -8,6 +8,10 @@
         "command": "email_generate_delivery_report"
     },
     {
+        "caption": "Email: Anonymize Email Addresses",
+        "command": "email_anonymize"
+    },
+    {
         "caption": "Email: Decode Base64",
         "command": "email_decode_base64"
     },

@@ -15,6 +15,7 @@ A feature-rich email toolkit for [Sublime Text 4](https://www.sublimetext.com/) 
 - In-place decoding commands.
 - Save attachments to files.
 - Delivery reports.
+- Email address anonymization.
 - Terminal highlighting with bat.
 
 See **[FEATURES.md](FEATURES.md)** for the full feature overview.

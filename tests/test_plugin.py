@@ -1,9 +1,11 @@
 import ast
 import os
 import plistlib
+import random
 import unittest
 from datetime import datetime, timedelta, timezone
 from email_plugin import (
+    anonymize_email_text,
     build_delivery_report_markdown,
     decode_base64,
     decode_base64_to_bytes,
@@ -24,6 +26,7 @@ from email_plugin import (
     is_boundary_line,
     parse_delivery_route,
     parse_received_header,
+    EmailAnonymizeCommand,
     EmailDecodeBase64Command,
     EmailDecodeEncodedWordsCommand,
     EmailDecodeQuotedPrintableCommand,
@@ -807,9 +810,10 @@ class TestEmailPlugin(unittest.TestCase):
             cmd.view = view
             return cmd
 
-        # 1. Non-email view (e.g. Python file): all 4 commands hidden & disabled
+        # 1. Non-email view (e.g. Python file): all commands hidden & disabled
         py_view = MockView("print('hello')", ["source.python"])
         for cls in (
+            EmailAnonymizeCommand,
             EmailDecodeBase64Command,
             EmailDecodeEncodedWordsCommand,
             EmailDecodeQuotedPrintableCommand,
@@ -1327,6 +1331,136 @@ class TestEmailPlugin(unittest.TestCase):
         py_cmd.view = MockView("print(1)", ["source.python"], win)
         self.assertFalse(py_cmd.is_visible())
         self.assertFalse(py_cmd.is_enabled())
+
+    def test_anonymize_email_addresses_names_and_safeguards(self):
+        b64_payload = "SGVsbG8gd29ybGQhIFRoaXMgaXMgYSBCYXNlNjQgcGF5bG9hZCB3aXRoIGFsaWNlQGFjbWUuY29t"
+        raw_eml = (
+            "From alice@acme.com Mon Dec  1 14:22:09 2026\r\n"
+            "Received: from mail.acme.com ([198.51.100.10])\r\n"
+            "\tby mx.corp.org with ESMTPS for <bob@corp.org>; Mon, 01 Dec 2026 14:22:09 +0000\r\n"
+            "From: Alice Smith <alice@acme.com>\r\n"
+            "To: \"Bob Jones\" <bob@corp.org>, =?utf-8?B?Q2Fyb2wgV2FuZw==?= <carol@corp.org>\r\n"
+            "Reply-To: noreply+alerts@acme.com\r\n"
+            "Subject: Follow-up for Alice Smith and Bob Jones\r\n"
+            "Message-ID: <unique-msg-001@mail.acme.com>\r\n"
+            "In-Reply-To: <parent-msg-000@mail.corp.org>\r\n"
+            "References: <root-000@mail.corp.org> <parent-msg-000@mail.corp.org>\r\n"
+            "Content-Type: multipart/mixed; boundary=\"--=_Part_alice@acme.com_01\"\r\n"
+            "\r\n"
+            "----=_Part_alice@acme.com_01\r\n"
+            "Content-Type: text/plain; charset=\"utf-8\"\r\n"
+            "\r\n"
+            "Hi Bob Jones,\r\n"
+            "Please reply to ALICE@ACME.COM or mailto:bob@corp.org.\r\n"
+            "Best, Alice Smith (cc Carol Wang)\r\n"
+            "\r\n"
+            "----=_Part_alice@acme.com_01\r\n"
+            "Content-Type: application/octet-stream; name=\"data.bin\"\r\n"
+            "Content-ID: <cid-001@mail.acme.com>\r\n"
+            "Content-Transfer-Encoding: base64\r\n"
+            "\r\n"
+            + b64_payload + "\r\n"
+            "----=_Part_alice@acme.com_01--\r\n"
+        )
+
+        result, stats = anonymize_email_text(raw_eml, rng=random.Random(42))
+
+        # Consistent 1-to-1 mapping across MBOX From, headers, and body
+        from_line = [l for l in result.splitlines() if l.startswith("From: ")][0]
+        alice_fake_email = from_line.split("<")[1].split(">")[0]
+        alice_fake_name = from_line[len("From: "):from_line.index(" <")]
+        self.assertTrue(alice_fake_email.endswith(("@example.com", "@example.org", "@example.net")))
+        self.assertIn(f"From {alice_fake_email} Mon Dec  1 14:22:09 2026\r\n", result)
+        self.assertIn(f"Please reply to {alice_fake_email} or mailto:", result)
+        self.assertIn(f"Best, {alice_fake_name} (cc ", result)
+
+        # Original addresses and names are gone (except inside preserved IDs/boundaries/Base64)
+        self.assertEqual(stats["addresses"], 4)
+        self.assertGreaterEqual(stats["names"], 3)
+        self.assertNotIn("Alice Smith", result)
+        self.assertNotIn("Bob Jones", result)
+        self.assertNotIn("Carol Wang", result)
+        self.assertNotIn("ALICE@ACME.COM", result)
+        self.assertNotIn("bob@corp.org", result)
+        self.assertNotIn("carol@corp.org", result)
+        self.assertNotIn("noreply+alerts@acme.com", result)
+
+        # System role prefix preserved on RFC 2606 domain
+        self.assertIn("Reply-To: noreply@example.", result)
+
+        # Safeguards: Message-ID, In-Reply-To, References, Content-ID, boundary, Base64, CRLF preserved
+        self.assertIn("Message-ID: <unique-msg-001@mail.acme.com>\r\n", result)
+        self.assertIn("In-Reply-To: <parent-msg-000@mail.corp.org>\r\n", result)
+        self.assertIn("References: <root-000@mail.corp.org> <parent-msg-000@mail.corp.org>\r\n", result)
+        self.assertIn("Content-ID: <cid-001@mail.acme.com>\r\n", result)
+        self.assertIn("----=_Part_alice@acme.com_01\r\n", result)
+        self.assertIn(b64_payload + "\r\n", result)
+
+        # Command visibility, enabled state, and in-place replacement
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, is_eml, text=""):
+                self._is_eml = is_eml
+                self._text = text
+
+            def sel(self):
+                return [MockRegion(0, 0)]
+
+            def size(self):
+                return len(self._text)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def replace(self, edit, rgn, replacement):
+                self._text = self._text[:rgn.a] + replacement + self._text[rgn.b:]
+
+            def match_selector(self, pt, sel):
+                return self._is_eml and sel == "text.eml"
+
+        cmd = EmailAnonymizeCommand()
+        eml_view = MockView(True, "From: Alice Smith <alice@acme.com>\n\nHi Alice Smith\n")
+        cmd.view = eml_view
+        self.assertTrue(cmd.is_visible())
+        self.assertTrue(cmd.is_enabled())
+        cmd.run(None)
+        self.assertNotIn("alice@acme.com", eml_view._text)
+        self.assertNotIn("Alice Smith", eml_view._text)
+
+        cmd.view = MockView(False, "print(1)")
+        self.assertFalse(cmd.is_visible())
+        self.assertFalse(cmd.is_enabled())
+
+        # Bare selection, no-space quoted display name, and forwarded body header
+        bare_out, bare_stats = anonymize_email_text(
+            "Jane Doe <jane.doe@something.com>", rng=random.Random(7)
+        )
+        self.assertNotIn("Jane Doe", bare_out)
+        self.assertNotIn("jane.doe@something.com", bare_out)
+        self.assertRegex(bare_out, r"^[A-Z][a-z]+ [A-Z][a-z]+ <[a-z]+\.[a-z]+@example\.(?:com|org|net)>$")
+        self.assertEqual(bare_stats, {"addresses": 1, "names": 1})
+
+        nospace_out, _ = anonymize_email_text(
+            'From: "Jane Doe"<jane.doe@something.com>\n', rng=random.Random(7)
+        )
+        self.assertNotIn("Jane Doe", nospace_out)
+        self.assertRegex(nospace_out, r'^From: "[A-Z][a-z]+ [A-Z][a-z]+"<[a-z]+\.[a-z]+@example\.(?:com|org|net)>\n$')
+
+        fwd_out, _ = anonymize_email_text(
+            "Subject: Fwd\n\n> From: Dana Lee <dana@company.io>\nHi Dana Lee,\n",
+            rng=random.Random(7),
+        )
+        self.assertNotIn("Dana Lee", fwd_out)
+        self.assertNotIn("dana@company.io", fwd_out)
+        fwd_name = fwd_out.split("> From: ")[1].split(" <")[0]
+        self.assertIn(f"Hi {fwd_name},\n", fwd_out)
 
 
 if __name__ == '__main__':

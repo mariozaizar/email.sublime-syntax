@@ -11,7 +11,6 @@ Tracked feature parity items and upcoming enhancements for `email.sublime-syntax
 
 - [ ] Email authoring snippets (`.sublime-snippet` for plain-text, HTML, multipart, and attachments `.eml` templates)
 
-## Commands & Experimental Features
+## Commands
 
 - [ ] `Email: Encode Base64` and `Email: Encode Quoted-Printable` commands
-- [ ] Finalize and graduate `Email: Anonymize Emails and Names` (Draft PR #41)

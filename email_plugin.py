@@ -17,6 +17,7 @@ import html
 import mimetypes
 import os
 import quopri
+import random
 import re
 from base64 import b64decode
 from datetime import datetime, timezone
@@ -759,6 +760,324 @@ class EmailExportAttachmentCommand(sublime_plugin.TextCommand):
 class EmailExportBase64Command(EmailExportAttachmentCommand):
     """Backwards-compatible alias for EmailExportAttachmentCommand."""
     pass
+
+
+_ANON_IDENTITIES = (
+    ('Jon Snow', 'jon.snow@example.com'),
+    ('Arya Stark', 'arya.stark@example.org'),
+    ('Tyrion Lannister', 'tyrion.lannister@example.net'),
+    ('Daenerys Targaryen', 'daenerys.targaryen@example.com'),
+    ('Sansa Stark', 'sansa.stark@example.org'),
+    ('Jaime Lannister', 'jaime.lannister@example.net'),
+    ('Cersei Lannister', 'cersei.lannister@example.com'),
+    ('Eddard Stark', 'eddard.stark@example.org'),
+    ('Bran Stark', 'bran.stark@example.net'),
+    ('Robb Stark', 'robb.stark@example.com'),
+    ('Catelyn Stark', 'catelyn.stark@example.org'),
+    ('Tywin Lannister', 'tywin.lannister@example.net'),
+    ('Sandor Clegane', 'sandor.clegane@example.com'),
+    ('Brienne Tarth', 'brienne.tarth@example.org'),
+    ('Jorah Mormont', 'jorah.mormont@example.net'),
+    ('Samwell Tarly', 'samwell.tarly@example.com'),
+    ('Davos Seaworth', 'davos.seaworth@example.org'),
+    ('Petyr Baelish', 'petyr.baelish@example.net'),
+    ('Theon Greyjoy', 'theon.greyjoy@example.com'),
+    ('Yara Greyjoy', 'yara.greyjoy@example.org'),
+    ('Stannis Baratheon', 'stannis.baratheon@example.net'),
+    ('Robert Baratheon', 'robert.baratheon@example.com'),
+    ('Margaery Tyrell', 'margaery.tyrell@example.org'),
+    ('Olenna Tyrell', 'olenna.tyrell@example.net'),
+    ('Oberyn Martell', 'oberyn.martell@example.com'),
+)
+_ANON_DOMAINS = ('example.com', 'example.org', 'example.net')
+_ANON_SYSTEM_ROLES = (
+    'noreply', 'no-reply', 'donotreply', 'do-not-reply',
+    'mailer-daemon', 'postmaster', 'bounces', 'bounce',
+    'notifications', 'alerts', 'daemon',
+)
+_ANON_SKIP_HEADERS_RE = re.compile(
+    r'^(?:Message-ID|In-Reply-To|References|Content-ID|Resent-Message-ID|'
+    r'Content-Type|Content-Disposition|Content-Transfer-Encoding):',
+    re.IGNORECASE,
+)
+_ANON_NO_DISPLAY_NAME_HEADERS_RE = re.compile(
+    r'^(?:Received|DKIM-Signature|DomainKey-Signature|Message-Signature|'
+    r'ARC-[A-Za-z0-9-]+|Authentication-Results|Received-SPF):',
+    re.IGNORECASE,
+)
+_ANON_MBOX_ENVELOPE_RE = re.compile(
+    r'^From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+'
+    r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+'
+)
+_ANON_CTE_BASE64_RE = re.compile(
+    r'^Content-Transfer-Encoding:[ \t]*base64\b',
+    re.IGNORECASE,
+)
+_ANON_EMAIL_PATTERN = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
+_ANON_QUOTED_ADDR_RE = re.compile(
+    r'"([^"\r\n]+)"([ \t]*)<(' + _ANON_EMAIL_PATTERN + r')>'
+)
+_ANON_ENCODED_ADDR_RE = re.compile(
+    r'((?:^|(?<=[:,]))[ \t]*)((?:=\?[^?\s]+\?[bBqQ]\?[^?\s]+\?=[ \t]*)+)<('
+    + _ANON_EMAIL_PATTERN + r')>'
+)
+_ANON_UNQUOTED_ADDR_RE = re.compile(
+    r'((?:^|(?<=[:,]))[ \t]*)'
+    r'([^\s"<>,;:=()?@](?:[^"<>,;:=()@\r\n]{0,120}[^\s"<>,;:=()?@])?)'
+    r'([ \t]*)<(' + _ANON_EMAIL_PATTERN + r')>'
+)
+_ANON_FORWARDED_ADDR_HEADER_RE = re.compile(
+    r'^[ \t>]*?(?:From|To|Cc|Bcc|Reply-To|Sender):',
+    re.IGNORECASE,
+)
+_ANON_BARE_EMAIL_RE = re.compile(
+    r'(?<![a-zA-Z0-9._%+-])(' + _ANON_EMAIL_PATTERN + r')(?![a-zA-Z0-9-])(?!(?:\.[a-zA-Z0-9]))'
+)
+
+
+class _AnonymizerState:
+    """Maintains consistent 1-to-1 fake email/name mappings within one run."""
+
+    def __init__(self, rng=None):
+        self.rng = rng if rng is not None else random.Random()
+        self.addr_map = {}  # real_lower -> (fake_name, fake_email)
+        self.name_map = {}  # real_name -> fake_name
+        self.generated_emails = set()  # fake_email_lower already emitted
+        self._role_counts = {}
+        self._identities = list(_ANON_IDENTITIES)
+        self.rng.shuffle(self._identities)
+        self._identity_idx = 0
+        self._fallback_counter = 0
+
+    def _next_person(self):
+        if self._identity_idx < len(self._identities):
+            identity = self._identities[self._identity_idx]
+            self._identity_idx += 1
+            return identity
+        self._fallback_counter += 1
+        n = self._fallback_counter
+        domain = _ANON_DOMAINS[(n - 1) % len(_ANON_DOMAINS)]
+        return f'User {n}', f'user{n}@{domain}'
+
+    def get_identity(self, real_email: str):
+        key = real_email.lower()
+        if key in self.addr_map:
+            return self.addr_map[key]
+
+        local_part = key.split('@', 1)[0]
+        matched_role = None
+        for role in _ANON_SYSTEM_ROLES:
+            if (
+                local_part == role
+                or local_part.startswith(role + '+')
+                or local_part.startswith(role + '-')
+            ):
+                matched_role = role
+                break
+
+        if matched_role:
+            count = self._role_counts.get(matched_role, 0)
+            self._role_counts[matched_role] = count + 1
+            domain = _ANON_DOMAINS[count % len(_ANON_DOMAINS)]
+            suffix = '' if count == 0 else f'-{count + 1}'
+            fake_email = f'{matched_role}{suffix}@{domain}'
+            fake_name = matched_role.replace('-', ' ').title()
+            identity = (fake_name, fake_email)
+        else:
+            identity = self._next_person()
+
+        self.addr_map[key] = identity
+        self.generated_emails.add(identity[1].lower())
+        return identity
+
+    def record_name(self, raw_name: str, fake_name: str):
+        cleaned = raw_name.strip()
+        if cleaned and len(cleaned) >= 3 and '=?' not in cleaned:
+            self.name_map[cleaned] = fake_name
+        if '=?' in cleaned:
+            decoded = decode_encoded_words(cleaned).strip()
+            if decoded and len(decoded) >= 3:
+                self.name_map[decoded] = fake_name
+
+
+def anonymize_email_text(text: str, state=None, rng=None):
+    """Consistently anonymize email addresses and associated display names.
+
+    Randomly assigns each unique identified address and its associated display
+    name from the built-in identity list, replacing all occurrences consistently
+    within the run while preserving CRLF/LF line endings, ID headers, MIME
+    boundaries, and Base64 payload blocks.
+
+    Returns (anonymized_text, stats_dict).
+    """
+    if state is None:
+        state = _AnonymizerState(rng=rng)
+
+    lines = text.splitlines(keepends=True)
+    processed = []
+    # Track per-line flags so Pass 2 knows which lines are safe for name substitution
+    line_flags = []  # (skip_all, skip_display_name)
+
+    in_headers = True
+    current_header_is_id = False
+    current_header_no_name = False
+    pending_base64 = False
+    in_base64_body = False
+
+    for line in lines:
+        stripped = line.strip()
+
+        # MIME boundary resets part header state and exits Base64 body
+        if stripped.startswith('--') and len(stripped) > 2 and ' ' not in stripped:
+            in_headers = True
+            current_header_is_id = False
+            current_header_no_name = False
+            pending_base64 = False
+            in_base64_body = False
+            processed.append(line)
+            line_flags.append((True, True))
+            continue
+
+        # MBOX envelope line resets message header state
+        if _ANON_MBOX_ENVELOPE_RE.match(line):
+            in_headers = True
+            current_header_is_id = False
+            current_header_no_name = True
+            pending_base64 = False
+            in_base64_body = False
+            new_line = _ANON_BARE_EMAIL_RE.sub(
+                lambda m: state.get_identity(m.group(1))[1], line
+            )
+            processed.append(new_line)
+            line_flags.append((False, True))
+            continue
+
+        if in_headers:
+            if not stripped:
+                in_headers = False
+                current_header_is_id = False
+                current_header_no_name = False
+                if pending_base64:
+                    in_base64_body = True
+                    pending_base64 = False
+                processed.append(line)
+                line_flags.append((True, True))
+                continue
+
+            if not line[0].isspace():
+                current_header_is_id = bool(_ANON_SKIP_HEADERS_RE.match(line))
+                current_header_no_name = bool(_ANON_NO_DISPLAY_NAME_HEADERS_RE.match(line))
+                if _ANON_CTE_BASE64_RE.match(line):
+                    pending_base64 = True
+
+            if current_header_is_id:
+                processed.append(line)
+                line_flags.append((True, True))
+                continue
+        else:
+            if in_base64_body:
+                processed.append(line)
+                line_flags.append((True, True))
+                continue
+
+        allow_display_names = not current_header_no_name
+
+        def _repl_quoted(m):
+            orig_name, ws, addr = m.group(1), m.group(2), m.group(3)
+            if addr.lower() in state.generated_emails:
+                return m.group(0)
+            fake_name, fake_email = state.get_identity(addr)
+            state.record_name(orig_name, fake_name)
+            return f'"{fake_name}"{ws}<{fake_email}>'
+
+        def _repl_encoded(m):
+            prefix, orig_name, addr = m.group(1), m.group(2), m.group(3)
+            if addr.lower() in state.generated_emails:
+                return m.group(0)
+            fake_name, fake_email = state.get_identity(addr)
+            state.record_name(orig_name, fake_name)
+            return f'{prefix}{fake_name} <{fake_email}>'
+
+        def _repl_unquoted(m):
+            prefix, orig_name, ws, addr = m.group(1), m.group(2), m.group(3), m.group(4)
+            if addr.lower() in state.generated_emails:
+                return m.group(0)
+            fake_name, fake_email = state.get_identity(addr)
+            state.record_name(orig_name, fake_name)
+            return f'{prefix}{fake_name}{ws}<{fake_email}>'
+
+        new_line = line
+        if allow_display_names:
+            new_line = _ANON_QUOTED_ADDR_RE.sub(_repl_quoted, new_line)
+            if in_headers or _ANON_FORWARDED_ADDR_HEADER_RE.match(new_line):
+                new_line = _ANON_ENCODED_ADDR_RE.sub(_repl_encoded, new_line)
+                new_line = _ANON_UNQUOTED_ADDR_RE.sub(_repl_unquoted, new_line)
+
+        def _repl_bare(m):
+            addr = m.group(1)
+            if addr.lower() in state.generated_emails:
+                return addr
+            return state.get_identity(addr)[1]
+
+        new_line = _ANON_BARE_EMAIL_RE.sub(_repl_bare, new_line)
+        processed.append(new_line)
+        line_flags.append((False, current_header_no_name))
+
+    # Pass 2: Replace standalone mentions of captured display names (longest first)
+    if state.name_map:
+        sorted_names = sorted(state.name_map.keys(), key=len, reverse=True)
+        name_pattern = re.compile(
+            r'(?<!\w)(' + '|'.join(re.escape(n) for n in sorted_names) + r')(?!\w)',
+            re.IGNORECASE,
+        )
+        lookup_lower = {k.lower(): v for k, v in state.name_map.items()}
+        for idx, (line, (skip_all, skip_names)) in enumerate(zip(processed, line_flags)):
+            if skip_all or skip_names:
+                continue
+            processed[idx] = name_pattern.sub(
+                lambda m: lookup_lower.get(m.group(1).lower(), m.group(1)),
+                line,
+            )
+
+    stats = {
+        'addresses': len(state.addr_map),
+        'names': len(state.name_map),
+    }
+    return ''.join(processed), stats
+
+
+class EmailAnonymizeCommand(sublime_plugin.TextCommand):
+    """Consistently anonymize email addresses and associated names in place."""
+
+    def run(self, edit):
+        non_empty = [sel for sel in self.view.sel() if not sel.empty()]
+        regions = non_empty if non_empty else [_make_region(0, self.view.size())]
+
+        state = _AnonymizerState()
+        changed = False
+        # Replace in reverse order so earlier region offsets remain valid
+        for rgn in reversed(regions):
+            original = self.view.substr(rgn)
+            anonymized, _ = anonymize_email_text(original, state=state)
+            if anonymized != original:
+                self.view.replace(edit, rgn, anonymized)
+                changed = True
+
+        if sublime:
+            addr_count = len(state.addr_map)
+            name_count = len(state.name_map)
+            if changed:
+                sublime.status_message(
+                    f'Anonymized {addr_count} address(es) and {name_count} name(s).'
+                )
+            else:
+                sublime.status_message('No email addresses found to anonymize.')
+
+    def is_visible(self):
+        return _is_email_view(self.view)
+
+    def is_enabled(self):
+        return _is_email_view(self.view)
 
 
 _HEADER_NAME_RE = re.compile(r'^([A-Za-z0-9-]+):[ \t]*(.*)$')
