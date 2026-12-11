@@ -4,24 +4,45 @@
         "id": "email",
         "children": [
             {
-                "caption": "Decode Base64",
-                "command": "email_decode_base64"
-            },
-            {
-                "caption": "Decode Encoded-Words",
-                "command": "email_decode_encoded_words"
-            },
-            {
-                "caption": "Decode Quoted-Printable",
-                "command": "email_decode_quoted_printable"
-            },
-            {
                 "caption": "Save Attachment",
                 "command": "email_export_attachment"
             },
             {
                 "caption": "See Delivery Report",
                 "command": "email_generate_delivery_report"
+            },
+            {
+                "caption": "-"
+            },
+            {
+                "caption": "Base64",
+                "id": "email_base64",
+                "children": [
+                    {
+                        "caption": "Decode",
+                        "command": "email_decode_base64"
+                    }
+                ]
+            },
+            {
+                "caption": "Quoted-Printable",
+                "id": "email_quoted_printable",
+                "children": [
+                    {
+                        "caption": "Decode",
+                        "command": "email_decode_quoted_printable"
+                    }
+                ]
+            },
+            {
+                "caption": "Encoded-Words",
+                "id": "email_encoded_words",
+                "children": [
+                    {
+                        "caption": "Decode",
+                        "command": "email_decode_encoded_words"
+                    }
+                ]
             }
         ]
     }

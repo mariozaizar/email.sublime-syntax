@@ -1,35 +1,29 @@
-# Email.sublime-syntax
+# email.sublime-syntax
 
-Feature-rich email support for [Sublime Text 4](https://www.sublimetext.com/) and [bat](https://github.com/sharkdp/bat), built on **Sublime Text syntax definitions** and open email standards.
+![email.sublime-syntax](images/social.png)
 
-![Email.sublime-syntax preview](.github/social.png)
+[![Package Control](https://img.shields.io/packagecontrol/dt/EML%20(E-Mail)?label=Package%20Control)](https://packagecontrol.io/packages/EML%20(E-Mail))
+[![GitHub Release](https://img.shields.io/github/v/release/mariozaizar/email.sublime-syntax?label=Release)](https://github.com/mariozaizar/email.sublime-syntax/releases)
 
-## Highlights
+A feature-rich email toolkit for [Sublime Text 4](https://www.sublimetext.com/) and [bat](https://github.com/sharkdp/bat), built on open RFC standards, created with ❤ by [@mariozaizar](https://about.me/mariozaizar) in California, US.
 
-### Headers & Delivery Traces
-- Highlights standard, authentication (`DKIM`, `SPF`, `ARC`), custom `X-*`, MIME, and multi-hop `Received:` headers with relay IPs, protocols, TLS details, and timestamps.
+## Features
 
-### Nested MIME & Embedded Formats
-- Separates nested multipart sections and highlights embedded HTML (including AMP HTML and Quoted-Printable HTML), XML, JSON, `.ics` invites, `.diff`/`.patch` files, and attached `.eml` messages.
+- Syntax highlighting for headers, delivery traces, nested MIME, and embedded formats.
+- Built-in navigation (`Goto Symbol`) and code folding.
+- Hover previews for Base64 images, decoded text, encoded-words, and timestamps.
+- In-place decoding commands.
+- Save attachments to files.
+- Delivery reports.
+- Terminal highlighting with bat.
 
-### Hover Previews *(Sublime Text 4)*
-- Preview inline Base64 images, decoded Base64 text blocks, decoded RFC 2047 encoded-words, and compact Local + UTC timestamps on hover, even in multi-megabyte emails.
-
-### In-Place Decode & Export *(Sublime Text 4)*
-- Decode Base64, Encoded-Words, and Quoted-Printable right in place, or export binary and text attachments straight to disk.
-
-### Folding & Quick Navigation *(Sublime Text 4)*
-- Fold wrapped headers, MIME parts, and Base64 blobs, jump through message structure with `Goto Symbol`, or search folders by `Message-ID`.
-
-### Theme-Native
-- Uses standard Sublime Text scopes so emails look crisp across any dark or light color scheme.
-
-See **[FEATURES.md](FEATURES.md)** for the complete feature guide and shortcuts.
+See **[FEATURES.md](FEATURES.md)** for the full feature overview.
 
 ## Screenshots
 
-![Email.sublime-syntax demo in Sublime Text 4](.github/ST4-demo.png)
-![Email.sublime-syntax demo in bat](.github/BAT-demo.png)
+![Sublime Text 4 in dark mode](images/dark.png)
+
+![Sublime Text 4 in light mode](images/light.png)
 
 ## Installation
 
@@ -41,29 +35,25 @@ See **[FEATURES.md](FEATURES.md)** for the complete feature guide and shortcuts.
 
 For manual git setup, local development symlinks, or bat integration, see **[INSTALL.md](INSTALL.md)**.
 
-## FAQ
-
-- **Does this work with Sublime Text 3?**
-  No. `v1.0.0+` requires **Sublime Text 4 (Build 4143+)**. For **Sublime Text 3** (and **TextMate 2**), use the dedicated [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage) package — Package Control installs it automatically for Sublime Text 3 when you install **EML (E-Mail)**.
-- **Does this work with Pulsar?**
-  No. For **Pulsar**, use the dedicated [language-eml](https://github.com/mariozaizar/language-eml) package — you can install it directly from Pulsar's package manager or via `ppm install language-eml`.
-
 ## References
 
 - **Package Control**:
   - [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail))
 - **Documentation**:
   - [FEATURES.md](FEATURES.md)
+  - [TODO.md](TODO.md)
   - [INSTALL.md](INSTALL.md)
   - [CHANGELOG.md](CHANGELOG.md)
   - [CONTRIBUTING.md](CONTRIBUTING.md)
+  - [RELEASE.md](RELEASE.md)
 - **Community & Policies**:
   - [ACCESSIBILITY.md](ACCESSIBILITY.md)
   - [SECURITY.md](SECURITY.md)
   - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
   - [LICENSE.md](LICENSE.md)
 - **Sibling Packages**:
+  - [vscode-email](https://github.com/mariozaizar/vscode-email) *(Visual Studio Code & Open VSX)*
   - [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage) *(Sublime Text 3 & TextMate 2)*
-  - [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar & Atom)*
   - [zed-email](https://github.com/mariozaizar/zed-email) *(Zed)*
-- **Created by**: [@mariozaizar](https://about.me/mariozaizar)
+  - [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar & Atom)*
+  - [emails](https://github.com/mariozaizar/emails) *(Shared test fixture corpus)*
