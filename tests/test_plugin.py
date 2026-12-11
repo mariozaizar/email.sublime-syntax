@@ -12,6 +12,8 @@ from email_plugin import (
     decode_encoded_words,
     decode_quoted_printable,
     detect_image_mime,
+    encode_base64,
+    encode_quoted_printable,
     extract_attachment_filename,
     extract_charset,
     extract_quoted_printable_region,
@@ -30,6 +32,8 @@ from email_plugin import (
     EmailDecodeBase64Command,
     EmailDecodeEncodedWordsCommand,
     EmailDecodeQuotedPrintableCommand,
+    EmailEncodeBase64Command,
+    EmailEncodeQuotedPrintableCommand,
     EmailExportAttachmentCommand,
     EmailExportBase64Command,
     EmailGenerateDeliveryReportCommand,
@@ -817,6 +821,8 @@ class TestEmailPlugin(unittest.TestCase):
             EmailDecodeBase64Command,
             EmailDecodeEncodedWordsCommand,
             EmailDecodeQuotedPrintableCommand,
+            EmailEncodeBase64Command,
+            EmailEncodeQuotedPrintableCommand,
             EmailExportAttachmentCommand,
         ):
             cmd = make_cmd(cls, py_view)
@@ -1461,6 +1467,91 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertNotIn("dana@company.io", fwd_out)
         fwd_name = fwd_out.split("> From: ")[1].split(" <")[0]
         self.assertIn(f"Hi {fwd_name},\n", fwd_out)
+
+    def test_encode_base64_and_quoted_printable_commands(self):
+        # 1. Base64 wrapping at 76 chars and round-trip with UTF-8
+        original = "Hello from email.sublime-syntax!\nLine 2 with UTF-8: café 🚀 " + ("x" * 60)
+        encoded_b64 = encode_base64(original, line_width=76)
+        for line in encoded_b64.splitlines():
+            self.assertLessEqual(len(line), 76)
+        self.assertEqual(decode_base64(encoded_b64), original)
+        self.assertEqual(encode_base64(""), "")
+
+        # 2. Quoted-Printable soft line breaks, trailing whitespace, '=' escaping, and round-trip
+        qp_original = (
+            "Café = 100% ready for testing with a long line that should soft-wrap cleanly "
+            "at seventy-six characters.   \nSecond line\t"
+        )
+        encoded_qp = encode_quoted_printable(qp_original, line_width=76)
+        self.assertIn("=\n", encoded_qp)
+        self.assertIn("=3D", encoded_qp)
+        self.assertIn("=20\n", encoded_qp)
+        self.assertTrue(encoded_qp.endswith("=09"))
+        for line in encoded_qp.splitlines():
+            self.assertLessEqual(len(line), 76)
+        self.assertEqual(decode_quoted_printable(encoded_qp, charset="utf-8"), qp_original)
+        self.assertEqual(encode_quoted_printable(""), "")
+
+        # 3. Command visibility, enabled state, selection & line fallback
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text, scopes, sels=None):
+                self._text = text
+                self._scopes = scopes
+                self._sels = sels if sels is not None else [MockRegion(0, 0)]
+
+            def sel(self):
+                return list(self._sels)
+
+            def line(self, rgn):
+                pt = rgn.b if hasattr(rgn, "b") else rgn
+                start = self._text.rfind("\n", 0, pt) + 1
+                end = self._text.find("\n", pt)
+                if end == -1:
+                    end = len(self._text)
+                return MockRegion(start, end)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def replace(self, edit, rgn, replacement):
+                self._text = self._text[:rgn.a] + replacement + self._text[rgn.b:]
+
+            def match_selector(self, pt, selector):
+                return any(s.startswith(selector.strip()) for s in self._scopes)
+
+        # Empty line -> visible in text.eml, disabled
+        empty_view = MockView("", ["text.eml"])
+        for cls in (EmailEncodeBase64Command, EmailEncodeQuotedPrintableCommand):
+            cmd = cls()
+            cmd.view = empty_view
+            self.assertTrue(cmd.is_visible())
+            self.assertFalse(cmd.is_enabled())
+
+        # Selection encoding for Base64
+        b64_view = MockView("Body: Hello Café", ["text.eml"], [MockRegion(6, 16)])
+        b64_cmd = EmailEncodeBase64Command()
+        b64_cmd.view = b64_view
+        self.assertTrue(b64_cmd.is_visible())
+        self.assertTrue(b64_cmd.is_enabled())
+        b64_cmd.run(None)
+        self.assertEqual(b64_view._text, "Body: " + encode_base64("Hello Café"))
+
+        # Empty selection falls back to current line for Quoted-Printable
+        qp_view = MockView("Café = 100%\nNext line", ["text.eml"], [MockRegion(2, 2)])
+        qp_cmd = EmailEncodeQuotedPrintableCommand()
+        qp_cmd.view = qp_view
+        self.assertTrue(qp_cmd.is_visible())
+        self.assertTrue(qp_cmd.is_enabled())
+        qp_cmd.run(None)
+        self.assertEqual(qp_view._text, "Caf=C3=A9 =3D 100%\nNext line")
 
 
 if __name__ == '__main__':
