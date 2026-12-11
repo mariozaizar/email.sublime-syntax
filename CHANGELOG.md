@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-10
+
+### Added
+
+#### Email Address Anonymizer Command
+- Added `Email: Anonymize Email Addresses` (`email_anonymize`) to the Command Palette and the primary actions section of the `Email` context menu, performing consistent 2-pass replacement of email addresses and associated display names (quoted, unquoted, RFC 2047 encoded-words, and standalone body mentions) across RFC 2606 domains (`example.com`, `example.org`, `example.net`) while preserving system role prefixes (`noreply`, `postmaster`, etc.), ID/MIME headers, MIME boundaries, Base64 payloads, and `CRLF`/`LF` line endings in `email_plugin.py` ([#41](https://github.com/mariozaizar/email.sublime-syntax/pull/41)).
+
 ## [1.2.1] - 2026-12-10
 
 ### Changed
@@ -707,7 +714,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
 - CI workflows for CodeQL and OSSAR security analysis.
 - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.1.0...v1.1.1

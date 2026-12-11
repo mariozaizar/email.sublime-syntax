@@ -66,6 +66,9 @@ Available from the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and the scop
 ### Email: See Delivery Report
 - Traces top-level `Date:` and `Received:` headers oldest → newest and opens a Markdown delivery report (`email-delivery-report.md`) with a fenced `eml` header summary, `Sender`/`Relay`/`Recipient` delay table, Mermaid `pie` chart, and horizontal `flowchart LR` diagram.
 
+### Email: Anonymize Email Addresses
+- Consistently replaces email addresses and associated display names (quoted, unquoted, RFC 2047 encoded, and standalone body mentions) in place using RFC 2606 safe domains (`example.com`, `example.org`, `example.net`), while preserving `Message-ID` headers, MIME boundaries, Base64 payloads, system role prefixes, and `CRLF` line endings.
+
 ## Navigation, Folding & Editing *(Sublime Text 4)*
 
 ### Code Folding
