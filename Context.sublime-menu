@@ -16,8 +16,12 @@
                 "command": "email_decode_quoted_printable"
             },
             {
-                "caption": "Export Attachment to File",
+                "caption": "Save Attachment",
                 "command": "email_export_attachment"
+            },
+            {
+                "caption": "See Delivery Report",
+                "command": "email_generate_delivery_report"
             }
         ]
     }

@@ -4,6 +4,7 @@ import plistlib
 import unittest
 from datetime import datetime, timedelta, timezone
 from email_plugin import (
+    build_delivery_report_markdown,
     decode_base64,
     decode_base64_to_bytes,
     decode_encoded_words,
@@ -14,16 +15,21 @@ from email_plugin import (
     extract_quoted_printable_region,
     find_attachment_and_filename,
     find_base64_and_filename,
+    format_duration_seconds,
+    format_hop_delay,
     format_relative_time,
     get_message_boundaries,
     get_mime_part_headers,
     is_attachment_mime_part,
     is_boundary_line,
+    parse_delivery_route,
+    parse_received_header,
     EmailDecodeBase64Command,
     EmailDecodeEncodedWordsCommand,
     EmailDecodeQuotedPrintableCommand,
     EmailExportAttachmentCommand,
     EmailExportBase64Command,
+    EmailGenerateDeliveryReportCommand,
     EmailViewListener,
 )
 
@@ -1004,6 +1010,323 @@ class TestEmailPlugin(unittest.TestCase):
         from_html = listener.hover_encoded_word(pt_sjis)
         self.assertIn("&lt;sender@example.com&gt;", from_html)
         self.assertNotIn("=?Shift_JIS?", from_html)
+
+    def test_delivery_route_parser_and_mermaid_diagram(self):
+        # Verify the synced corpus fixture parses cleanly
+        fixture_path = os.path.join(
+            FIXTURES_ROOT, "headers", "received_headers.eml"
+        )
+        with open(fixture_path, "r", encoding="utf-8") as f:
+            fixture_route = parse_delivery_route(f.read())
+        self.assertGreaterEqual(len(fixture_route["hops"]), 4)
+
+        eml_text = (
+            "Delivered-To: recipient@example.com\n"
+            "Received: by 2002:a05:6402:1389:b0:5a1:2c3d:4e5f with SMTP id x12csp987654edc;\n"
+            "        Tue, 01 Dec 2026 12:32:01 -0800 (PST)\n"
+            "Received: from mx.example.com (mx.example.com [198.51.100.12])\n"
+            "        by imap-relay-02.example.com (Dovecot) with LMTP id d8f9a1b2c3\n"
+            "        for <recipient@example.com>;\n"
+            "        Tue, 01 Dec 2026 12:31:56 -0800 (PST)\n"
+            "Received: from spam-filter-01.example.net (spam-filter-01.example.net [203.0.113.45])\n"
+            "        by mx.example.com (Postfix) with ESMTPS id 4R8x9Z3m2Nz1234\n"
+            "        for <recipient@example.com>;\n"
+            "        Tue, 01 Dec 2026 12:31:30 -0800 (PST)\n"
+            "Received: from mail-sor-f41.google.com (mail-sor-f41.google.com [209.85.220.41])\n"
+            "        by spam-filter-01.example.net with ESMTPS id 9k2LMN-000456-78\n"
+            "        for <recipient@example.com>;\n"
+            "        Tue, 01 Dec 2026 20:30:08 +0000 (UTC)\n"
+            "Received: from [IPv6:2001:db8:85a3::8a2e:370:7334] (helo=outbound.example.com)\n"
+            "        by mail-sor-f41.google.com with ESMTPSA\n"
+            "        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256)\n"
+            "        id 1r9ABC-000123-45\n"
+            "        for <recipient@example.com>; Tue, 01 Dec 2026 20:30:10 +0000 (UTC)\n"
+            "Received: from NAM10-DM6-obe.outbound.protection.outlook.com (40.107.93.55)\n"
+            "        by BYAPR05MB5432.namprd05.prod.outlook.com (2603:10b6:a03:120::18)\n"
+            "        with Microsoft SMTP Server (version=TLS1_2,\n"
+            "        cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.7123.18\n"
+            "        via Frontend Transport; Tue, 01 Dec 2026 20:29:55 +0000\n"
+            "From: Alice Smith <alice@example.com>\n"
+            "To: Bob Jones <recipient@example.com>\n"
+            "Subject: Multi-Hop Received Header Trace Fixture\n"
+            "Date: Tue, 01 Dec 2026 12:29:50 -0800\n"
+            "\n"
+            "Body\n"
+        )
+
+        route = parse_delivery_route(eml_text)
+        self.assertEqual(route["subject"], "Multi-Hop Received Header Trace Fixture")
+        self.assertIsNotNone(route["date"])
+        self.assertEqual(len(route["hops"]), 6)
+
+        # Oldest -> newest ordering
+        h1, h2, h3, h4, h5, h6 = route["hops"]
+        self.assertEqual(h1["from_host"], "NAM10-DM6-obe.outbound.protection.outlook.com")
+        self.assertEqual(h1["by_host"], "BYAPR05MB5432.namprd05.prod.outlook.com")
+        self.assertEqual(h1["protocol"], "Microsoft")
+        self.assertEqual(h1["tls"], "TLS1_2")
+        self.assertEqual(h1["delay_seconds"], 5.0)
+
+        self.assertEqual(h2["from_host"], "[IPv6:2001:db8:85a3::8a2e:370:7334]")
+        self.assertEqual(h2["by_host"], "mail-sor-f41.google.com")
+        self.assertEqual(h2["protocol"], "ESMTPSA")
+        self.assertEqual(h2["tls"], "TLS1_3")
+        self.assertEqual(h2["delay_seconds"], 15.0)
+
+        self.assertEqual(h3["from_host"], "mail-sor-f41.google.com")
+        self.assertEqual(h3["by_host"], "spam-filter-01.example.net")
+        self.assertEqual(h3["delay_seconds"], -2.0)
+
+        self.assertEqual(h4["from_host"], "spam-filter-01.example.net")
+        self.assertEqual(h4["by_host"], "mx.example.com")
+        self.assertEqual(h4["delay_seconds"], 82.0)
+
+        self.assertEqual(h5["by_host"], "imap-relay-02.example.com")
+        self.assertEqual(h5["delay_seconds"], 26.0)
+
+        self.assertIsNone(h6["from_host"])
+        self.assertEqual(h6["by_host"], "2002:a05:6402:1389:b0:5a1:2c3d:4e5f")
+        self.assertEqual(h6["delay_seconds"], 5.0)
+
+        # Total time from Date (20:29:50 UTC) to newest hop (20:32:01 UTC) = 2m 11s
+        self.assertEqual(route["total_seconds"], 131.0)
+
+        md = build_delivery_report_markdown(eml_text)
+        self.assertIn("# Email Delivery Report\n", md)
+        self.assertNotIn("received_headers.eml", md)
+        self.assertIn(
+            "```eml\n"
+            "Subject: Multi-Hop Received Header Trace Fixture\n"
+            "From: Alice Smith <alice@example.com>\n"
+            "To: Bob Jones <recipient@example.com>\n"
+            "Delivered-To: recipient@example.com\n"
+            "Date: Tue, 01 Dec 2026 12:29:50 -0800\n"
+            "```\n",
+            md,
+        )
+        self.assertIn("```mermaid\nflowchart LR", md)
+        self.assertIn('S0(["<b>Sender</b><br/><small>alice@example.com</small>"])', md)
+        self.assertIn('H1["<b>Relay 1</b><br/><small>BYAPR05MB5432.namprd05.prod.outlook.com</small>"]', md)
+        self.assertIn('H6["<b>Relay 6</b><br/><small>2002:a05:6402:1389:b0:5a1:2c3d:4e5f</small>"]', md)
+        self.assertIn('D0(["<b>Recipient</b><br/><small>recipient@example.com</small>"])', md)
+        self.assertIn('S0 -->|"5s"| H1', md)
+        self.assertIn('H2 -->|"⚠ -2s (clock skew)"| H3', md)
+        self.assertIn('H5 -->|"5s"| H6', md)
+        self.assertIn('H6 -->|"Delivered"| D0', md)
+        self.assertIn("classDef origin", md)
+        self.assertNotIn("classDef proto_", md)
+        self.assertIn("classDef dest", md)
+        self.assertNotIn("## Hop Summary", md)
+        self.assertIn("| Relay | Host | Timestamp | Delay |\n| :---: | --- | --- | :---: |", md)
+        self.assertIn("| Sender | Alice Smith &lt;alice@example.com&gt; | Tue, 01 Dec 2026 12:29:50 -0800 | 0s |", md)
+        self.assertIn("| Relay 1 | BYAPR05MB5432.namprd05.prod.outlook.com | Tue, 01 Dec 2026 20:29:55 +0000 | 5s |", md)
+        self.assertIn("| Relay 6 | 2002:a05:6402:1389:b0:5a1:2c3d:4e5f | Tue, 01 Dec 2026 12:32:01 -0800 (PST) | 5s |", md)
+        self.assertIn("| Recipient | recipient@example.com |  | 2m 11s |", md)
+        self.assertNotIn("- **Hops**:", md)
+        self.assertNotIn("## Delay Breakdown", md)
+        pie_section = md[md.index("```mermaid\npie\n"):]
+        self.assertIn("```mermaid\npie\n", pie_section)
+        self.assertNotIn("    title ", pie_section)
+        # Slices stay in chronological delivery order (Relay 1 -> Relay 2 -> Relay 4 -> Relay 5 -> Relay 6); clock-skewed Relay 3 excluded
+        self.assertIn('"Relay 4: 62%" : 82', pie_section)
+        self.assertNotIn('"Relay 3', pie_section)
+        self.assertLess(
+            pie_section.index('"Relay 1: 4%" : 5'),
+            pie_section.index('"Relay 2: 11%" : 15'),
+        )
+        self.assertLess(
+            pie_section.index('"Relay 2: 11%" : 15'),
+            pie_section.index('"Relay 4: 62%" : 82'),
+        )
+        self.assertLess(
+            pie_section.index('"Relay 4: 62%" : 82'),
+            pie_section.index('"Relay 5: 20%" : 26'),
+        )
+        self.assertLess(
+            pie_section.index('"Relay 5: 20%" : 26'),
+            pie_section.index('"Relay 6: 4%" : 5'),
+        )
+        # Verify report section order: eml block -> table -> pie chart -> flowchart
+        self.assertLess(md.index("```eml\n"), md.index("| Relay | Host |"))
+        self.assertLess(md.index("| Relay | Host |"), md.index("```mermaid\npie\n"))
+        self.assertLess(md.index("```mermaid\npie\n"), md.index("```mermaid\nflowchart LR\n"))
+
+    def test_delivery_route_edge_cases_and_command(self):
+        # 1. No Received headers -> empty report output
+        no_received = "From: a@example.com\nSubject: Plain\n\nBody text\n"
+        self.assertEqual(build_delivery_report_markdown(no_received), "")
+
+        # 2. Body Received: lines must be ignored; missing Date: starts at Relay 1
+        eml_with_body_received = (
+            "Received: from relay2.example.com by mx.example.org with ESMTPS; "
+            "Mon, 07 Dec 2026 10:01:30 +0000\r\n"
+            "Received: from client.example.com by relay2.example.com with SMTP; "
+            "Mon, 07 Dec 2026 10:00:00 +0000\r\n"
+            "Subject: No Date Header\r\n"
+            "\r\n"
+            "Forwarded message:\r\n"
+            "Received: from fake.body.example by ignored.example with SMTP; "
+            "Mon, 07 Dec 2026 09:00:00 +0000\r\n"
+        )
+        route = parse_delivery_route(eml_with_body_received)
+        self.assertIsNone(route["date"])
+        self.assertEqual(len(route["hops"]), 2)
+        self.assertEqual(route["total_seconds"], 90.0)
+        md = build_delivery_report_markdown(eml_with_body_received)
+        self.assertNotIn("S0(", md)
+        self.assertNotIn("fake.body.example", md)
+        self.assertIn('H1 -->|"1m 30s"| H2', md)
+
+        # 3. Multiple recipients deduplication, 3-address overflow cap (+N more), 48-char truncation & 0s relay in pie chart
+        long_sender = "very.long.sender.address.name.that.exceeds.limit@subdomain.example.com"
+        multi_rcpt = (
+            "From sender@example.com Mon Dec  7 10:02:00 2026\n"
+            "Delivered-To: bob@example.com\n"
+            "Received: from c.example.com by d.example.com with ESMTPS; "
+            "Mon, 07 Dec 2026 10:02:00 +0000\n"
+            "Received: from b.example.com by c.example.com with SMTP; "
+            "Mon, 07 Dec 2026 10:01:00 +0000\n"
+            "Received: from a.example.com by b.example.com with esmtps; "
+            "Mon, 07 Dec 2026 10:01:00 +0000\n"
+            f"From: Alice <{long_sender}>\n"
+            "To: Bob <bob@example.com>, Carol <carol@example.com>, "
+            "Dave <dave@example.com>, Eve <eve@example.com>, "
+            "Frank <frank@example.com>, Grace <grace@example.com>\n"
+            "Cc: Heidi <heidi@example.com>\n"
+            "\nBody\n"
+        )
+        md_multi = build_delivery_report_markdown(multi_rcpt)
+        self.assertIn(
+            f'S0(["<b>Sender</b><br/><small>{long_sender[:47]}…</small>"])',
+            md_multi,
+        )
+        self.assertIn(
+            'D0(["<b>Recipient</b><br/><small>bob@example.com<br/>carol@example.com'
+            '<br/>dave@example.com<br/>+4 more</small>"])',
+            md_multi,
+        )
+        self.assertIn('"Relay 2: 0%" : 0', md_multi)
+        self.assertIn('"Relay 3: 100%" : 60', md_multi)
+
+        # 4. Security hardening: neutralize HTML, Markdown links/images, backslash+pipe, and code-fence breakouts
+        malicious_eml = (
+            "Received: from a.example.com by evil|<img/src=x>```host.example; "
+            "Mon, 07 Dec 2026 10:01:00 +0000\n"
+            'From: "Evil\\|Sender <script>alert(1)</script>" <"a```b"@evil.example>\n'
+            "To: Victim <victim@example.com>\n"
+            "Subject: =?UTF-8?B?PGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPgphW3R5XShodHRwczovL2V2aWwuZXhhbXBsZS9wLnBuZyk=?=\n"
+            "\nBody\n"
+        )
+        md_safe = build_delivery_report_markdown(malicious_eml)
+        # Outside the ```eml fenced header block, raw HTML/Markdown/fences must be neutralized
+        after_eml_block = md_safe.split("```\n\n| Relay |", 1)[1]
+        self.assertNotIn("<script>", after_eml_block)
+        self.assertNotIn("<img", after_eml_block)
+        self.assertNotIn("```host", md_safe)
+        self.assertIn("Evil\\\\\\|Sender", after_eml_block)
+        self.assertIn("evil\\|&lt;img/src=x&gt;\\`\\`\\`host.example", after_eml_block)
+        # Triple backticks inside header values cannot break out of the ```eml or ```mermaid fences
+        self.assertEqual(md_safe.count("```eml"), 1)
+        self.assertEqual(md_safe.count("```mermaid"), 1)
+
+        # 5. Duration & delay helpers
+        self.assertEqual(format_duration_seconds(0), "0s")
+        self.assertEqual(format_duration_seconds(3665), "1h 1m 5s")
+        self.assertEqual(format_hop_delay(5), "5s")
+        self.assertEqual(format_hop_delay(-12), "⚠ -12s (clock skew)")
+        self.assertIsNone(format_hop_delay(None))
+
+        # 6. Command visibility, enabled state, 64KB scan cap, and unique scratch tab naming
+        class MockScratchView:
+            def __init__(self):
+                self.scratch = False
+                self._name = None
+                self.syntax = None
+                self.appended = ""
+
+            def set_scratch(self, val):
+                self.scratch = val
+
+            def set_name(self, name):
+                self._name = name
+
+            def name(self):
+                return self._name
+
+            def assign_syntax(self, syntax):
+                self.syntax = syntax
+
+            def run_command(self, cmd, args=None):
+                if cmd == "append" and args:
+                    self.appended += args.get("characters", "")
+
+        class MockWindow:
+            def __init__(self):
+                self.created = []
+
+            def views(self):
+                return list(self.created)
+
+            def new_file(self):
+                v = MockScratchView()
+                self.created.append(v)
+                return v
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+        class MockView:
+            def __init__(self, text, scopes, window):
+                self._text = text
+                self._scopes = scopes
+                self._window = window
+                self.last_read_len = 0
+
+            def sel(self):
+                return [MockRegion(0, 0)]
+
+            def match_selector(self, pt, selector):
+                return any(s.startswith(selector.strip()) for s in self._scopes)
+
+            def size(self):
+                return len(self._text)
+
+            def substr(self, rgn):
+                chunk = self._text[rgn.a:rgn.b]
+                self.last_read_len = len(chunk)
+                return chunk
+
+            def window(self):
+                return self._window
+
+        win = MockWindow()
+        large_eml = eml_with_body_received + ("A" * 100000)
+        eml_view = MockView(large_eml, ["text.eml"], win)
+        cmd = EmailGenerateDeliveryReportCommand()
+        cmd.view = eml_view
+        self.assertTrue(cmd.is_visible())
+        self.assertTrue(cmd.is_enabled())
+        cmd.run(None)
+        self.assertEqual(eml_view.last_read_len, 65536)
+        self.assertEqual(len(win.created), 1)
+        scratch = win.created[0]
+        self.assertTrue(scratch.scratch)
+        self.assertEqual(scratch.name(), "email-delivery-report.md")
+        self.assertEqual(scratch.syntax, "Packages/Markdown/Markdown.sublime-syntax")
+        self.assertIn("```mermaid", scratch.appended)
+        self.assertIn("relay2.example.com", scratch.appended)
+
+        # Running again deduplicates the open report scratch tab name
+        cmd.run(None)
+        self.assertEqual(len(win.created), 2)
+        self.assertEqual(win.created[1].name(), "email-delivery-report-2.md")
+
+        py_cmd = EmailGenerateDeliveryReportCommand()
+        py_cmd.view = MockView("print(1)", ["source.python"], win)
+        self.assertFalse(py_cmd.is_visible())
+        self.assertFalse(py_cmd.is_enabled())
 
 
 if __name__ == '__main__':

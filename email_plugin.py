@@ -21,7 +21,7 @@ import re
 from base64 import b64decode
 from datetime import datetime, timezone
 from email.header import decode_header
-from email.utils import parsedate_to_datetime
+from email.utils import getaddresses, parsedate_to_datetime
 
 
 def format_relative_time(dt, now=None):
@@ -721,11 +721,11 @@ class EmailExportAttachmentCommand(sublime_plugin.TextCommand):
                 except Exception as e:
                     if sublime:
                         sublime.error_message(
-                            f"Failed to export attachment: {e}"
+                            f"Failed to save attachment: {e}"
                         )
 
             window.show_input_panel(
-                "Export attachment to:", default_dest, on_done, None, None
+                "Save attachment to:", default_dest, on_done, None, None
             )
             break
 
@@ -759,6 +759,525 @@ class EmailExportAttachmentCommand(sublime_plugin.TextCommand):
 class EmailExportBase64Command(EmailExportAttachmentCommand):
     """Backwards-compatible alias for EmailExportAttachmentCommand."""
     pass
+
+
+_HEADER_NAME_RE = re.compile(r'^([A-Za-z0-9-]+):[ \t]*(.*)$')
+_RECEIVED_FROM_RE = re.compile(r'\bfrom[ \t]+(\S+)', re.IGNORECASE)
+_RECEIVED_BY_RE = re.compile(r'\bby[ \t]+(\S+)', re.IGNORECASE)
+_RECEIVED_WITH_RE = re.compile(r'\bwith[ \t]+([A-Za-z0-9_-]+)', re.IGNORECASE)
+_RECEIVED_TLS_RE = re.compile(
+    r'\b(TLS(?:v\d+(?:\.\d+)*|\d+(?:_\d+)*)|TLS_[A-Z0-9_]+|SSLv\d+(?:\.\d+)*)\b',
+    re.IGNORECASE,
+)
+_MAX_HEADER_SCAN_BYTES = 65536
+_MAX_MERMAID_ADDRESSES = 3
+_MAX_MERMAID_ADDRESS_LEN = 48
+
+
+def _strip_rfc_comments(text: str) -> str:
+    """Remove RFC 5322 parenthesized comments in linear time."""
+    out = []
+    depth = 0
+    escaped = False
+    for ch in text:
+        if escaped:
+            escaped = False
+            if depth == 0:
+                out.append(ch)
+            continue
+        if ch == '\\' and depth > 0:
+            escaped = True
+            continue
+        if ch == '(':
+            if depth == 0:
+                out.append(' ')
+            depth += 1
+            continue
+        if ch == ')' and depth > 0:
+            depth -= 1
+            continue
+        if depth == 0:
+            out.append(ch)
+    return ''.join(out)
+
+
+def _parse_email_timestamp(raw_date: str):
+    """Parse an RFC 5322 timestamp string preserving its original tzinfo, or None."""
+    if not raw_date:
+        return None
+    cleaned = re.sub(r'\s+', ' ', raw_date).strip()
+    candidates = [cleaned]
+    without_trailing_comment = re.sub(r'\s*\([^()]*\)\s*$', '', cleaned).strip()
+    if without_trailing_comment and without_trailing_comment != cleaned:
+        candidates.append(without_trailing_comment)
+
+    for candidate in candidates:
+        try:
+            dt = parsedate_to_datetime(candidate)
+            if dt is not None:
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                return dt
+        except Exception:
+            pass
+    return None
+
+
+def _extract_top_headers(text: str):
+    """Extract and unfold top-level RFC 5322 headers before the first blank line."""
+    header_block = re.split(r'\r?\n\r?\n', text, maxsplit=1)[0]
+    headers = []
+    for line in header_block.splitlines():
+        if line and line[0] in (' ', '\t'):
+            if headers:
+                name, value = headers[-1]
+                headers[-1] = (name, value + ' ' + line.strip())
+            continue
+        match = _HEADER_NAME_RE.match(line)
+        if match:
+            headers.append((match.group(1), match.group(2).strip()))
+    return headers
+
+
+def parse_received_header(value: str) -> dict:
+    """Parse a single unfolded Received header value into structured relay fields."""
+    unfolded = re.sub(r'\s+', ' ', value).strip()
+    main_part, sep, date_part = unfolded.rpartition(';')
+    if not sep:
+        main_part = unfolded
+        date_part = ''
+
+    stripped = re.sub(r'\s+', ' ', _strip_rfc_comments(main_part)).strip()
+    from_match = _RECEIVED_FROM_RE.search(stripped)
+    by_match = _RECEIVED_BY_RE.search(stripped)
+    with_match = _RECEIVED_WITH_RE.search(stripped)
+    tls_match = _RECEIVED_TLS_RE.search(main_part)
+
+    from_host = from_match.group(1).rstrip(',;') if from_match else None
+    by_host = by_match.group(1).rstrip(',;') if by_match else None
+    protocol = with_match.group(1) if with_match else None
+    tls = tls_match.group(1) if tls_match else None
+
+    timestamp = _parse_email_timestamp(date_part)
+    return {
+        'from_host': from_host,
+        'by_host': by_host,
+        'protocol': protocol,
+        'tls': tls,
+        'timestamp': timestamp,
+        'timestamp_raw': date_part.strip(),
+    }
+
+
+def format_duration_seconds(seconds: int) -> str:
+    """Format a non-negative duration in seconds concisely (e.g. '4m 46s')."""
+    seconds = abs(int(round(seconds)))
+    if seconds == 0:
+        return '0s'
+
+    days, rem = divmod(seconds, 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes, secs = divmod(rem, 60)
+
+    parts = []
+    if days:
+        parts.append(f'{days}d')
+    if hours:
+        parts.append(f'{hours}h')
+    if minutes:
+        parts.append(f'{minutes}m')
+    if secs or not parts:
+        parts.append(f'{secs}s')
+    return ' '.join(parts)
+
+
+def format_hop_delay(delta_seconds):
+    """Format a relay-to-relay delta in seconds, flagging negative clock skew."""
+    if delta_seconds is None:
+        return None
+    rounded = int(round(delta_seconds))
+    if rounded < 0:
+        return f'⚠ -{format_duration_seconds(rounded)} (clock skew)'
+    return format_duration_seconds(rounded)
+
+
+def parse_delivery_route(text: str) -> dict:
+    """Parse top-level Date, sender/recipient, and Received headers into chronological relays."""
+    headers = _extract_top_headers(text)
+    received_values = []
+    date_dt = None
+    date_raw = None
+    subject = None
+    from_header = None
+    to_header = None
+    cc_header = None
+    delivered_to_header = None
+
+    for name, value in headers:
+        lower = name.lower()
+        if lower == 'received':
+            received_values.append(value)
+        elif lower == 'date' and date_raw is None:
+            date_raw = value
+            date_dt = _parse_email_timestamp(value)
+        elif lower == 'subject' and subject is None:
+            subject = decode_encoded_words(value)
+        elif lower == 'from' and from_header is None:
+            from_header = decode_encoded_words(value)
+        elif lower == 'to' and to_header is None:
+            to_header = decode_encoded_words(value)
+        elif lower == 'cc' and cc_header is None:
+            cc_header = decode_encoded_words(value)
+        elif lower == 'delivered-to' and delivered_to_header is None:
+            delivered_to_header = decode_encoded_words(value)
+
+    # RFC 5321 prepends newest Received headers at the top; reverse for oldest -> newest.
+    hops = [parse_received_header(val) for val in reversed(received_values)]
+
+    prev_ts = date_dt
+    for idx, hop in enumerate(hops, start=1):
+        hop['index'] = idx
+        ts = hop['timestamp']
+        if prev_ts is not None and ts is not None:
+            hop['delay_seconds'] = (ts - prev_ts).total_seconds()
+        else:
+            hop['delay_seconds'] = None
+        if ts is not None:
+            prev_ts = ts
+
+    first_ts = date_dt
+    if first_ts is None:
+        for hop in hops:
+            if hop['timestamp'] is not None:
+                first_ts = hop['timestamp']
+                break
+
+    last_ts = None
+    for hop in reversed(hops):
+        if hop['timestamp'] is not None:
+            last_ts = hop['timestamp']
+            break
+
+    total_seconds = (
+        (last_ts - first_ts).total_seconds()
+        if first_ts is not None and last_ts is not None
+        else None
+    )
+
+    return {
+        'subject': subject,
+        'from': from_header,
+        'to': to_header,
+        'cc': cc_header,
+        'delivered_to': delivered_to_header,
+        'date': date_dt,
+        'date_raw': date_raw,
+        'hops': hops,
+        'total_seconds': total_seconds,
+    }
+
+
+def _truncate_label(text: str, max_len: int = 100) -> str:
+    """Truncate overly long header values for compact Mermaid node labels."""
+    if len(text) <= max_len:
+        return text
+    return text[:max_len - 1].rstrip() + '…'
+
+
+_CONTROL_CHARS_RE = re.compile(r'[\x00-\x1f\x7f]+')
+
+
+def _strip_control_chars(text: str) -> str:
+    """Replace ASCII control characters and newlines with spaces."""
+    return _CONTROL_CHARS_RE.sub(' ', text).strip()
+
+
+def _escape_mermaid_label(text: str) -> str:
+    """Escape characters that could break Mermaid double-quoted labels or code fences."""
+    cleaned = _strip_control_chars(text)
+    return (
+        cleaned.replace('&', '&amp;')
+        .replace('<', '&lt;')
+        .replace('>', '&gt;')
+        .replace('"', "'")
+        .replace('`', "'")
+        .replace('\\', '/')
+    )
+
+
+def _escape_md_inline(text: str) -> str:
+    """Escape HTML and Markdown link/image/code syntax in untrusted header text."""
+    cleaned = _strip_control_chars(text)
+    return (
+        cleaned.replace('\\', '\\\\')
+        .replace('&', '&amp;')
+        .replace('<', '&lt;')
+        .replace('>', '&gt;')
+        .replace('`', '\\`')
+        .replace('[', '\\[')
+        .replace(']', '\\]')
+    )
+
+
+def _escape_code_fence_line(text: str) -> str:
+    """Sanitize a header value for a single line inside a fenced code block."""
+    return _strip_control_chars(text).replace('```', '` ` `')
+
+
+def _escape_md_cell(text: str) -> str:
+    """Escape untrusted text for safe rendering inside Markdown table cells."""
+    return _escape_md_inline(text).replace('|', '\\|')
+
+
+def _extract_email_addresses(*header_values) -> list:
+    """Extract unique email addresses from one or more RFC 5322 address headers."""
+    seen = set()
+    addrs = []
+    raw_values = [val for val in header_values if val]
+    if not raw_values:
+        return addrs
+    for _, addr in getaddresses(raw_values):
+        cleaned = addr.strip()
+        if cleaned and '@' in cleaned:
+            key = cleaned.lower()
+            if key not in seen:
+                seen.add(key)
+                addrs.append(cleaned)
+    return addrs
+
+
+def _format_mermaid_address_lines(addrs: list) -> list:
+    """Format and cap email addresses for a compact Mermaid node label."""
+    shown = [
+        _escape_mermaid_label(_truncate_label(a, _MAX_MERMAID_ADDRESS_LEN))
+        for a in addrs[:_MAX_MERMAID_ADDRESSES]
+    ]
+    overflow = len(addrs) - _MAX_MERMAID_ADDRESSES
+    if overflow > 0:
+        shown.append(f'+{overflow} more')
+    return shown
+
+
+def build_delivery_report_markdown(text: str, route=None) -> str:
+    """Build a Markdown delivery report with eml header block, relay table, pie chart, and flowchart."""
+    if route is None:
+        route = parse_delivery_route(text)
+    hops = route['hops']
+    if not hops:
+        return ''
+
+    lines = ['# Email Delivery Report', '']
+
+    header_lines = []
+    if route['subject']:
+        header_lines.append(f"Subject: {_escape_code_fence_line(route['subject'])}")
+    if route['from']:
+        header_lines.append(f"From: {_escape_code_fence_line(route['from'])}")
+    if route['to']:
+        header_lines.append(f"To: {_escape_code_fence_line(route['to'])}")
+    if route['cc']:
+        header_lines.append(f"Cc: {_escape_code_fence_line(route['cc'])}")
+    if route['delivered_to']:
+        header_lines.append(
+            f"Delivered-To: {_escape_code_fence_line(route['delivered_to'])}"
+        )
+    if route['date_raw']:
+        header_lines.append(f"Date: {_escape_code_fence_line(route['date_raw'])}")
+
+    if header_lines:
+        lines.append('```eml')
+        lines.extend(header_lines)
+        lines.append('```')
+        lines.append('')
+
+    sender_addrs = _extract_email_addresses(route['from'])
+    sender_details = _format_mermaid_address_lines(sender_addrs)
+    has_origin = bool(sender_details or route['date'] is not None)
+
+    recipient_addrs = _extract_email_addresses(
+        route['delivered_to'], route['to'], route['cc']
+    )
+    has_dest = bool(recipient_addrs)
+
+    lines.extend([
+        '| Relay | Host | Timestamp | Delay |',
+        '| :---: | --- | --- | :---: |',
+    ])
+
+    if has_origin:
+        sender_cell = _escape_md_cell(route['from'] or 'Date header')
+        sent_ts_cell = _escape_md_cell(route['date_raw'] or '')
+        sent_delay_cell = '0s' if route['date'] is not None else ''
+        lines.append(f'| Sender | {sender_cell} | {sent_ts_cell} | {sent_delay_cell} |')
+
+    for hop in hops:
+        host_cell = _escape_md_cell(hop['by_host'] or hop['from_host'] or '')
+        ts_cell = _escape_md_cell(hop['timestamp_raw'] or '')
+        delay_cell = _escape_md_cell(format_hop_delay(hop['delay_seconds']) or '')
+        lines.append(
+            f"| Relay {hop['index']} | {host_cell} | {ts_cell} | {delay_cell} |"
+        )
+
+    if has_dest:
+        recipient_summary = route['delivered_to'] or route['to'] or route['cc']
+        if route['delivered_to'] and route['to'] and route['delivered_to'].lower() not in route['to'].lower():
+            recipient_summary = f"{route['delivered_to']} (To: {route['to']})"
+        if route['cc'] and recipient_summary != route['cc']:
+            recipient_summary = f"{recipient_summary} (Cc: {route['cc']})"
+        total_delay_cell = _escape_md_cell(
+            format_hop_delay(route['total_seconds']) or ''
+        )
+        lines.append(
+            f"| Recipient | {_escape_md_cell(recipient_summary)} |  | {total_delay_cell} |"
+        )
+
+    pie_delays = [
+        (hop, int(round(hop['delay_seconds'])))
+        for hop in hops
+        if hop['delay_seconds'] is not None and int(round(hop['delay_seconds'])) >= 0
+    ]
+    total_positive = sum(delay_sec for _, delay_sec in pie_delays)
+    if pie_delays and total_positive > 0:
+        lines.extend([
+            '',
+            '```mermaid',
+            'pie',
+        ])
+        for hop, delay_sec in pie_delays:
+            pct = int(round((delay_sec * 100.0) / total_positive))
+            slice_label = _escape_mermaid_label(f"Relay {hop['index']}: {pct}%")
+            lines.append(f'    "{slice_label}" : {delay_sec}')
+        lines.append('```')
+
+    lines.extend(['', '```mermaid', 'flowchart LR'])
+
+    prev_node = None
+    if sender_details:
+        lines.append(
+            f'    S0(["<b>Sender</b><br/><small>{"<br/>".join(sender_details)}</small>"])'
+        )
+        prev_node = 'S0'
+    elif has_origin:
+        lines.append('    S0(["<b>Sender</b>"])')
+        prev_node = 'S0'
+
+    edges = []
+    for hop in hops:
+        node_id = f"H{hop['index']}"
+        host = hop['by_host'] or hop['from_host']
+        if host:
+            hop_label = (
+                f'<b>Relay {hop["index"]}</b><br/>'
+                f'<small>{_escape_mermaid_label(_truncate_label(host, 64))}</small>'
+            )
+        else:
+            hop_label = f'<b>Relay {hop["index"]}</b>'
+        lines.append(f'    {node_id}["{hop_label}"]')
+
+        delay = hop['delay_seconds']
+        if prev_node is not None:
+            delay_label = format_hop_delay(delay)
+            if delay_label:
+                edges.append(f'    {prev_node} -->|"{_escape_mermaid_label(delay_label)}"| {node_id}')
+            else:
+                edges.append(f'    {prev_node} --> {node_id}')
+
+        prev_node = node_id
+
+    if has_dest and prev_node is not None:
+        dest_details = _format_mermaid_address_lines(recipient_addrs)
+        lines.append(
+            f'    D0(["<b>Recipient</b><br/><small>{"<br/>".join(dest_details)}</small>"])'
+        )
+        edges.append(f'    {prev_node} -->|"Delivered"| D0')
+
+    if edges:
+        lines.append('')
+        lines.extend(edges)
+
+    if has_origin or has_dest:
+        lines.append('')
+        if has_origin:
+            lines.append('    classDef origin fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e')
+            lines.append('    class S0 origin')
+        if has_dest:
+            lines.append('    classDef dest fill:#dcfce7,stroke:#16a34a,color:#14532d')
+            lines.append('    class D0 dest')
+
+    lines.append('```')
+    lines.append('')
+    return '\n'.join(lines)
+
+
+def _build_unique_report_name(window) -> str:
+    """Return a unique scratch view name for a delivery report in the given window."""
+    open_names = set()
+    if window and hasattr(window, 'views'):
+        try:
+            for v in window.views():
+                if hasattr(v, 'name'):
+                    name = v.name()
+                    if name:
+                        open_names.add(name)
+        except Exception:
+            pass
+
+    for suffix in range(1, 100):
+        candidate = (
+            'email-delivery-report.md'
+            if suffix == 1
+            else f'email-delivery-report-{suffix}.md'
+        )
+        if candidate not in open_names:
+            return candidate
+    return 'email-delivery-report.md'
+
+
+class EmailGenerateDeliveryReportCommand(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        scan_end = min(self.view.size(), _MAX_HEADER_SCAN_BYTES)
+        header_text = self.view.substr(_make_region(0, scan_end))
+
+        route = parse_delivery_route(header_text)
+        hops = route['hops']
+        if not hops:
+            if sublime:
+                sublime.status_message('No Received headers found.')
+            return
+
+        markdown = build_delivery_report_markdown(header_text, route=route)
+
+        window = (
+            self.view.window()
+            if hasattr(self.view, 'window') else None
+        )
+        if not window and sublime and hasattr(sublime, 'active_window'):
+            window = sublime.active_window()
+        if not window:
+            return
+
+        report_name = _build_unique_report_name(window)
+        scratch_view = window.new_file()
+        scratch_view.set_scratch(True)
+        scratch_view.set_name(report_name)
+        try:
+            scratch_view.assign_syntax('Packages/Markdown/Markdown.sublime-syntax')
+        except Exception:
+            pass
+        scratch_view.run_command('append', {'characters': markdown})
+
+        if sublime:
+            relay_word = 'relay' if len(hops) == 1 else 'relays'
+            sublime.status_message(
+                f'Generated delivery report ({len(hops)} {relay_word}).'
+            )
+
+    def is_visible(self):
+        return _is_email_view(self.view)
+
+    def is_enabled(self):
+        return _is_email_view(self.view)
 
 
 class EmailViewListener(sublime_plugin.ViewEventListener):
