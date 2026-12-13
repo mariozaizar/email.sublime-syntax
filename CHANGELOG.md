@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-12
+
+### Changed
+
+#### Base64 Text Hover Line Limit
+- Raised the Base64 text hover preview limit in `EmailViewListener.hover_base64` (`email_plugin.py`) from 50 to 100 decoded lines via a new `BASE64_HOVER_MAX_LINES` constant, matching `vscode-email`, with a regression test in `tests/test_plugin.py` and an updated `FEATURES.md` ([#49](https://github.com/mariozaizar/email.sublime-syntax/pull/49)).
+
 ## [1.4.0] - 2026-12-10
 
 ### Added
@@ -721,7 +728,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
 - CI workflows for CodeQL and OSSAR security analysis.
 - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.0...v1.2.1

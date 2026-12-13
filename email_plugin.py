@@ -1688,6 +1688,7 @@ class EmailGenerateDeliveryReportCommand(sublime_plugin.TextCommand):
 class EmailViewListener(sublime_plugin.ViewEventListener):
 
     INLINE_IMAGE_MIMES = ('image/png', 'image/jpeg', 'image/gif')
+    BASE64_HOVER_MAX_LINES = 100
 
     SYNTAX = 'email.sublime-syntax'
 
@@ -1738,7 +1739,7 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
         else:
             try:
                 hover_text = decode_base64(base64_text)
-                hover_lines = html.escape(hover_text).split('\n')[:50]
+                hover_lines = html.escape(hover_text).split('\n')[:self.BASE64_HOVER_MAX_LINES]
                 hover_text = '\n'.join(self.format_hover_line(line)
                                        for line in hover_lines)
             except Exception:

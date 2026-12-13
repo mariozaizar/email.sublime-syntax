@@ -1,4 +1,5 @@
 import ast
+import base64
 import os
 import plistlib
 import random
@@ -938,6 +939,64 @@ class TestEmailPlugin(unittest.TestCase):
         webp_html = listener.hover_base64(webp_eml.index(webp_b64))
         self.assertNotIn("<img ", webp_html)
         self.assertIn("image/webp preview is unsupported", webp_html)
+
+    def test_hover_base64_text_limited_to_100_lines(self):
+        self.assertEqual(EmailViewListener.BASE64_HOVER_MAX_LINES, 100)
+        plain = "\n".join(f"hover-line-{i:03d}" for i in range(1, 151))
+        b64 = base64.b64encode(plain.encode("utf-8")).decode("ascii")
+        b64_lines = [b64[i:i + 76] for i in range(0, len(b64), 76)]
+        eml_text = (
+            "Content-Type: text/plain; charset=utf-8\n"
+            "Content-Transfer-Encoding: base64\n"
+            "\n"
+            + "\n".join(b64_lines)
+            + "\n"
+        )
+        body_start = eml_text.index(b64_lines[0])
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def extract_scope(self, pt):
+                return self.line(pt)
+
+            def match_selector(self, pt, selector):
+                in_b64 = pt >= body_start and bool(self.substr(self.line(pt)).strip())
+                tokens = [part.strip() for part in selector.split(',')]
+                return in_b64 and 'meta.block.base64' in tokens
+
+        listener = EmailViewListener.__new__(EmailViewListener)
+        listener.view = MockView(eml_text)
+        popup_html = listener.hover_base64(body_start + 5)
+        self.assertIn("hover-line-001", popup_html)
+        self.assertIn("hover-line-100", popup_html)
+        self.assertNotIn("hover-line-101", popup_html)
 
     def test_format_relative_time_and_hover_datetime(self):
         now = datetime(2026, 12, 6, 17, 23, 0, tzinfo=timezone.utc)

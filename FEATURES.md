@@ -36,7 +36,7 @@
 - Hover over Base64 image blocks to preview `PNG`, `JPEG`, and `GIF` images inline, or see a concise unsupported-format notice for `WebP`, `BMP`, `ICO`, and `SVG` attachments.
 
 ### Base64 Text
-- Hover over Base64 text blocks to preview the first 50 decoded lines without modifying the file.
+- Hover over Base64 text blocks to preview the first 100 decoded lines without modifying the file.
 
 ### Encoded-Words (RFC 2047)
 - Hover over `=?charset?Q|B?...?=` encoded-words (including folded multi-line headers and RFC 2231 language tags) to preview the decoded Unicode text without modifying the file.
