@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>name</key>
+    <string>Symbol List: MBOX Messages</string>
+    <key>scope</key>
+    <string>text.eml meta.envelope.mbox.eml - (text.eml text.eml)</string>
+    <key>settings</key>
+    <dict>
+        <key>showInSymbolList</key>
+        <integer>1</integer>
+        <key>showInIndexedSymbolList</key>
+        <integer>0</integer>
+        <key>symbolTransformation</key>
+        <string><![CDATA[
+            s/^From[ \t]+(\S+)[ \t]+(.+?)[ \t]*$/Message: $1 ($2)/g;
+            s/[ \t]{2,}/ /g;
+        ]]></string>
+    </dict>
+</dict>
+</plist>

@@ -1,0 +1,38 @@
+[
+  {
+    "caption": "Email",
+    "id": "email_sidebar",
+    "children": [
+      {
+        "caption": "Templates",
+        "id": "email_sidebar_templates",
+        "children": [
+          {
+            "caption": "New Plain-Text Email",
+            "command": "email_new_template",
+            "args": {
+              "template": "plain",
+              "paths": []
+            }
+          },
+          {
+            "caption": "New HTML Email",
+            "command": "email_new_template",
+            "args": {
+              "template": "html",
+              "paths": []
+            }
+          },
+          {
+            "caption": "New Multipart Email",
+            "command": "email_new_template",
+            "args": {
+              "template": "multipart",
+              "paths": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

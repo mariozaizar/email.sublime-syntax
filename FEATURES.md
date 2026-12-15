@@ -36,20 +36,29 @@
 - Hover over Base64 image blocks to preview `PNG`, `JPEG`, and `GIF` images inline, or see a concise unsupported-format notice for `WebP`, `BMP`, `ICO`, and `SVG` attachments.
 
 ### Base64 Text
-- Hover over Base64 text blocks to preview the first 50 decoded lines without modifying the file.
+- Hover over Base64 text blocks to preview the first 100 decoded lines without modifying the file.
 
 ### Encoded-Words (RFC 2047)
 - Hover over `=?charset?Q|B?...?=` encoded-words (including folded multi-line headers and RFC 2231 language tags) to preview the decoded Unicode text without modifying the file.
 
-### Time Zone Conversion
-- Hover over any RFC 5322 or MBOX envelope timestamp to view compact Local (with relative time) and UTC conversions.
+### Local Time Conversion
+- Hover over any RFC 5322 or MBOX envelope timestamp to view a compact Local time conversion with relative time (e.g., `6 days ago`).
 
 ### Fast on Large Files
 - Inspects only the block under your cursor to stay responsive on multi-megabyte emails.
 
+### Toggleable via Settings
+- Hover previews can be enabled or disabled at any time via `"hover_enabled"` in `Email.sublime-settings` (**Preferences → Package Settings → Email → Settings** or `Preferences: Email Settings` in the Command Palette).
+
 ## Built-in Commands *(Sublime Text 4)*
 
 Available from the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and the scoped **Email** right-click submenu (hidden outside `text.eml` views):
+
+### Email: Preview Contents
+- Opens a live-updating side-by-side preview sheet (`HtmlSheet`) of the current email with decoded headers, sanitized HTML or plain-text body, inline `cid:` images, and an attachment list. Scripts and external HTTP/HTTPS images are blocked to protect against tracking pixels.
+
+### Email: New Plain-Text / HTML / Multipart Email
+- Creates a new untitled `.eml` tab (`plain.eml`, `html.eml`, or `multipart.eml`) prefilled with a live UTC `Date:`, unique `Message-ID`, and interactive snippet tabstops, accessible from the Command Palette, the editor **Email ▸ Templates ▸** context submenu, or the sidebar **Email ▸ Templates ▸** menu.
 
 ### Email: Decode Base64 & Email: Encode Base64
 - Decodes Base64 text blocks in place (with binary safeguards to avoid corrupting the buffer) or encodes text into 76-character MIME-wrapped Base64.
@@ -72,16 +81,16 @@ Available from the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and the scop
 ## Navigation, Folding & Editing *(Sublime Text 4)*
 
 ### Code Folding
-- Fold wrapped headers, multi-line comments, individual MIME parts, Base64 attachment blocks, and indented HTML/XML from the gutter.
+- Fold individual MBOX messages, wrapped headers, multi-line comments, individual MIME parts, Base64 attachment blocks, and indented HTML/XML from the gutter.
 
 ### Message Outline (`Goto Symbol`)
-- Press `Cmd+R` / `Ctrl+R` to jump straight to `Header Section`, `Message-ID`, `Multipart` containers, `Part` bodies, and named `Attachment` entries.
+- Press `Cmd+R` / `Ctrl+R` to jump straight to MBOX `Message` entries, `Header Section`, `Message-ID`, `Multipart` containers, `Part` bodies, and named `Attachment` entries.
 
 ### Cross-File Lookup (`Goto Symbol in Project`)
 - Press `Cmd+Shift+R` / `Ctrl+Shift+R` to find any email across a folder by `Message-ID`.
 
 ### Comment Toggling
-- Press `Cmd+/` / `Ctrl+/` to toggle reply quoting (`> `) or header comments (`( ... )`).
+- Press `Cmd+/` / `Ctrl+/` for context-aware comment toggling: toggles RFC 5322 `( ... )` comments inside headers (preserving `Header-Name:` prefixes and folded indentation) and `> ` reply quotes inside message bodies.
 
 ## Sublime Text 4 vs. bat
 

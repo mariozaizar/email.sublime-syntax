@@ -10,6 +10,7 @@ except ImportError:
                 self.view = view
 
         TextCommand = object
+        WindowCommand = object
 
     sublime_plugin = _DummyPlugin()
 
@@ -21,8 +22,11 @@ import random
 import re
 from base64 import b64decode, b64encode
 from datetime import datetime, timezone
+from email import message_from_string
+from email import policy as email_policy
 from email.header import decode_header
-from email.utils import getaddresses, parsedate_to_datetime
+from email.utils import format_datetime, getaddresses, parsedate_to_datetime
+from html.parser import HTMLParser
 
 
 def format_relative_time(dt, now=None):
@@ -1688,6 +1692,7 @@ class EmailGenerateDeliveryReportCommand(sublime_plugin.TextCommand):
 class EmailViewListener(sublime_plugin.ViewEventListener):
 
     INLINE_IMAGE_MIMES = ('image/png', 'image/jpeg', 'image/gif')
+    BASE64_HOVER_MAX_LINES = 100
 
     SYNTAX = 'email.sublime-syntax'
 
@@ -1732,13 +1737,19 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
             mime_type = detect_image_mime(raw_bytes, headers)
             if mime_type in self.INLINE_IMAGE_MIMES:
                 clean_b64 = re.sub(r'\s+', '', base64_text)
-                hover_text = f'<img src="data:{mime_type};base64,{clean_b64}" />'
+                byte_count = len(raw_bytes) if raw_bytes is not None else 0
+                hover_text = (
+                    f'<div style="margin-bottom: 0.4rem;">'
+                    f'<b style="color: var(--bluish);">Base64 Image Preview</b> '
+                    f'({html.escape(mime_type)}, {byte_count} bytes)</div>'
+                    f'<img src="data:{mime_type};base64,{clean_b64}" />'
+                )
             else:
                 hover_text = f'{html.escape(mime_type)} preview is unsupported'
         else:
             try:
                 hover_text = decode_base64(base64_text)
-                hover_lines = html.escape(hover_text).split('\n')[:50]
+                hover_lines = html.escape(hover_text).split('\n')[:self.BASE64_HOVER_MAX_LINES]
                 hover_text = '\n'.join(self.format_hover_line(line)
                                        for line in hover_lines)
             except Exception:
@@ -1768,11 +1779,9 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
         if date.tzinfo is None:
             date = date.replace(tzinfo=timezone.utc)
         local_dt = date.astimezone()
-        utc_dt = date.astimezone(timezone.utc)
-        relative = format_relative_time(utc_dt)
+        relative = format_relative_time(date)
         return (
-            f'<div><b style="color: var(--bluish);">Local</b> {local_dt:%b %d, %Y %I:%M %p} ({relative})</div>'
-            f'<div><b style="color: var(--bluish);">UTC</b> {utc_dt:%b %d, %Y %I:%M %p}</div>'
+            f'<div><b style="color: var(--bluish);">Local Time:</b> {local_dt:%b %d, %Y %I:%M %p} ({relative})</div>'
         )
 
     def hover_encoded_word(self, point):
@@ -1808,6 +1817,8 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
         return '<div>{}&nbsp;</div>'.format(text)
 
     def on_hover(self, point, hover_zone):
+        if not get_setting('hover_enabled'):
+            return
 
         hover_scopes = (
             ('meta.encoded-word', self.hover_encoded_word),
@@ -1838,3 +1849,812 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
             max_width=800,
             max_height=600,
         )
+
+    def on_modified_async(self):
+        view_id = self.view.id()
+        if view_id not in _PREVIEW_SHEETS:
+            return
+        generation = _PREVIEW_GENERATIONS.get(view_id, 0) + 1
+        _PREVIEW_GENERATIONS[view_id] = generation
+        if sublime is not None and hasattr(sublime, 'set_timeout_async'):
+            sublime.set_timeout_async(
+                lambda: _refresh_preview_sheet(self.view, generation),
+                PREVIEW_DEBOUNCE_MS,
+            )
+
+    def on_close(self):
+        view_id = self.view.id()
+        _PREVIEW_SHEETS.pop(view_id, None)
+        _PREVIEW_GENERATIONS.pop(view_id, None)
+
+
+# ---------------------------------------------------------------------------
+# Settings
+# ---------------------------------------------------------------------------
+
+SETTINGS_FILE = 'Email.sublime-settings'
+SETTINGS_DEFAULTS = {
+    'hover_enabled': True,
+}
+
+
+def get_setting(key):
+    """Return a package setting from ``Email.sublime-settings`` with a safe default."""
+    default = SETTINGS_DEFAULTS.get(key)
+    if sublime is None or not hasattr(sublime, 'load_settings'):
+        return default
+    try:
+        value = sublime.load_settings(SETTINGS_FILE).get(key, default)
+    except Exception:
+        return default
+    return default if value is None else value
+
+
+def _package_name() -> str:
+    """Return the installed package folder name (e.g. ``Email`` or ``EML (E-Mail)``)."""
+    return (__package__ or 'Email').split('.')[0] or 'Email'
+
+
+class EmailEditSettingsCommand(sublime_plugin.WindowCommand):
+    """Open the default and user ``Email.sublime-settings`` side by side."""
+
+    def run(self):
+        self.window.run_command('edit_settings', {
+            'base_file': '${packages}/' + _package_name() + '/' + SETTINGS_FILE,
+            'default': '// Email settings: override package defaults here.\n{\n\t$0\n}\n',
+        })
+
+
+# ---------------------------------------------------------------------------
+# Email templates
+# ---------------------------------------------------------------------------
+
+def _template_headers(date_header: str, message_id: str) -> list:
+    return [
+        'From: Sender <${1:sender@example.com}>',
+        'To: Recipient <${2:recipient@example.com}>',
+        'Date: ' + date_header,
+        'Subject: ${3:Hello from Sublime Text}',
+        'Message-ID: <' + message_id + '@example.com>',
+        'MIME-Version: 1.0',
+    ]
+
+
+EMAIL_TEMPLATES = {
+    'plain': {
+        'caption': 'New Plain-Text Email',
+        'file_name': 'plain.eml',
+        'body': [
+            'Content-Type: text/plain; charset="UTF-8"',
+            'Content-Transfer-Encoding: 8bit',
+            '',
+            '${0:Hello, this is a plain-text test email.}',
+        ],
+    },
+    'html': {
+        'caption': 'New HTML Email',
+        'file_name': 'html.eml',
+        'body': [
+            'Content-Type: text/html; charset="UTF-8"',
+            'Content-Transfer-Encoding: 8bit',
+            '',
+            '<!DOCTYPE html>',
+            '<html>',
+            '<body>',
+            '  <p>${0:Hello, this is an <strong>HTML</strong> test email.}</p>',
+            '</body>',
+            '</html>',
+        ],
+    },
+    'multipart': {
+        'caption': 'New Multipart Email',
+        'file_name': 'multipart.eml',
+        'body': [
+            'Content-Type: multipart/mixed; boundary="mixed-boundary"',
+            '',
+            '--mixed-boundary',
+            'Content-Type: multipart/alternative; boundary="alt-boundary"',
+            '',
+            '--alt-boundary',
+            'Content-Type: text/plain; charset="UTF-8"',
+            'Content-Transfer-Encoding: 8bit',
+            '',
+            '${4:Hello, this is a multipart test email.}',
+            '',
+            '--alt-boundary',
+            'Content-Type: text/html; charset="UTF-8"',
+            'Content-Transfer-Encoding: 8bit',
+            '',
+            '<!DOCTYPE html>',
+            '<html>',
+            '<body>',
+            '  <p>${0:Hello, this is a <strong>multipart</strong> test email.}</p>',
+            '</body>',
+            '</html>',
+            '',
+            '--alt-boundary--',
+            '--mixed-boundary',
+            'Content-Type: text/plain; charset="UTF-8"; name="note.txt"',
+            'Content-Disposition: attachment; filename="note.txt"',
+            'Content-Transfer-Encoding: base64',
+            '',
+            'SGVsbG8gZnJvbSBhdHRhY2htZW50IQ==',
+            '--mixed-boundary--',
+        ],
+    },
+}
+
+
+def build_email_template(template: str, now=None) -> str:
+    """Return the ``insert_snippet`` contents for an email template.
+
+    The ``Date:`` header and ``Message-ID`` are generated from ``now`` (UTC).
+    """
+    definition = EMAIL_TEMPLATES[template]
+    if now is None:
+        now = datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    now_utc = now.astimezone(timezone.utc)
+    date_header = format_datetime(now_utc)
+    message_id = 'msg-%d' % int(now_utc.timestamp() * 1000)
+    lines = _template_headers(date_header, message_id) + definition['body']
+    return '\n'.join(lines) + '\n'
+
+
+def _unique_view_name(window, base_name: str) -> str:
+    """Return ``base_name`` or ``stem-N.ext`` so it does not clash with open views."""
+    open_names = set()
+    try:
+        for v in window.views():
+            name = v.name()
+            if name:
+                open_names.add(name)
+            file_name = v.file_name()
+            if file_name:
+                open_names.add(os.path.basename(file_name))
+    except Exception:
+        pass
+
+    stem, ext = os.path.splitext(base_name)
+    for suffix in range(1, 100):
+        candidate = base_name if suffix == 1 else f'{stem}-{suffix}{ext}'
+        if candidate not in open_names:
+            return candidate
+    return base_name
+
+
+def _resolve_target_dir(paths) -> str:
+    """Return the target directory for a sidebar-invoked template, or '' if unavailable."""
+    if not paths:
+        return ''
+    path = paths[0]
+    if not path:
+        return ''
+    if os.path.isdir(path):
+        return path
+    parent = os.path.dirname(path)
+    return parent if parent and os.path.isdir(parent) else ''
+
+
+class EmailNewTemplateCommand(sublime_plugin.WindowCommand):
+    """Create a new untitled email from a template with live Date/Message-ID and tabstops."""
+
+    def run(self, template='plain', context_menu=False, paths=None):
+        if template not in EMAIL_TEMPLATES:
+            if sublime:
+                sublime.status_message(f'Unknown email template: {template}')
+            return
+        view = self.window.new_file()
+        view.set_name(_unique_view_name(self.window, EMAIL_TEMPLATES[template]['file_name']))
+        target_dir = _resolve_target_dir(paths)
+        if target_dir and hasattr(view, 'settings'):
+            try:
+                view.settings().set('default_dir', target_dir)
+            except Exception:
+                pass
+        try:
+            view.assign_syntax('scope:text.eml')
+        except Exception:
+            pass
+        view.run_command('insert_snippet', {'contents': build_email_template(template)})
+
+    def is_visible(self, template='plain', context_menu=False, paths=None):
+        if not context_menu:
+            return True
+        view = self.window.active_view() if hasattr(self.window, 'active_view') else None
+        return _is_email_view(view)
+
+    def description(self, template='plain', context_menu=False, paths=None):
+        return EMAIL_TEMPLATES.get(template, {}).get('caption')
+
+
+# ---------------------------------------------------------------------------
+# Email preview
+# ---------------------------------------------------------------------------
+
+PREVIEW_DEBOUNCE_MS = 300
+PREVIEW_MAX_BODY_CHARS = 500000
+
+# view.id() -> HtmlSheet for the live in-editor preview
+_PREVIEW_SHEETS = {}
+# view.id() -> latest modification counter (debounces live refreshes)
+_PREVIEW_GENERATIONS = {}
+
+_MBOX_ENVELOPE_RE = re.compile(r'^From \S+ .*\d{4}[ \t]*\r?$', re.M)
+
+
+def _first_message_text(text: str) -> str:
+    """Strip a leading MBOX envelope and return only the first message of an archive."""
+    if text.startswith('From ') and not text.startswith('From:'):
+        newline = text.find('\n')
+        text = text[newline + 1:] if newline != -1 else ''
+        next_envelope = _MBOX_ENVELOPE_RE.search(text)
+        if next_envelope:
+            text = text[:next_envelope.start()]
+    return text
+
+
+def _decode_part_text(part) -> str:
+    try:
+        content = part.get_content()
+        if isinstance(content, str):
+            return content
+    except Exception:
+        pass
+    payload = part.get_payload(decode=True) or b''
+    charset = part.get_content_charset() or 'utf-8'
+    try:
+        return payload.decode(charset, errors='replace')
+    except LookupError:
+        return payload.decode('utf-8', errors='replace')
+
+
+def _safe_header(msg, name: str) -> str:
+    try:
+        value = msg.get(name)
+    except Exception:
+        value = None
+    if value is None:
+        return ''
+    return re.sub(r'\s+', ' ', str(value)).strip()
+
+
+def _format_size(size: int) -> str:
+    if size < 1024:
+        return f'{size} B'
+    if size < 1024 * 1024:
+        return f'{size / 1024:.1f} KB'
+    return f'{size / (1024 * 1024):.1f} MB'
+
+
+def extract_email_preview(text: str) -> dict:
+    """Parse raw email text into the pieces needed to render a preview.
+
+    Returns a dict with ``headers`` (list of ``(label, value)``), ``body_html``,
+    ``body_text``, ``attachments`` (list of dicts), ``cid_map`` (Content-ID ->
+    ``data:`` URI) and ``images`` (``data:`` URIs for every image part).
+    """
+    msg = message_from_string(_first_message_text(text), policy=email_policy.default)
+
+    headers = []
+    for name in ('From', 'To', 'Cc', 'Date', 'Subject'):
+        value = _safe_header(msg, name)
+        if value:
+            headers.append((name, value))
+
+    try:
+        body_part = msg.get_body(preferencelist=('html', 'plain'))
+    except Exception:
+        body_part = None
+
+    body_html = None
+    body_text = None
+    if body_part is not None:
+        content = _decode_part_text(body_part)
+        if body_part.get_content_subtype() == 'html':
+            body_html = content
+        else:
+            body_text = content
+
+    cid_map = {}
+    images = []
+    attachments = []
+    for part in msg.walk():
+        if part.is_multipart() or part is body_part:
+            continue
+        content_type = part.get_content_type()
+        try:
+            payload = part.get_payload(decode=True) or b''
+        except Exception:
+            payload = b''
+        if part.get_content_maintype() == 'image' and payload:
+            data_uri = 'data:%s;base64,%s' % (content_type, b64encode(payload).decode('ascii'))
+            images.append(data_uri)
+            content_id = str(part.get('Content-ID') or '').strip().strip('<>')
+            if content_id:
+                cid_map[content_id] = data_uri
+        filename = part.get_filename()
+        if filename or part.get_content_disposition() == 'attachment':
+            attachments.append({
+                'filename': filename or '(unnamed)',
+                'content_type': content_type,
+                'size': len(payload),
+            })
+
+    return {
+        'headers': headers,
+        'body_html': body_html,
+        'body_text': body_text,
+        'attachments': attachments,
+        'cid_map': cid_map,
+        'images': images,
+    }
+
+
+class _PreviewHtmlSanitizer(HTMLParser):
+    """Rebuild email HTML for Sublime Text's minihtml with scripts and tracking removed."""
+
+    VOID_TAGS = {
+        'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
+        'meta', 'param', 'source', 'track', 'wbr',
+    }
+    DROP_WITH_CONTENT = {
+        'applet', 'frame', 'frameset', 'iframe', 'math', 'noscript', 'object',
+        'script', 'select', 'style', 'svg', 'template', 'textarea', 'title',
+    }
+    DROP_TAG_ONLY = {
+        'audio', 'base', 'body', 'button', 'embed', 'form', 'head', 'html',
+        'input', 'link', 'meta', 'param', 'picture', 'source', 'track', 'video',
+    }
+    URL_ATTRS = {'href', 'src', 'background', 'poster', 'cite', 'longdesc', 'xlink:href'}
+    DROP_ATTRS = {'srcset', 'formaction', 'action', 'ping'}
+
+    MINIHTML_TAGS = {
+        'a', 'b', 'big', 'br', 'code', 'div', 'em', 'h1', 'h2', 'h3', 'h4',
+        'h5', 'h6', 'i', 'img', 'li', 'ol', 'p', 'small', 'span', 'strong',
+        'tt', 'u', 'ul', 'var',
+    }
+    MINIHTML_MAP = {
+        'abbr': 'span', 'address': 'i', 'article': 'div', 'aside': 'div',
+        'blockquote': 'div', 'caption': 'div', 'center': 'div', 'cite': 'i',
+        'dd': 'div', 'del': 'span', 'dl': 'div', 'dt': 'b', 'figcaption': 'div',
+        'figure': 'div', 'font': 'span', 'footer': 'div', 'header': 'div',
+        'hr': 'br', 'ins': 'u', 'label': 'span', 'main': 'div', 'mark': 'b',
+        'nav': 'div', 'pre': 'code', 'q': 'span', 's': 'span', 'section': 'div',
+        'strike': 'span', 'sub': 'small', 'sup': 'small', 'table': 'div',
+        'tbody': 'div', 'td': 'span', 'tfoot': 'div', 'th': 'b', 'thead': 'div',
+        'tr': 'div',
+    }
+
+    def __init__(self, cid_map=None):
+        super().__init__(convert_charrefs=True)
+        self.cid_map = cid_map or {}
+        self.blocked_images = 0
+        self._out = []
+        self._open = []
+        self._skip = []
+
+    # -- helpers ---------------------------------------------------------
+
+    def _clean_url(self, attr, value):
+        raw = (value or '').strip()
+        compact = re.sub(r'[\x00-\x20]', '', raw).lower()
+        if compact.startswith('cid:'):
+            return self.cid_map.get(raw[4:].strip().strip('<>'))
+        if compact.startswith('data:'):
+            if attr in ('src', 'background') and compact.startswith('data:image/'):
+                return raw
+            return None
+        if compact.startswith(('http://', 'https://', '//')):
+            if attr == 'href':
+                return raw
+            self.blocked_images += 1
+            return None
+        if attr == 'href' and (compact.startswith('mailto:') or compact.startswith('#')):
+            return raw
+        return None
+
+    def _output_tag(self, tag):
+        if tag in self.MINIHTML_TAGS:
+            return tag
+        return self.MINIHTML_MAP.get(tag)
+
+    def _clean_attrs(self, tag, attrs):
+        cleaned = []
+        for name, value in attrs:
+            name = (name or '').lower()
+            value = '' if value is None else value
+            if not name or name.startswith('on') or name in self.DROP_ATTRS:
+                continue
+            if tag == 'a' and name == 'href':
+                pass
+            elif tag == 'img' and name in ('src', 'alt'):
+                pass
+            elif tag == 'img' and name in ('width', 'height') and value.strip().isdigit():
+                pass
+            else:
+                continue
+            if name in self.URL_ATTRS:
+                value = self._clean_url(name, value)
+                if value is None:
+                    continue
+            cleaned.append((name, value))
+        return cleaned
+
+    def _render_start(self, out_tag, attrs):
+        rendered = ''.join(
+            ' %s="%s"' % (name, html.escape(value, quote=True)) for name, value in attrs
+        )
+        return '<%s%s>' % (out_tag, rendered)
+
+    def _close_until(self, out_tag):
+        if out_tag not in self._open:
+            return
+        while self._open:
+            current = self._open.pop()
+            self._out.append('</%s>' % current)
+            if current == out_tag:
+                break
+
+    # -- HTMLParser callbacks ---------------------------------------------
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        if self._skip:
+            if tag == self._skip[-1] and tag not in self.VOID_TAGS:
+                self._skip.append(tag)
+            return
+        if tag in self.DROP_WITH_CONTENT:
+            if tag not in self.VOID_TAGS:
+                self._skip.append(tag)
+            return
+        if tag in self.DROP_TAG_ONLY:
+            return
+
+        if tag == 'img':
+            original_src = dict(attrs).get('src')
+            cleaned = self._clean_attrs(tag, attrs)
+            if not any(name == 'src' for name, _ in cleaned):
+                alt = dict(attrs).get('alt') or 'image'
+                label = 'blocked image' if original_src else 'image'
+                self._out.append(
+                    '<span class="email-preview-blocked">[%s: %s]</span>'
+                    % (label, html.escape(alt))
+                )
+                return
+            self._out.append(self._render_start('img', cleaned))
+            return
+
+        out_tag = self._output_tag(tag)
+        if out_tag is None:
+            return
+        attrs = self._clean_attrs(tag, attrs)
+        if tag == 'blockquote':
+            attrs = [('class', 'email-preview-quote')]
+        self._out.append(self._render_start(out_tag, attrs))
+        if out_tag not in self.VOID_TAGS:
+            self._open.append(out_tag)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        tag = tag.lower()
+        if tag not in self.VOID_TAGS and not self._skip:
+            out_tag = self._output_tag(tag)
+            if out_tag:
+                self._close_until(out_tag)
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if self._skip:
+            if tag == self._skip[-1]:
+                self._skip.pop()
+            return
+        if tag in self.VOID_TAGS:
+            return
+        out_tag = self._output_tag(tag)
+        if out_tag is None or out_tag in self.VOID_TAGS:
+            return
+        self._close_until(out_tag)
+        if tag in ('td', 'th'):
+            self._out.append(' ')
+
+    def handle_data(self, data):
+        if self._skip:
+            return
+        self._out.append(html.escape(data, quote=False))
+
+    def handle_comment(self, data):
+        return
+
+    def handle_decl(self, decl):
+        return
+
+    def handle_pi(self, data):
+        return
+
+    def unknown_decl(self, data):
+        return
+
+    def result(self):
+        self.close()
+        while self._open:
+            self._out.append('</%s>' % self._open.pop())
+        return ''.join(self._out)
+
+
+def sanitize_email_html(source, cid_map=None):
+    """Return ``(sanitized_html, blocked_image_count)`` for an email HTML body."""
+    sanitizer = _PreviewHtmlSanitizer(cid_map=cid_map)
+    sanitizer.feed(source)
+    return sanitizer.result(), sanitizer.blocked_images
+
+
+def _truncate_body(text):
+    if text is not None and len(text) > PREVIEW_MAX_BODY_CHARS:
+        return text[:PREVIEW_MAX_BODY_CHARS], True
+    return text, False
+
+
+def _plain_text_to_minihtml(text: str) -> str:
+    lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+    rendered = []
+    for line in lines:
+        escaped = html.escape(line).replace('\t', '    ')
+        escaped = escaped.replace('  ', ' &nbsp;')
+        if escaped.startswith(' '):
+            escaped = '&nbsp;' + escaped[1:]
+        rendered.append(escaped)
+    return '<br>'.join(rendered)
+
+
+def _attachments_html(attachments) -> str:
+    if not attachments:
+        return ''
+    items = ''.join(
+        '<li>%s <span class="email-preview-muted">(%s, %s)</span></li>' % (
+            html.escape(a['filename']),
+            html.escape(a['content_type']),
+            _format_size(a['size']),
+        )
+        for a in attachments
+    )
+    return (
+        '<div class="email-preview-attachments"><b>Attachments (%d)</b><ul>%s</ul></div>'
+        % (len(attachments), items)
+    )
+
+
+def _headers_html(headers) -> str:
+    rows = ''.join(
+        '<div><span class="email-preview-label">%s:</span> %s</div>'
+        % (html.escape(name), html.escape(value))
+        for name, value in headers
+    )
+    return '<div class="email-preview-headers">%s</div>' % rows
+
+
+_MINIHTML_STYLE = '''<style>
+    body { padding: 0.5rem 1rem; }
+    .email-preview-headers { padding-bottom: 0.5rem; margin-bottom: 0.75rem;
+        border-bottom: 1px solid color(var(--foreground) alpha(0.25)); }
+    .email-preview-label { color: var(--bluish); font-weight: bold; }
+    .email-preview-muted { color: color(var(--foreground) alpha(0.6)); }
+    .email-preview-blocked { color: color(var(--foreground) alpha(0.6)); font-style: italic; }
+    .email-preview-quote { padding-left: 0.75rem; color: color(var(--foreground) alpha(0.7)); }
+    .email-preview-attachments { margin-top: 1rem; padding-top: 0.5rem;
+        border-top: 1px solid color(var(--foreground) alpha(0.25)); }
+    .email-preview-notice { color: var(--yellowish); margin-top: 0.75rem; }
+</style>'''
+
+
+def build_preview_minihtml(preview: dict) -> str:
+    """Render a preview dict as minihtml for a Sublime Text ``HtmlSheet``.
+
+    minihtml cannot load remote resources, so remote images are always
+    replaced with placeholders; ``cid:`` images are inlined as ``data:`` URIs.
+    """
+    notices = []
+    if preview['body_html'] is not None:
+        source, truncated = _truncate_body(preview['body_html'])
+        body, blocked = sanitize_email_html(source, cid_map=preview['cid_map'])
+        if blocked:
+            notices.append('%d remote image(s) not shown.' % blocked)
+    elif preview['body_text'] is not None:
+        source, truncated = _truncate_body(preview['body_text'])
+        body = _plain_text_to_minihtml(source)
+    elif preview['images']:
+        truncated = False
+        body = ''.join('<div><img src="%s"></div>' % html.escape(uri) for uri in preview['images'])
+    else:
+        truncated = False
+        body = '<div class="email-preview-muted">No text body found.</div>'
+    if truncated:
+        notices.append('Body truncated to the first %d characters.' % PREVIEW_MAX_BODY_CHARS)
+
+    notice_html = ''.join('<div class="email-preview-notice">%s</div>' % html.escape(n) for n in notices)
+    return (
+        '<body id="email-preview">' + _MINIHTML_STYLE
+        + _headers_html(preview['headers'])
+        + '<div class="email-preview-body">' + body + '</div>'
+        + notice_html
+        + _attachments_html(preview['attachments'])
+        + '</body>'
+    )
+
+
+def _view_display_name(view) -> str:
+    file_name = view.file_name() if hasattr(view, 'file_name') else None
+    if file_name:
+        return os.path.basename(file_name)
+    return (view.name() if hasattr(view, 'name') else '') or 'Untitled'
+
+
+def _render_view_preview_minihtml(view) -> str:
+    text = view.substr(_make_region(0, view.size()))
+    try:
+        return build_preview_minihtml(extract_email_preview(text))
+    except Exception as exc:
+        return (
+            '<body id="email-preview"><div>Could not render email preview: %s</div></body>'
+            % html.escape(str(exc))
+        )
+
+
+def _refresh_preview_sheet(view, generation=None):
+    view_id = view.id()
+    if generation is not None and _PREVIEW_GENERATIONS.get(view_id) != generation:
+        return
+    sheet = _PREVIEW_SHEETS.get(view_id)
+    if sheet is None:
+        return
+    if sheet.window() is None:
+        _PREVIEW_SHEETS.pop(view_id, None)
+        _PREVIEW_GENERATIONS.pop(view_id, None)
+        return
+    sheet.set_name('Preview: ' + _view_display_name(view))
+    sheet.set_contents(_render_view_preview_minihtml(view))
+
+
+class EmailPreviewCommand(sublime_plugin.TextCommand):
+    """Open a live-updating side-by-side preview of the email in an HtmlSheet."""
+
+    def run(self, edit):
+        window = self.view.window()
+        if not window or not hasattr(window, 'new_html_sheet'):
+            if sublime:
+                sublime.status_message('Email preview requires Sublime Text 4.')
+            return
+
+        existing = _PREVIEW_SHEETS.get(self.view.id())
+        if existing is not None and existing.window() is not None:
+            _refresh_preview_sheet(self.view)
+            sheet = existing
+        else:
+            flags = getattr(sublime, 'ADD_TO_SELECTION', 0)
+            sheet = window.new_html_sheet(
+                'Preview: ' + _view_display_name(self.view),
+                _render_view_preview_minihtml(self.view),
+                flags,
+            )
+            _PREVIEW_SHEETS[self.view.id()] = sheet
+
+        own_sheet = self.view.sheet() if hasattr(self.view, 'sheet') else None
+        if own_sheet is not None and hasattr(window, 'select_sheets'):
+            window.select_sheets([own_sheet, sheet])
+        window.focus_view(self.view)
+
+    def is_visible(self):
+        return _is_email_view(self.view)
+
+    def is_enabled(self):
+        return _is_email_view(self.view)
+
+
+# ---------------------------------------------------------------------------
+# Context-aware comment toggling
+# ---------------------------------------------------------------------------
+
+_HEADER_LINE_COMMENT_RE = re.compile(r'^([A-Za-z0-9-]+:[ \t]*)(.*)$')
+_INDENTED_LINE_COMMENT_RE = re.compile(r'^([ \t]+)(.*)$')
+
+
+def _unwrap_or_wrap_parens(text: str) -> str:
+    trimmed = text.strip()
+    if not trimmed:
+        return '( )'
+    if trimmed.startswith('(') and trimmed.endswith(')') and len(trimmed) >= 2:
+        inner = trimmed[1:-1]
+        if inner.startswith(' ') and inner.endswith(' ') and len(inner) >= 2:
+            return inner[1:-1]
+        return inner.strip()
+    return f'( {trimmed} )'
+
+
+def toggle_header_comment_on_line(line_text: str) -> str:
+    """Toggle an RFC 5322 ``( ... )`` comment on a header or folded continuation line."""
+    header_match = _HEADER_LINE_COMMENT_RE.match(line_text)
+    if header_match:
+        prefix = header_match.group(1)
+        value = header_match.group(2)
+        sep = ' ' if prefix.endswith(':') else ''
+        return f'{prefix}{sep}{_unwrap_or_wrap_parens(value)}'
+
+    indent_match = _INDENTED_LINE_COMMENT_RE.match(line_text)
+    if indent_match:
+        indent = indent_match.group(1)
+        rest = indent_match.group(2)
+        return f'{indent}{_unwrap_or_wrap_parens(rest)}'
+
+    return _unwrap_or_wrap_parens(line_text)
+
+
+def toggle_header_comment_selection(selected_text: str) -> str:
+    """Toggle an RFC 5322 ``( ... )`` comment around an explicit header selection."""
+    if not selected_text.strip():
+        return '( )'
+    leading = re.match(r'^\s*', selected_text).group(0)
+    trailing = re.search(r'\s*$', selected_text).group(0)
+    core = selected_text[len(leading):len(selected_text) - len(trailing)]
+    return f'{leading}{_unwrap_or_wrap_parens(core)}{trailing}'
+
+
+class EmailToggleCommentCommand(sublime_plugin.TextCommand):
+    """Context-aware comment toggle for email views.
+
+    Inside header blocks (``meta.block.header.eml``), toggles RFC 5322 ``( ... )``
+    comments while preserving ``Header-Name:`` prefixes and folded indentation.
+    Outside headers, delegates to Sublime Text's built-in ``toggle_comment``
+    (which toggles ``> `` reply quotes in email bodies or native comments in
+    embedded HTML/XML/JSON).
+    """
+
+    def _selection_lines(self, region):
+        if hasattr(self.view, 'lines'):
+            lines = list(self.view.lines(region))
+            if lines:
+                return lines
+        return [self.view.line(region)]
+
+    def _all_selections_in_headers(self, selections) -> bool:
+        if not selections:
+            return False
+        for sel in selections:
+            for line_rgn in self._selection_lines(sel):
+                if not self.view.substr(line_rgn).strip():
+                    return False
+                if not self.view.match_selector(line_rgn.a, 'meta.block.header.eml'):
+                    return False
+        return True
+
+    def run(self, edit):
+        if not _is_email_view(self.view):
+            self.view.run_command('toggle_comment', {'block': False})
+            return
+
+        selections = list(self.view.sel())
+        if not self._all_selections_in_headers(selections):
+            self.view.run_command('toggle_comment', {'block': False})
+            return
+
+        replacements = []
+        seen_lines = set()
+        for sel in selections:
+            lines = self._selection_lines(sel)
+            if not sel.empty() and len(lines) == 1:
+                text = self.view.substr(sel)
+                replacements.append((sel, toggle_header_comment_selection(text)))
+                continue
+
+            for line_rgn in lines:
+                key = (line_rgn.a, line_rgn.b)
+                if key in seen_lines:
+                    continue
+                seen_lines.add(key)
+                line_text = self.view.substr(line_rgn)
+                updated = toggle_header_comment_on_line(line_text)
+                if updated != line_text:
+                    replacements.append((line_rgn, updated))
+
+        for rgn, updated in sorted(replacements, key=lambda item: item[0].a, reverse=True):
+            self.view.replace(edit, rgn, updated)
