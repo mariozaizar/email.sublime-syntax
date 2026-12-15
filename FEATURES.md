@@ -28,7 +28,7 @@
 - Cleanly delimits multi-level multipart trees (RFC 2046 boundaries) and isolates epilogues, while accurately routing standalone HTML, XML, JSON, Base64 image, Quoted-Printable, and plain-text emails.
 
 ### Embedded Languages
-- Automatically highlights embedded HTML (`text/html`, `text/x-amp-html`, including Quoted-Printable HTML in Sublime Text 4), XML (`text/xml`, `application/xml`, `*+xml`), JSON (`application/json`, `text/json`, `*+json`), calendar invites (`text/calendar` / `.ics`), diffs & patches (`text/x-diff`, `text/x-patch`, `application/x-patch`), and attached emails (`message/rfc822`).
+- Automatically highlights embedded HTML (`text/html`, `text/x-amp-html`, including Quoted-Printable HTML in Sublime Text 4), XML (`text/xml`, `application/xml`, `*+xml`), JSON (`application/json`, `text/json`, `*+json`), calendar invites (`text/calendar` / `.ics`), diffs & patches (`text/x-diff`, `text/x-patch`, `application/x-patch`), bounce reports (`message/delivery-status` with RFC 3464 DSN fields, actions, type prefixes, and SMTP/enhanced status codes), and attached emails (`message/rfc822`).
 
 ## Hover Previews *(Sublime Text 4)*
 

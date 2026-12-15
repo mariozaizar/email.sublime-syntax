@@ -509,6 +509,13 @@ contexts:
         3: meta.symbol.part.eml entity.name.enum.eml
         4: meta.symbol.attachment.eml entity.name.enum.eml
       set: [expect-body-instructions-rfc822, content-type-header-value]
+    - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}(?i:message/delivery-status))|((?i:message/delivery-status)))\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: meta.symbol.part.eml entity.name.enum.eml
+        4: meta.symbol.attachment.eml entity.name.enum.eml
+      set: [expect-body-instructions-delivery-status, content-type-header-value]
     - match: ^((?i:Content-Type))(:)[ \t]*(?:({{no_name_param}}message/[\w-]+)|(message/[\w-]+))\b
       captures:
         1: meta.mapping.key.header.eml keyword.other.eml
@@ -657,6 +664,14 @@ contexts:
     - include: become-expect-multipart-nested
     - include: headers
 
+  expect-body-instructions-delivery-status:
+    - meta_content_scope: meta.block.header.eml
+    - include: pop-before-boundary
+    - match: ^[ \t]*$\n?
+      set: body-content-delivery-status
+    - include: become-expect-multipart-nested
+    - include: headers
+
   expect-body-instructions-rfc822:
     - meta_content_scope: meta.block.header.eml
     - include: pop-before-boundary
@@ -761,6 +776,74 @@ contexts:
     - meta_content_scope: meta.region.body.email
     - include: pop-before-boundary
     - include: headers
+
+  body-content-delivery-status:
+    - meta_content_scope: meta.region.body.email meta.delivery-status.eml
+    - include: pop-before-boundary
+    - match: ^((?i:Action))(:)[ \t]*((?i:failed|delayed|delivered|relayed|expanded))\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.dsn.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: constant.language.dsn.action.eml
+      push: header-value
+    - match: ^((?i:Status))(:)[ \t]*([245]\.\d{1,3}\.\d{1,3})\b
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.dsn.eml
+        2: punctuation.separator.mapping.key-value.eml
+        3: constant.numeric.status-code.dsn.eml
+      push: header-value
+    - match: ^((?i:Diagnostic-Code))(:)
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.dsn.eml
+        2: punctuation.separator.mapping.key-value.eml
+      push: dsn-diagnostic-value
+    - match: ^((?i:(?:Reporting|Received-From|Remote)-MTA|(?:Original|Final)-Recipient|DSN-Gateway))(:)
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.dsn.eml
+        2: punctuation.separator.mapping.key-value.eml
+      push: dsn-typed-header-value
+    - match: ^((?i:Arrival-Date|Last-Attempt-Date|Will-Retry-Until|Original-Envelope-Id|Final-Log-ID))(:)
+      captures:
+        1: meta.mapping.key.header.eml keyword.other.dsn.eml
+        2: punctuation.separator.mapping.key-value.eml
+      push: header-value
+    - match: ^((?i:x-[a-z0-9-]+))\b(:)
+      captures:
+        1: meta.mapping.key.header.eml entity.other.attribute-name.header.eml
+        2: punctuation.separator.mapping.key-value.eml
+      push: dsn-typed-header-value
+    - include: headers
+
+  dsn-typed-header-value:
+    - meta_content_scope: meta.mapping.value.header.eml
+    - match: ^(?=\S|$)
+      pop: true
+    - match: (?i:\b(dns|rfc822|smtp|x-[a-z0-9-]+))(;)
+      captures:
+        1: storage.type.dsn.eml
+        2: punctuation.separator.dsn.eml
+    - include: header-comment
+    - include: common
+
+  dsn-diagnostic-value:
+    - meta_content_scope: meta.mapping.value.header.eml
+    - match: ^(?=\S|$)
+      pop: true
+    - match: (?i:\b(smtp|x-[a-z0-9-]+))(;)
+      captures:
+        1: storage.type.dsn.eml
+        2: punctuation.separator.dsn.eml
+    - match: \b([245]\d{2})(-)([245]\.\d{1,3}\.\d{1,3})\b
+      captures:
+        1: constant.numeric.smtp-code.dsn.eml
+        2: punctuation.separator.dsn.eml
+        3: constant.numeric.status-code.dsn.eml
+    - match: \b([245]\.\d{1,3}\.\d{1,3})\b
+      scope: constant.numeric.status-code.dsn.eml
+    - match: (?<=^|[\s;])([245]\d{2})(?=\s|$)
+      scope: constant.numeric.smtp-code.dsn.eml
+    - include: header-comment
+    - include: common
 
   body-content-image:
     - meta_content_scope: meta.region.body.email

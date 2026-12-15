@@ -1,0 +1,81 @@
+# SYNTAX TEST "email.sublime-syntax"
+From: Mail Delivery Subsystem <mailer-daemon@example.com>
+To: sender@example.com
+Subject: Delivery Status Notification (Failure)
+MIME-Version: 1.0
+Content-Type: multipart/report; boundary="dsn-boundary"; report-type=delivery-status
+
+--dsn-boundary
+Content-Type: message/delivery-status
+#             ^^^^^^^^^^^^^^^^^^^^^^^ meta.symbol.part.eml entity.name.enum.eml
+
+Reporting-MTA: dns; relay-01.example.com
+# <- meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#^^^^^^^^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#            ^ punctuation.separator.mapping.key-value.eml
+#              ^^^ meta.mapping.value.header.eml storage.type.dsn.eml
+#                 ^ meta.mapping.value.header.eml punctuation.separator.dsn.eml
+Received-From-MTA: dns; submit-02.example.com (192.0.2.24)
+#^^^^^^^^^^^^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#                  ^^^ storage.type.dsn.eml
+#                     ^ punctuation.separator.dsn.eml
+#                                             ^^^^^^^^^^^^ comment.block.eml
+X-Postfix-Sender: rfc822; ops-alerts@example.com
+#^^^^^^^^^^^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml entity.other.attribute-name.header.eml
+#                 ^^^^^^ storage.type.dsn.eml
+#                       ^ punctuation.separator.dsn.eml
+#                         ^^^^^^^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
+Arrival-Date: Thu, 10 Dec 2026 09:00:04 -0800 (PST)
+#^^^^^^^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
+
+Original-Recipient: rfc822; alice@partner.example.org
+#^^^^^^^^^^^^^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#                   ^^^^^^ storage.type.dsn.eml
+#                         ^ punctuation.separator.dsn.eml
+#                           ^^^^^^^^^^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
+Final-Recipient: rfc822; alice@partner.example.org
+#^^^^^^^^^^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#                ^^^^^^ storage.type.dsn.eml
+#                        ^^^^^^^^^^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
+Action: failed
+#^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#       ^^^^^^ constant.language.dsn.action.eml
+Status: 5.1.1
+#^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#       ^^^^^ constant.numeric.status-code.dsn.eml
+Remote-MTA: dns; mx1.partner.example.org (203.0.113.19)
+#^^^^^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#           ^^^ storage.type.dsn.eml
+Diagnostic-Code: smtp; 550-5.1.1 The email account does not exist.
+#^^^^^^^^^^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#                ^^^^ storage.type.dsn.eml
+#                    ^ punctuation.separator.dsn.eml
+#                      ^^^ constant.numeric.smtp-code.dsn.eml
+#                         ^ punctuation.separator.dsn.eml
+#                          ^^^^^ constant.numeric.status-code.dsn.eml
+Last-Attempt-Date: Thu, 10 Dec 2026 09:00:05 -0800 (PST)
+#^^^^^^^^^^^^^^^^ meta.delivery-status.eml meta.mapping.key.header.eml keyword.other.dsn.eml
+#                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
+
+Final-Recipient: rfc822; bob@vendor.example.net
+Action: delayed
+#       ^^^^^^^ constant.language.dsn.action.eml
+Status: 4.4.1
+#       ^^^^^ constant.numeric.status-code.dsn.eml
+Diagnostic-Code: smtp; 451-4.4.1 Temporary local problem.
+ 451 4.4.1 https://support.example.com/bounce
+#^^^ constant.numeric.smtp-code.dsn.eml
+#    ^^^^^ constant.numeric.status-code.dsn.eml
+#          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ markup.underline.link.url.eml
+Diagnostic-Code: X-Postfix; connect to mail.vendor.example.net: timed out
+#                ^^^^^^^^^ storage.type.dsn.eml
+#                         ^ punctuation.separator.dsn.eml
+
+--dsn-boundary
+# <- meta.boundary.eml punctuation.separator.sequence.eml - meta.delivery-status.eml
+Content-Type: text/plain; charset="utf-8"
+
+Bounce summary text.
+# <- meta.region.body.email - meta.delivery-status.eml
+--dsn-boundary--

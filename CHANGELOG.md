@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-14
+
+### Added
+
+#### Bounce Report (`message/delivery-status`) Highlighting
+- Added dedicated RFC 3464 scoping and structured highlighting for `message/delivery-status` bounce/DSN parts in `email.sublime-syntax`, highlighting DSN field names (`Reporting-MTA`, `Received-From-MTA`, `Remote-MTA`, `Original-Recipient`, `Final-Recipient`, `Action`, `Status`, `Diagnostic-Code`, `Arrival-Date`, `Last-Attempt-Date`, `Will-Retry-Until`, `Original-Envelope-Id`, `Final-Log-ID`), `Action` keywords (`failed`, `delayed`, `delivered`, `relayed`, `expanded`), type prefixes (`dns;`, `rfc822;`, `smtp;`, `X-*;`), enhanced status codes (`5.1.1`, `4.4.1`), and SMTP reply codes (`550`, `451`, `552`) across folded continuation lines, with syntax tests in `tests/syntax_test_delivery_status.eml` ([#50](https://github.com/mariozaizar/email.sublime-syntax/pull/50)).
+
 ## [1.5.0] - 2026-12-14
 
 ### Added
@@ -750,7 +757,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
 - CI workflows for CodeQL and OSSAR security analysis.
 - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.1...v1.3.0
