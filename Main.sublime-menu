@@ -1,0 +1,22 @@
+[
+  {
+    "id": "preferences",
+    "children": [
+      {
+        "id": "package-settings",
+        "children": [
+          {
+            "caption": "Email",
+            "id": "email-settings",
+            "children": [
+              {
+                "caption": "Settings",
+                "command": "email_edit_settings"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

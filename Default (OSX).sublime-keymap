@@ -1,0 +1,9 @@
+[
+  {
+    "keys": ["super+/"],
+    "command": "email_toggle_comment",
+    "context": [
+      { "key": "selector", "operator": "equal", "operand": "text.eml" }
+    ]
+  }
+]

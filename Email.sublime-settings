@@ -1,0 +1,4 @@
+{
+  // Show hover tooltips for timestamps, RFC 2047 encoded-words, and Base64 blocks.
+  "hover_enabled": true
+}

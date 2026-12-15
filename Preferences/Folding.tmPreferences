@@ -12,11 +12,20 @@
         <key>foldScopes</key>
         <array>
             <dict>
+                <!-- Individual MBOX messages (envelope line to next envelope line) -->
+                <key>begin</key>
+                <string>meta.envelope.mbox.eml constant.numeric.date-time.eml</string>
+                <key>end</key>
+                <string>meta.envelope.mbox.eml keyword.other.envelope.eml</string>
+                <key>excludeTrailingNewlines</key>
+                <true/>
+            </dict>
+            <dict>
                 <!-- Individual MIME multipart sections (opening boundary to next boundary) -->
                 <key>begin</key>
                 <string>meta.boundary.eml punctuation.separator.sequence.eml variable.language.eml</string>
                 <key>end</key>
-                <string>meta.boundary.eml punctuation.separator.sequence.eml - variable.language.eml, meta.boundary.eml punctuation.terminator.eml - variable.language.eml</string>
+                <string>meta.boundary.eml punctuation.separator.sequence.eml - variable.language.eml, meta.boundary.eml punctuation.terminator.eml - variable.language.eml, meta.envelope.mbox.eml keyword.other.envelope.eml</string>
                 <key>excludeTrailingNewlines</key>
                 <true/>
             </dict>
@@ -25,7 +34,7 @@
                 <key>begin</key>
                 <string>meta.fold.base64.begin.eml</string>
                 <key>end</key>
-                <string>meta.fold.base64.end.eml, meta.boundary.eml punctuation.separator.sequence.eml - variable.language.eml, meta.boundary.eml punctuation.terminator.eml - variable.language.eml</string>
+                <string>meta.fold.base64.end.eml, meta.boundary.eml punctuation.separator.sequence.eml - variable.language.eml, meta.boundary.eml punctuation.terminator.eml - variable.language.eml, meta.envelope.mbox.eml keyword.other.envelope.eml</string>
                 <key>excludeTrailingNewlines</key>
                 <true/>
             </dict>

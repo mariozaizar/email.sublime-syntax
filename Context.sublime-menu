@@ -4,6 +4,13 @@
         "id": "email",
         "children": [
             {
+                "caption": "Preview Contents",
+                "command": "email_preview"
+            },
+            {
+                "caption": "-"
+            },
+            {
                 "caption": "Save Attachment",
                 "command": "email_export_attachment"
             },
@@ -53,6 +60,39 @@
                     {
                         "caption": "Decode",
                         "command": "email_decode_encoded_words"
+                    }
+                ]
+            },
+            {
+                "caption": "-"
+            },
+            {
+                "caption": "Templates",
+                "id": "email_templates",
+                "children": [
+                    {
+                        "caption": "New Plain-Text Email",
+                        "command": "email_new_template",
+                        "args": {
+                            "template": "plain",
+                            "context_menu": true
+                        }
+                    },
+                    {
+                        "caption": "New HTML Email",
+                        "command": "email_new_template",
+                        "args": {
+                            "template": "html",
+                            "context_menu": true
+                        }
+                    },
+                    {
+                        "caption": "New Multipart Email",
+                        "command": "email_new_template",
+                        "args": {
+                            "template": "multipart",
+                            "context_menu": true
+                        }
                     }
                 ]
             }

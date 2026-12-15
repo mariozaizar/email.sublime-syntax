@@ -1,5 +1,9 @@
 [
     {
+        "caption": "Email: Preview Contents",
+        "command": "email_preview"
+    },
+    {
         "caption": "Email: Save Attachment",
         "command": "email_export_attachment"
     },
@@ -30,5 +34,30 @@
     {
         "caption": "Email: Decode Encoded-Words",
         "command": "email_decode_encoded_words"
+    },
+    {
+        "caption": "Email: New Plain-Text Email",
+        "command": "email_new_template",
+        "args": {
+            "template": "plain"
+        }
+    },
+    {
+        "caption": "Email: New HTML Email",
+        "command": "email_new_template",
+        "args": {
+            "template": "html"
+        }
+    },
+    {
+        "caption": "Email: New Multipart Email",
+        "command": "email_new_template",
+        "args": {
+            "template": "multipart"
+        }
+    },
+    {
+        "caption": "Preferences: Email Settings",
+        "command": "email_edit_settings"
     }
 ]

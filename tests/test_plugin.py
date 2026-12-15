@@ -1,12 +1,21 @@
 import ast
+import base64
+import json
 import os
 import plistlib
 import random
+import re
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
+import email_plugin
 from email_plugin import (
+    SETTINGS_DEFAULTS,
+    SETTINGS_FILE,
     anonymize_email_text,
     build_delivery_report_markdown,
+    build_email_template,
+    build_preview_minihtml,
     decode_base64,
     decode_base64_to_bytes,
     decode_encoded_words,
@@ -16,6 +25,7 @@ from email_plugin import (
     encode_quoted_printable,
     extract_attachment_filename,
     extract_charset,
+    extract_email_preview,
     extract_quoted_printable_region,
     find_attachment_and_filename,
     find_base64_and_filename,
@@ -24,19 +34,27 @@ from email_plugin import (
     format_relative_time,
     get_message_boundaries,
     get_mime_part_headers,
+    get_setting,
     is_attachment_mime_part,
     is_boundary_line,
     parse_delivery_route,
     parse_received_header,
+    sanitize_email_html,
+    toggle_header_comment_on_line,
+    toggle_header_comment_selection,
     EmailAnonymizeCommand,
     EmailDecodeBase64Command,
     EmailDecodeEncodedWordsCommand,
     EmailDecodeQuotedPrintableCommand,
+    EmailEditSettingsCommand,
     EmailEncodeBase64Command,
     EmailEncodeQuotedPrintableCommand,
     EmailExportAttachmentCommand,
     EmailExportBase64Command,
     EmailGenerateDeliveryReportCommand,
+    EmailNewTemplateCommand,
+    EmailPreviewCommand,
+    EmailToggleCommentCommand,
     EmailViewListener,
 )
 
@@ -496,11 +514,16 @@ class TestEmailPlugin(unittest.TestCase):
         settings = plist["settings"]
         self.assertTrue(settings["indentationFoldingEnabled"])
         fold_scopes = settings["foldScopes"]
-        self.assertGreaterEqual(len(fold_scopes), 3)
+        self.assertGreaterEqual(len(fold_scopes), 4)
         begins = [entry["begin"] for entry in fold_scopes]
         self.assertIn("meta.fold.base64.begin.eml", begins)
+        self.assertTrue(any("meta.envelope.mbox.eml" in b for b in begins))
         self.assertTrue(any("meta.boundary.eml" in b for b in begins))
         self.assertTrue(any("comment.block.eml" in b for b in begins))
+        mbox_entry = next(e for e in fold_scopes if "meta.envelope.mbox.eml" in e["begin"])
+        self.assertIn("constant.numeric.date-time.eml", mbox_entry["begin"])
+        self.assertIn("keyword.other.envelope.eml", mbox_entry["end"])
+        self.assertTrue(mbox_entry["excludeTrailingNewlines"])
         for entry in fold_scopes:
             self.assertIn("begin", entry)
             self.assertIn("end", entry)
@@ -517,6 +540,7 @@ class TestEmailPlugin(unittest.TestCase):
 
         expected = {
             "Symbol List - Headers.tmPreferences": "meta.symbol.headers.eml",
+            "Symbol List - MBOX.tmPreferences": "meta.envelope.mbox.eml",
             "Symbol List - Parts.tmPreferences": "meta.symbol.part.eml",
             "Symbol List - Implicit Parts.tmPreferences": "meta.symbol.part.implicit.eml",
             "Symbol List - Attachments.tmPreferences": "meta.symbol.attachment.eml",
@@ -924,6 +948,8 @@ class TestEmailPlugin(unittest.TestCase):
         pt_line2 = eml_text.index(b64_lines[1]) + 5
         popup_html = listener.hover_base64(pt_line2)
         expected_src = "data:image/png;base64," + "".join(b64_lines)
+        expected_bytes = len(decode_base64_to_bytes("".join(b64_lines)))
+        self.assertIn(f"Base64 Image Preview</b> (image/png, {expected_bytes} bytes)", popup_html)
         self.assertIn(f'<img src="{expected_src}" />', popup_html)
 
         webp_b64 = "UklGRiAAAABXRUJQVlA4TBQAAAAvIAAQAAAAAAAAAAAAAAAA"
@@ -938,6 +964,64 @@ class TestEmailPlugin(unittest.TestCase):
         webp_html = listener.hover_base64(webp_eml.index(webp_b64))
         self.assertNotIn("<img ", webp_html)
         self.assertIn("image/webp preview is unsupported", webp_html)
+
+    def test_hover_base64_text_limited_to_100_lines(self):
+        self.assertEqual(EmailViewListener.BASE64_HOVER_MAX_LINES, 100)
+        plain = "\n".join(f"hover-line-{i:03d}" for i in range(1, 151))
+        b64 = base64.b64encode(plain.encode("utf-8")).decode("ascii")
+        b64_lines = [b64[i:i + 76] for i in range(0, len(b64), 76)]
+        eml_text = (
+            "Content-Type: text/plain; charset=utf-8\n"
+            "Content-Transfer-Encoding: base64\n"
+            "\n"
+            + "\n".join(b64_lines)
+            + "\n"
+        )
+        body_start = eml_text.index(b64_lines[0])
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def extract_scope(self, pt):
+                return self.line(pt)
+
+            def match_selector(self, pt, selector):
+                in_b64 = pt >= body_start and bool(self.substr(self.line(pt)).strip())
+                tokens = [part.strip() for part in selector.split(',')]
+                return in_b64 and 'meta.block.base64' in tokens
+
+        listener = EmailViewListener.__new__(EmailViewListener)
+        listener.view = MockView(eml_text)
+        popup_html = listener.hover_base64(body_start + 5)
+        self.assertIn("hover-line-001", popup_html)
+        self.assertIn("hover-line-100", popup_html)
+        self.assertNotIn("hover-line-101", popup_html)
 
     def test_format_relative_time_and_hover_datetime(self):
         now = datetime(2026, 12, 6, 17, 23, 0, tzinfo=timezone.utc)
@@ -968,13 +1052,15 @@ class TestEmailPlugin(unittest.TestCase):
         listener = EmailViewListener.__new__(EmailViewListener)
         listener.view = MockView("Sun, 06 Dec 2026 09:23:00 -0800")
         popup_html = listener.hover_datetime(0)
-        self.assertIn("Local", popup_html)
-        self.assertIn("UTC", popup_html)
-        self.assertIn("Dec 06, 2026 05:23 PM", popup_html)
+        self.assertIn("Local Time:", popup_html)
+        self.assertNotIn("UTC", popup_html)
+        expected_local = datetime(2026, 12, 6, 17, 23, 0, tzinfo=timezone.utc).astimezone()
+        self.assertIn(f"{expected_local:%b %d, %Y %I:%M %p}", popup_html)
 
         listener.view = MockView("Tue Dec  2 08:00:12 2026")
         mbox_html = listener.hover_datetime(0)
-        self.assertIn("Dec 02, 2026 08:00 AM", mbox_html)
+        expected_mbox = datetime(2026, 12, 2, 8, 0, 12, tzinfo=timezone.utc).astimezone()
+        self.assertIn(f"{expected_mbox:%b %d, %Y %I:%M %p}", mbox_html)
 
     def test_hover_encoded_word_folded_and_charsets(self):
         eml_text = (
@@ -1552,6 +1638,487 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertTrue(qp_cmd.is_enabled())
         qp_cmd.run(None)
         self.assertEqual(qp_view._text, "Caf=C3=A9 =3D 100%\nNext line")
+
+    def test_settings_menus_commands_and_hover_toggle(self):
+        repo_root = os.path.dirname(os.path.dirname(__file__))
+
+        # Email.sublime-settings parses cleanly (stripping // comments) and matches defaults
+        settings_path = os.path.join(repo_root, SETTINGS_FILE)
+        with open(settings_path, "r", encoding="utf-8") as handle:
+            raw_settings = re.sub(r"^\s*//.*$", "", handle.read(), flags=re.M)
+        parsed_settings = json.loads(raw_settings)
+        self.assertEqual(parsed_settings, SETTINGS_DEFAULTS)
+
+        # Commands and menus are valid JSON and wire up all new commands
+        with open(os.path.join(repo_root, "Default.sublime-commands"), "r", encoding="utf-8") as handle:
+            commands = json.load(handle)
+        command_names = {entry["command"] for entry in commands}
+        for expected_cmd in (
+            "email_preview",
+            "email_new_template",
+            "email_edit_settings",
+        ):
+            self.assertIn(expected_cmd, command_names)
+        self.assertNotIn("email_preview_in_browser", command_names)
+
+        with open(os.path.join(repo_root, "Context.sublime-menu"), "r", encoding="utf-8") as handle:
+            context_menu = json.load(handle)
+        root_children = context_menu[0]["children"]
+        top_commands = {entry.get("command") for entry in root_children}
+        self.assertIn("email_preview", top_commands)
+        self.assertNotIn("email_preview_in_browser", top_commands)
+        templates_menu = next(e for e in root_children if e.get("id") == "email_templates")
+        self.assertEqual(
+            [c["args"]["template"] for c in templates_menu["children"]],
+            ["plain", "html", "multipart"],
+        )
+        self.assertTrue(all(c["args"]["context_menu"] is True for c in templates_menu["children"]))
+
+        with open(os.path.join(repo_root, "Main.sublime-menu"), "r", encoding="utf-8") as handle:
+            main_menu = json.load(handle)
+        self.assertIn("email_edit_settings", json.dumps(main_menu))
+
+        with open(os.path.join(repo_root, "Side Bar.sublime-menu"), "r", encoding="utf-8") as handle:
+            sidebar_menu = json.load(handle)
+        sidebar_templates = sidebar_menu[0]["children"][0]["children"]
+        self.assertEqual(
+            [c["args"]["template"] for c in sidebar_templates],
+            ["plain", "html", "multipart"],
+        )
+        self.assertTrue(all("paths" in c["args"] for c in sidebar_templates))
+
+        # get_setting falls back to defaults when sublime is unavailable
+        self.assertTrue(get_setting("hover_enabled"))
+
+        # EmailViewListener.on_hover respects hover_enabled=False
+        class DummySettings:
+            def __init__(self, data):
+                self._data = data
+
+            def get(self, key, default=None):
+                return self._data.get(key, default)
+
+        class DummySublime:
+            def __init__(self, data):
+                self._data = data
+
+            def load_settings(self, _name):
+                return DummySettings(self._data)
+
+        class DummyView:
+            def __init__(self):
+                self.popup_shown = False
+
+            def match_selector(self, _pt, _sel):
+                return True
+
+            def show_popup(self, *args, **kwargs):
+                self.popup_shown = True
+
+        with mock.patch.object(email_plugin, "sublime", DummySublime({"hover_enabled": False})):
+            self.assertFalse(get_setting("hover_enabled"))
+            view = DummyView()
+            listener = EmailViewListener(view)
+            listener.on_hover(0, 1)
+            self.assertFalse(view.popup_shown)
+
+        # EmailEditSettingsCommand delegates to Sublime's edit_settings command
+        class DummyWindow:
+            def __init__(self):
+                self.calls = []
+
+            def run_command(self, name, args=None):
+                self.calls.append((name, args))
+
+        win = DummyWindow()
+        edit_cmd = EmailEditSettingsCommand()
+        edit_cmd.window = win
+        edit_cmd.run()
+        self.assertEqual(len(win.calls), 1)
+        self.assertEqual(win.calls[0][0], "edit_settings")
+        self.assertTrue(win.calls[0][1]["base_file"].endswith("/" + SETTINGS_FILE))
+
+    def test_email_templates_and_command(self):
+        fixed_now = datetime(2026, 12, 14, 18, 30, 0, tzinfo=timezone.utc)
+        for key, expected_ct in (
+            ("plain", 'Content-Type: text/plain; charset="UTF-8"'),
+            ("html", 'Content-Type: text/html; charset="UTF-8"'),
+            ("multipart", 'Content-Type: multipart/mixed; boundary="mixed-boundary"'),
+        ):
+            rendered = build_email_template(key, now=fixed_now)
+            self.assertIn("From: Sender <${1:sender@example.com}>", rendered)
+            self.assertIn("To: Recipient <${2:recipient@example.com}>", rendered)
+            self.assertIn("Date: Mon, 14 Dec 2026 18:30:00 +0000", rendered)
+            self.assertIn("Message-ID: <msg-", rendered)
+            self.assertIn("MIME-Version: 1.0", rendered)
+            self.assertIn(expected_ct, rendered)
+            self.assertIn("${0:", rendered)
+
+        class MockSettings:
+            def __init__(self):
+                self.values = {}
+
+            def set(self, key, value):
+                self.values[key] = value
+
+        class MockNewView:
+            def __init__(self, name="", file_name=None, is_email=True):
+                self._name = name
+                self._file_name = file_name
+                self._is_email = is_email
+                self._settings = MockSettings()
+                self.syntax = None
+                self.snippet = None
+
+            def name(self):
+                return self._name
+
+            def set_name(self, name):
+                self._name = name
+
+            def file_name(self):
+                return self._file_name
+
+            def settings(self):
+                return self._settings
+
+            def assign_syntax(self, syntax):
+                self.syntax = syntax
+
+            def run_command(self, cmd, args=None):
+                if cmd == "insert_snippet":
+                    self.snippet = args["contents"]
+
+            def match_selector(self, _pt, selector):
+                return self._is_email and selector == "text.eml"
+
+        class MockWindow:
+            def __init__(self, views=None, active=None):
+                self._views = list(views or [])
+                self._active = active
+
+            def views(self):
+                return list(self._views)
+
+            def active_view(self):
+                return self._active
+
+            def new_file(self):
+                v = MockNewView()
+                self._views.append(v)
+                return v
+
+        existing_plain = MockNewView(name="plain.eml", is_email=False)
+        win = MockWindow(views=[existing_plain], active=existing_plain)
+        cmd = EmailNewTemplateCommand()
+        cmd.window = win
+
+        # Command palette is always visible; context menu respects text.eml scope
+        self.assertTrue(cmd.is_visible(template="plain", context_menu=False))
+        self.assertFalse(cmd.is_visible(template="plain", context_menu=True))
+        existing_plain._is_email = True
+        self.assertTrue(cmd.is_visible(template="plain", context_menu=True))
+
+        cmd.run(template="plain")
+        created = win._views[-1]
+        self.assertEqual(created.name(), "plain-2.eml")
+        self.assertEqual(created.syntax, "scope:text.eml")
+        self.assertIn("Content-Type: text/plain", created.snippet)
+
+        # Sidebar invocation resolves default_dir from folder or file paths
+        tests_dir = os.path.dirname(__file__)
+        cmd.run(template="html", paths=[tests_dir])
+        self.assertEqual(win._views[-1].settings().values.get("default_dir"), tests_dir)
+        cmd.run(template="multipart", paths=[__file__])
+        self.assertEqual(win._views[-1].settings().values.get("default_dir"), tests_dir)
+
+    def test_preview_extraction_sanitization_and_rendering(self):
+        png_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+        sample_eml = (
+            "From: Alice <alice@example.com>\r\n"
+            "To: Bob <bob@example.com>\r\n"
+            "Date: Mon, 14 Dec 2026 18:30:00 +0000\r\n"
+            "Subject: Preview <Test>\r\n"
+            "MIME-Version: 1.0\r\n"
+            'Content-Type: multipart/related; boundary="rel-bound"\r\n'
+            "\r\n"
+            "--rel-bound\r\n"
+            'Content-Type: text/html; charset="UTF-8"\r\n'
+            "\r\n"
+            '<html><body><p onclick="alert(1)">Hello</p>'
+            "<script>evil()</script>"
+            '<a href="javascript:alert(1)">bad</a>'
+            '<a href="https://example.com">ok</a>'
+            '<img src="cid:logo@example.com" alt="Logo">'
+            '<img src="https://tracker.example.com/px.gif" alt="Pixel">'
+            "</body></html>\r\n"
+            "--rel-bound\r\n"
+            'Content-Type: image/png; name="logo.png"\r\n'
+            "Content-Transfer-Encoding: base64\r\n"
+            "Content-ID: <logo@example.com>\r\n"
+            'Content-Disposition: attachment; filename="logo.png"\r\n'
+            "\r\n"
+            + png_b64
+            + "\r\n--rel-bound--\r\n"
+        )
+
+        preview = extract_email_preview(sample_eml)
+        header_dict = dict(preview["headers"])
+        self.assertEqual(header_dict["Subject"], "Preview <Test>")
+        self.assertIn("logo@example.com", preview["cid_map"])
+        self.assertEqual(len(preview["attachments"]), 1)
+        self.assertEqual(preview["attachments"][0]["filename"], "logo.png")
+
+        # Minihtml sanitization: blocks script/JS/remote image, resolves cid:
+        sanitized_html, blocked = sanitize_email_html(
+            preview["body_html"],
+            cid_map=preview["cid_map"],
+        )
+        self.assertEqual(blocked, 1)
+        self.assertNotIn("<script", sanitized_html)
+        self.assertNotIn("evil()", sanitized_html)
+        self.assertNotIn("onclick", sanitized_html)
+        self.assertNotIn("javascript:", sanitized_html)
+        self.assertIn('href="https://example.com"', sanitized_html)
+        self.assertIn("data:image/png;base64,", sanitized_html)
+        self.assertIn("[blocked image: Pixel]", sanitized_html)
+
+        # Minihtml preview renders escaped headers, blocked-image notice, and attachments
+        mini = build_preview_minihtml(preview)
+        self.assertIn("Preview &lt;Test&gt;", mini)
+        self.assertIn("1 remote image(s) not shown.", mini)
+        self.assertIn("logo.png", mini)
+        self.assertIn("data:image/png;base64,", mini)
+
+        # MBOX extraction previews only the first message
+        mbox = (
+            "From alice@example.com Mon Dec 14 18:00:00 2026\n"
+            "Subject: First\n\nBody one\n"
+            "From bob@example.com Mon Dec 14 19:00:00 2026\n"
+            "Subject: Second\n\nBody two\n"
+        )
+        mbox_preview = extract_email_preview(mbox)
+        self.assertEqual(dict(mbox_preview["headers"])["Subject"], "First")
+        self.assertIn("Body one", mbox_preview["body_text"])
+        self.assertNotIn("Body two", mbox_preview["body_text"])
+
+    def test_preview_commands_and_sheet_lifecycle(self):
+        class MockSheet:
+            def __init__(self, name, contents, window):
+                self._name = name
+                self._contents = contents
+                self._window = window
+
+            def window(self):
+                return self._window
+
+            def set_name(self, name):
+                self._name = name
+
+            def set_contents(self, contents):
+                self._contents = contents
+
+        class MockWindow:
+            def __init__(self):
+                self.sheets = []
+                self.selected = None
+                self.focused = None
+
+            def new_html_sheet(self, name, contents, _flags=0):
+                s = MockSheet(name, contents, self)
+                self.sheets.append(s)
+                return s
+
+            def select_sheets(self, sheets):
+                self.selected = sheets
+
+            def focus_view(self, view):
+                self.focused = view
+
+        class MockView:
+            def __init__(self, text, is_email=True):
+                self._text = text
+                self._is_email = is_email
+                self._window = MockWindow()
+                self._sheet = object()
+
+            def id(self):
+                return 4242
+
+            def size(self):
+                return len(self._text)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def file_name(self):
+                return "/tmp/sample.eml"
+
+            def window(self):
+                return self._window
+
+            def sheet(self):
+                return self._sheet
+
+            def match_selector(self, _pt, selector):
+                return self._is_email and selector == "text.eml"
+
+        view = MockView("From: a@example.com\nSubject: Hi\n\nHello world\n")
+        cmd = EmailPreviewCommand()
+        cmd.view = view
+        self.assertTrue(cmd.is_visible())
+        self.assertTrue(cmd.is_enabled())
+
+        try:
+            cmd.run(None)
+            self.assertEqual(len(view._window.sheets), 1)
+            sheet = view._window.sheets[0]
+            self.assertEqual(sheet._name, "Preview: sample.eml")
+            self.assertIn("Hello world", sheet._contents)
+
+            # Second run refreshes existing sheet instead of opening a duplicate
+            view._text = "From: a@example.com\nSubject: Updated\n\nNew body\n"
+            cmd.run(None)
+            self.assertEqual(len(view._window.sheets), 1)
+            self.assertIn("New body", sheet._contents)
+
+            # Closing view cleans up tracked preview sheet
+            EmailViewListener(view).on_close()
+            self.assertNotIn(view.id(), email_plugin._PREVIEW_SHEETS)
+        finally:
+            email_plugin._PREVIEW_SHEETS.pop(view.id(), None)
+            email_plugin._PREVIEW_GENERATIONS.pop(view.id(), None)
+
+    def test_context_aware_comment_toggling_and_keymaps(self):
+        # Pure helper tests (header lines, folded continuations, selections)
+        self.assertEqual(
+            toggle_header_comment_on_line("Subject: Hello World"),
+            "Subject: ( Hello World )",
+        )
+        self.assertEqual(
+            toggle_header_comment_on_line("Subject: ( Hello World )"),
+            "Subject: Hello World",
+        )
+        self.assertEqual(
+            toggle_header_comment_on_line("Subject: (compact)"),
+            "Subject: compact",
+        )
+        self.assertEqual(toggle_header_comment_on_line("X-Note:"), "X-Note: ( )")
+        self.assertEqual(
+            toggle_header_comment_on_line("  folded continuation"),
+            "  ( folded continuation )",
+        )
+        self.assertEqual(
+            toggle_header_comment_on_line("  ( folded continuation )"),
+            "  folded continuation",
+        )
+        self.assertEqual(
+            toggle_header_comment_selection("  urgent  "),
+            "  ( urgent )  ",
+        )
+        self.assertEqual(
+            toggle_header_comment_selection("  ( urgent )  "),
+            "  urgent  ",
+        )
+        self.assertEqual(toggle_header_comment_selection("   "), "( )")
+
+        # Keymap files are valid JSON and bind email_toggle_comment on text.eml
+        repo_root = os.path.dirname(os.path.dirname(__file__))
+        for keymap_file, expected_key in (
+            ("Default (OSX).sublime-keymap", "super+/"),
+            ("Default (Linux).sublime-keymap", "ctrl+/"),
+            ("Default (Windows).sublime-keymap", "ctrl+/"),
+        ):
+            with open(os.path.join(repo_root, keymap_file), "r", encoding="utf-8") as handle:
+                bindings = json.load(handle)
+            self.assertEqual(len(bindings), 1)
+            self.assertEqual(bindings[0]["keys"], [expected_key])
+            self.assertEqual(bindings[0]["command"], "email_toggle_comment")
+            self.assertEqual(bindings[0]["context"][0]["operand"], "text.eml")
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text, header_end, sels):
+                self._text = text
+                self._header_end = header_end
+                self._sels = sels
+                self.commands = []
+
+            def sel(self):
+                return list(self._sels)
+
+            def line(self, rgn):
+                pt = rgn.a if hasattr(rgn, "a") else rgn
+                start = self._text.rfind("\n", 0, pt) + 1
+                end = self._text.find("\n", pt)
+                if end == -1:
+                    end = len(self._text)
+                return MockRegion(start, end)
+
+            def lines(self, rgn):
+                lo, hi = min(rgn.a, rgn.b), max(rgn.a, rgn.b)
+                result = []
+                pos = self.line(lo).a
+                while pos <= len(self._text):
+                    lr = self.line(pos)
+                    result.append(lr)
+                    if lr.b >= hi or lr.b >= len(self._text):
+                        break
+                    pos = lr.b + 1
+                return result
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def replace(self, edit, rgn, replacement):
+                self._text = self._text[:rgn.a] + replacement + self._text[rgn.b:]
+
+            def match_selector(self, pt, selector):
+                if selector == "text.eml":
+                    return True
+                if selector == "meta.block.header.eml":
+                    return pt < self._header_end
+                return False
+
+            def run_command(self, name, args=None):
+                self.commands.append((name, args))
+
+        eml = "From: alice@example.com\nSubject: Hello\n\nBody line\n"
+        header_end = eml.index("\n\n")
+
+        # 1. Caret in header toggles RFC 5322 ( ... ) comment
+        v1 = MockView(eml, header_end, [MockRegion(eml.index("Hello"), eml.index("Hello"))])
+        cmd = EmailToggleCommentCommand()
+        cmd.view = v1
+        cmd.run(None)
+        self.assertEqual(v1._text, "From: alice@example.com\nSubject: ( Hello )\n\nBody line\n")
+        self.assertEqual(v1.commands, [])
+
+        # 2. Inline selection inside header wraps only selection
+        v2 = MockView(eml, header_end, [MockRegion(eml.index("Hello"), eml.index("Hello") + 5)])
+        cmd.view = v2
+        cmd.run(None)
+        self.assertEqual(v2._text, "From: alice@example.com\nSubject: ( Hello )\n\nBody line\n")
+
+        # 3. Caret in body delegates to Sublime's toggle_comment (> )
+        body_pt = eml.index("Body line")
+        v3 = MockView(eml, header_end, [MockRegion(body_pt, body_pt)])
+        cmd.view = v3
+        cmd.run(None)
+        self.assertEqual(v3.commands, [("toggle_comment", {"block": False})])
+
+        # 4. Mixed header + body selection delegates to toggle_comment
+        v4 = MockView(eml, header_end, [MockRegion(0, body_pt)])
+        cmd.view = v4
+        cmd.run(None)
+        self.assertEqual(v4.commands, [("toggle_comment", {"block": False})])
 
 
 if __name__ == '__main__':

@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-14
+
+### Added
+
+#### Live Email Preview
+- Added `Email: Preview Contents` (`email_preview`) to open a live-updating side-by-side Sublime Text 4 `HtmlSheet` preview of `.eml`/`.mbox` files (with `cid:` inline images, attachment summary, HTML sanitization with remote-image blocking, and debounced refreshes on edit), wired into `Default.sublime-commands` and `Context.sublime-menu` ([#48](https://github.com/mariozaizar/email.sublime-syntax/pull/48)).
+
+#### One-Click Email Templates
+- Added `Email: New Plain-Text Email`, `Email: New HTML Email`, and `Email: New Multipart Email` (`email_new_template`) in `email_plugin.py`, `Default.sublime-commands`, `Context.sublime-menu`, and `Side Bar.sublime-menu` (`Email ▸ Templates ▸`), creating uniquely named untitled `.eml` views (`plain.eml`, `html.eml`, `multipart.eml`) with live UTC `Date:`, unique `Message-ID`, `scope:text.eml` syntax assignment, interactive snippet tabstops, and sidebar `default_dir` resolution ([#48](https://github.com/mariozaizar/email.sublime-syntax/pull/48)).
+
+#### Package Settings (`Email.sublime-settings`)
+- Added `Email.sublime-settings` with `hover_enabled` (default `true`), `Preferences: Email Settings` (`email_edit_settings`) in `Default.sublime-commands`, and **Preferences → Package Settings → Email → Settings** in `Main.sublime-menu` ([#48](https://github.com/mariozaizar/email.sublime-syntax/pull/48)).
+
+#### MBOX Outline & Message Folding
+- Added `Preferences/Symbol List - MBOX.tmPreferences` to surface individual MBOX `From ` messages as `Message: <sender> (<timestamp>)` entries in `Goto Symbol` (`Cmd+R` / `Ctrl+R`), and updated `Preferences/Folding.tmPreferences` to fold individual MBOX messages from envelope to envelope while terminating MIME and Base64 folds at MBOX boundaries ([#48](https://github.com/mariozaizar/email.sublime-syntax/pull/48)).
+
+#### Context-Aware Comment Toggling
+- Added `EmailToggleCommentCommand` (`email_toggle_comment`) in `email_plugin.py` along with `Default (OSX).sublime-keymap`, `Default (Linux).sublime-keymap`, and `Default (Windows).sublime-keymap` (`Cmd+/` / `Ctrl+/` on `text.eml`) to automatically toggle RFC 5322 `( ... )` comments inside headers (preserving `Header-Name:` prefixes and folded indentation) while delegating body lines to `> ` reply-quote toggling ([#48](https://github.com/mariozaizar/email.sublime-syntax/pull/48)).
+
+### Removed
+
+#### UTC Timestamp Hover Conversion
+- Removed the deprecated UTC line from the timestamp hover tooltip in `EmailViewListener.hover_datetime` (`email_plugin.py`); hovering an RFC 5322 or MBOX timestamp now shows only the Local time with relative time (e.g., `6 days ago`), and updated `FEATURES.md` and `tests/test_plugin.py` accordingly ([#48](https://github.com/mariozaizar/email.sublime-syntax/pull/48)).
+
+### Changed
+
+#### Base64 Text Hover Line Limit
+- Raised the Base64 text hover preview limit in `EmailViewListener.hover_base64` (`email_plugin.py`) from 50 to 100 decoded lines via a new `BASE64_HOVER_MAX_LINES` constant, with a regression test in `tests/test_plugin.py` and an updated `FEATURES.md` ([#48](https://github.com/mariozaizar/email.sublime-syntax/pull/48)).
+
 ## [1.4.0] - 2026-12-10
 
 ### Added
@@ -721,7 +750,8 @@ First stable release of `email.sublime-syntax` for **Sublime Text 4** (Build 407
 - CI workflows for CodeQL and OSSAR security analysis.
 - Issue templates, pull request template, and CODEOWNERS.
 
-[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/mariozaizar/email.sublime-syntax/compare/v1.2.0...v1.2.1
