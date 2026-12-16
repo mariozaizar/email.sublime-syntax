@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added a single-page GitHub Pages promotional website in `docs/` (`index.html`, `styles.css`, `theme.js`, `.nojekyll`, and `docs/images/`) with Sublime Text orange brand accents, top navigation (`Get Started`, `News`, `Sponsor`, dark/light theme toggle, GitHub link), Package Control & install CTAs, theme-switching editor screenshots with a full-resolution lightbox modal, an 8-card feature highlight grid linking to `FEATURES.md`, and footer links (`Mario Zaizar`, `MIT License`, `GitHub`, `Get Involved`).
+
+### Changed
+- Excluded `/docs` from Package Control release archives via `.gitattributes`, and updated `README.md` and `AGENTS.md` to reference `https://mariozaizar.github.io/email.sublime-syntax/`.
+
 ## [1.6.0] - 2026-12-14
 
 ### Added

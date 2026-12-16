@@ -39,6 +39,7 @@ For manual git setup, local development symlinks, or bat integration, see **[INS
 
 ## References
 
+- **Website**: [mariozaizar.github.io/email.sublime-syntax](https://mariozaizar.github.io/email.sublime-syntax/)
 - **Package Control**:
   - [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail))
 - **Documentation**:
