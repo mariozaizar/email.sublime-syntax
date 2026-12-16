@@ -15,6 +15,7 @@ This document provides operational context, technical constraints, testing proto
   - Parses and converts email date headers (`Date:`) to both local time and UTC.
 - **`tests/syntax_test_email.eml`**: The official Sublime Text test suite with cursor scope assertions.
 - **`tests/fixtures/emails/`**: Centralized raw email fixture corpus synced from the `emails/` directory of [`mariozaizar/emails`](https://github.com/mariozaizar/emails) release archives (updated via `.github/workflows/sync-fixtures.yml` or `./scripts/sync_fixtures.sh`) for plugin tests, `bat` validation, visual verification, and tooltip testing.
+- **`docs/`**: Zero-dependency GitHub Pages promotional landing page (`https://mariozaizar.github.io/email.sublime-syntax/`, excluded from Package Control archives via `.gitattributes`).
 
 ## 2. Technical Guidelines & Constraints for Agents
 
