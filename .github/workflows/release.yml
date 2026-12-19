@@ -9,7 +9,7 @@ on:
         type: string
   push:
     branches:
-      - master
+      - main
     tags:
       - 'v*'
 
@@ -47,7 +47,7 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
             CLEAN_VERSION="${TAG#v}"
           else
-            # Triggered by push to master: inspect CHANGELOG.md for newest release
+            # Triggered by push to main: inspect CHANGELOG.md for newest release
             CLEAN_VERSION=$(python3 - << 'EOF'
           import re
           try:
@@ -65,7 +65,7 @@ jobs:
               SKIP="true"
             else
               TAG="v${CLEAN_VERSION}"
-              # Check if tag already exists on master
+              # Check if tag already exists on main
               if git rev-parse "$TAG" >/dev/null 2>&1; then
                 echo "Tag $TAG already exists. Skipping automated release."
                 SKIP="true"
@@ -173,7 +173,7 @@ jobs:
 
           - Omits `email_qp.sublime-syntax` (which uses Sublime Text 4 `extends:` / `meta_prepend:`, not yet supported by `syntect`).
           - Routes quoted-printable HTML bodies to `scope:text.html.basic`.
-          - For the full Sublime Text 4 package, see the `master` branch.
+          - For the full Sublime Text 4 package, see the `main` branch.
           EOF
 
       - name: Validate syntax with bat

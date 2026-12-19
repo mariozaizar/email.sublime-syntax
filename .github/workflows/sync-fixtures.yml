@@ -97,7 +97,7 @@ jobs:
             gh pr edit "$EXISTING_PR" --title "$TITLE" --body "$BODY"
           else
             gh pr create \
-              --base master \
+              --base main \
               --head "$BRANCH" \
               --title "$TITLE" \
               --body "$BODY"

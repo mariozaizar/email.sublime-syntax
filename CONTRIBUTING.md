@@ -59,7 +59,7 @@ If you discover a potential security vulnerability, please do not open a public 
 
 ## Submitting Pull Requests
 
-1. Create a feature branch from `master`.
+1. Create a feature branch from `main`.
 2. Keep PRs focused on a single change or fix.
 3. Attach **before / after screenshots** illustrating any visual changes in highlighting.
 4. Include sample `.eml` snippets in the PR description if introducing syntax rules for new email headers or constructs.
@@ -69,8 +69,8 @@ If you discover a potential security vulnerability, please do not open a public 
 
 To keep contribution simple and welcoming for external contributors:
 - **Focus purely on code & tests**: You do not need to edit `CHANGELOG.md`, `messages.json`, or manage version tags in your PR.
-- **Clean Merge**: Maintainers review and merge PRs directly into `master` as-is, ensuring contributors retain full commit authorship and GitHub contribution credit.
-- **Release Tracking**: Maintainers curate `CHANGELOG.md`, credits, and release versions on `master` following merge.
+- **Clean Merge**: Maintainers review and merge PRs directly into `main` as-is, ensuring contributors retain full commit authorship and GitHub contribution credit.
+- **Release Tracking**: Maintainers curate `CHANGELOG.md`, credits, and release versions on `main` following merge.
 
 ## Release Process
 
