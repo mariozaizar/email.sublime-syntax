@@ -41,7 +41,7 @@ git clone https://github.com/mariozaizar/email.sublime-syntax.git "%APPDATA%\Sub
 ```bash
 mkdir -p "$(bat --config-dir)/syntaxes"
 curl -fsSL -o "$(bat --config-dir)/syntaxes/email.sublime-syntax" \
-  https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/master/email.sublime-syntax
+  https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/main/email.sublime-syntax
 bat cache --build
 ```
 
