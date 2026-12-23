@@ -4,4 +4,4 @@ Automated `syntect`-compatible mirror of [`mariozaizar/email.sublime-syntax`](ht
 
 - Omits `email_qp.sublime-syntax` (which uses Sublime Text 4 `extends:` / `meta_prepend:`, not yet supported by `syntect`).
 - Routes quoted-printable HTML bodies to `scope:text.html.basic`.
-- For the full Sublime Text 4 package, see the `master` branch.
+- For the full Sublime Text 4 package, see the `main` branch.
