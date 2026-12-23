@@ -1,11 +1,8 @@
 # email.sublime-syntax
 
-![email.sublime-syntax](images/social.png)
+![email.sublime-syntax](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/main/docs/images/social.png)
 
-[![Package Control](https://img.shields.io/packagecontrol/dt/EML%20(E-Mail)?label=Package%20Control)](https://packagecontrol.io/packages/EML%20(E-Mail))
-[![GitHub Release](https://img.shields.io/github/v/release/mariozaizar/email.sublime-syntax?label=Release)](https://github.com/mariozaizar/email.sublime-syntax/releases)
-
-A feature-rich email toolkit for [Sublime Text 4](https://www.sublimetext.com/) and [bat](https://github.com/sharkdp/bat), built on open RFC standards, created with ❤ by [@mariozaizar](https://about.me/mariozaizar) in California, US.
+A feature-rich email toolkit for [Sublime Text 4](https://www.sublimetext.com/) and [bat](https://github.com/sharkdp/bat), built on open RFC standards.
 
 ## Features
 
@@ -23,9 +20,9 @@ See **[FEATURES.md](FEATURES.md)** for the full feature overview.
 
 ## Screenshots
 
-![Sublime Text 4 in dark mode](images/dark.png)
+![Sublime Text 4 in dark mode](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/main/docs/images/dark.png)
 
-![Sublime Text 4 in light mode](images/light.png)
+![Sublime Text 4 in light mode](https://raw.githubusercontent.com/mariozaizar/email.sublime-syntax/main/docs/images/light.png)
 
 ## Installation
 
